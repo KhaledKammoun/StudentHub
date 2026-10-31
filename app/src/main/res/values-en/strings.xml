@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StudentHub</string>
+
+    <string name="titre_connexion">Login</string>
+    <string name="label_email">Email address:</string>
+    <string name="hint_email">example@email.com</string>
+    <string name="label_mdp">Password:</string>
+    <string name="hint_mdp">Your password</string>
+    <string name="btn_connexion">Log in</string>
+    <string name="lien_creer_compte">No account yet? Create one</string>
+
+    <string name="titre_inscription">Create an account</string>
+    <string name="label_nom">Last name:</string>
+    <string name="hint_nom">Your last name</string>
+    <string name="label_prenom">First name:</string>
+    <string name="hint_prenom">Your first name</string>
+    <string name="hint_email_inscription">example@email.com</string>
+    <string name="label_conf_mdp">Confirm password:</string>
+    <string name="hint_conf_mdp">Retype your password</string>
+    <string name="btn_inscription">Sign up</string>
+    <string name="lien_deja_compte">I already have an account</string>
+
+    <string name="titre_accueil">StudentHub</string>
+    <string name="bienvenue">Welcome</string>
+    <string name="section_matieres">My courses</string>
+    <string name="section_taches">My tasks</string>
+    <string name="section_echeances">Upcoming deadlines</string>
+    <string name="btn_deconnexion">Log out</string>
+    <string name="aucune_matiere">No courses added</string>
+    <string name="aucune_tache">No tasks in progress</string>
+    <string name="aucune_echeance">No upcoming deadlines</string>
+
+    <string name="err_champs_vides">Please fill in all fields.</string>
+    <string name="err_email_invalide">Invalid email format.</string>
+    <string name="err_mdp_court">Password must be at least 6 characters.</string>
+    <string name="err_mdp_different">Passwords do not match.</string>
+    <string name="err_email_existant">This email is already in use.</string>
+    <string name="err_compte_introuvable">No account found with this email.</string>
+    <string name="err_mdp_incorrect">Incorrect password.</string>
+    <string name="msg_inscription_reussie">Account created successfully! Please log in.</string>
+    <string name="compte_test">Test account: admin@test.com / 1234</string>
+</resources>

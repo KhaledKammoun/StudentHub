@@ -1,11 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calcul">COMPARAISON</string>
-    <string name="_hint_1">25</string>
-    <string name="first_number">Nombre 1 * :</string>
-    <string name="second_number">Nombre 2 * :</string>
-    <string name="hint_2">12</string>
-    <string name="add_button_label">Comparer</string>
-    <string name="result_label">Résultat :</string>
-    <string name="app_name">app_name</string>
+    <string name="app_name">StudentHub</string>
+
+    <string name="titre_connexion">Connexion</string>
+    <string name="label_email">Adresse e-mail :</string>
+    <string name="hint_email">exemple@email.com</string>
+    <string name="label_mdp">Mot de passe :</string>
+    <string name="hint_mdp">Votre mot de passe</string>
+    <string name="btn_connexion">Se connecter</string>
+    <string name="lien_creer_compte">Pas encore de compte ? Créer un compte</string>
+
+    <string name="titre_inscription">Créer un compte</string>
+    <string name="label_nom">Nom :</string>
+    <string name="hint_nom">Votre nom</string>
+    <string name="label_prenom">Prénom :</string>
+    <string name="hint_prenom">Votre prénom</string>
+    <string name="hint_email_inscription">exemple@email.com</string>
+    <string name="label_conf_mdp">Confirmer le mot de passe :</string>
+    <string name="hint_conf_mdp">Retapez le mot de passe</string>
+    <string name="btn_inscription">S\'inscrire</string>
+    <string name="lien_deja_compte">J\'ai déjà un compte</string>
+
+    <string name="titre_accueil">StudentHub</string>
+    <string name="bienvenue">Bienvenue</string>
+    <string name="section_matieres">Mes matières</string>
+    <string name="section_taches">Mes tâches</string>
+    <string name="section_echeances">Prochaines échéances</string>
+    <string name="btn_deconnexion">Se déconnecter</string>
+    <string name="aucune_matiere">Aucune matière ajoutée</string>
+    <string name="aucune_tache">Aucune tâche en cours</string>
+    <string name="aucune_echeance">Aucune échéance proche</string>
+
+    <string name="err_champs_vides">Veuillez remplir tous les champs.</string>
+    <string name="err_email_invalide">Format d\'e-mail invalide.</string>
+    <string name="err_mdp_court">Le mot de passe doit contenir au moins 6 caractères.</string>
+    <string name="err_mdp_different">Les mots de passe ne correspondent pas.</string>
+    <string name="err_email_existant">Cet e-mail est déjà utilisé.</string>
+    <string name="err_compte_introuvable">Aucun compte trouvé avec cet e-mail.</string>
+    <string name="err_mdp_incorrect">Mot de passe incorrect.</string>
+    <string name="msg_inscription_reussie">Compte créé avec succès ! Connectez-vous.</string>
+    <string name="compte_test">Compte de test : admin@test.com / 1234</string>
 </resources>
