@@ -26,14 +26,13 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Connexion"
+                android:text="@string/titre_connexion"
                 android:textAlignment="center"
                 android:textSize="26sp"
                 android:textStyle="bold"
                 android:textColor="#1A237E"
                 android:layout_marginBottom="24dp" />
 
-            <!-- ~~~~~~ TOP CARD ~~~~~~ -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardTop"
                 android:layout_width="match_parent"
@@ -50,7 +49,6 @@
                     android:id="@+id/tvMessageTop"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text=""
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:textColor="#C62828"
@@ -58,11 +56,10 @@
                     android:gravity="center" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ~~~~~~ E-MAIL ~~~~~~ -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Adresse e-mail :"
+                android:text="@string/label_email"
                 android:textStyle="bold"
                 android:textSize="14sp"
                 android:textColor="#455A64"
@@ -82,7 +79,7 @@
                     android:id="@+id/etEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="exemple@email.com"
+                    android:hint="@string/hint_email"
                     android:textColorHint="#90A4AE"
                     android:textColor="#0D47A1"
                     android:textSize="16sp"
@@ -96,7 +93,6 @@
                 android:id="@+id/tvErrEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text=""
                 android:textSize="12sp"
                 android:textColor="#C62828"
                 android:paddingLeft="4dp"
@@ -104,11 +100,10 @@
                 android:paddingBottom="8dp"
                 android:visibility="gone" />
 
-            <!-- ~~~~~~ MOT DE PASSE ~~~~~~ -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Mot de passe :"
+                android:text="@string/label_mdp"
                 android:textStyle="bold"
                 android:textSize="14sp"
                 android:textColor="#455A64"
@@ -118,7 +113,6 @@
                 android:id="@+id/cardMdp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
                 app:strokeColor="#1976D2"
                 app:strokeWidth="2dp"
                 app:cardBackgroundColor="#E3F2FD"
@@ -126,10 +120,10 @@
                 app:cardElevation="0dp">
 
                 <EditText
-                    android:id="@+id/etMotDePasse"
+                    android:id="@+id/etMdp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Votre mot de passe"
+                    android:hint="@string/hint_mdp"
                     android:textColorHint="#90A4AE"
                     android:textColor="#0D47A1"
                     android:textSize="16sp"
@@ -143,7 +137,6 @@
                 android:id="@+id/tvErrMdp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text=""
                 android:textSize="12sp"
                 android:textColor="#C62828"
                 android:paddingLeft="4dp"
@@ -151,12 +144,11 @@
                 android:paddingBottom="16dp"
                 android:visibility="gone" />
 
-            <!-- ~~~~~~ BOUTON ~~~~~~ -->
             <Button
                 android:id="@+id/btnConnexion"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:text="Se connecter"
+                android:text="@string/btn_connexion"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"
@@ -167,7 +159,7 @@
                 android:id="@+id/tvCreerCompte"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Pas encore de compte ? Créer un compte"
+                android:text="@string/lien_creer_compte"
                 android:textAlignment="center"
                 android:textSize="14sp"
                 android:textColor="#1976D2"
@@ -180,7 +172,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Compte de test : admin@test.com / 1234"
+        android:text="@string/compte_test"
         android:textAlignment="center"
         android:textSize="12sp"
         android:textColor="#90A4AE"

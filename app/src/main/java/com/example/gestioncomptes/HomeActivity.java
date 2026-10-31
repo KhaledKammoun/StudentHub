@@ -1,5 +1,4 @@
 package com.example.gestioncomptes;
-
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
@@ -24,26 +23,23 @@ public class HomeActivity extends AppCompatActivity {
 
         // Récupérer les données envoyées par LoginActivity
         String prenom = getIntent().getStringExtra("prenom");
-        String nom = getIntent().getStringExtra("nom");
         String email = getIntent().getStringExtra("email");
 
-        tvBienvenue.setText("Bienvenue, " + prenom + " !");
+        // getString(R.string.bienvenue) = "Bienvenue" en FR, "Welcome" en EN
+        tvBienvenue.setText(getString(R.string.bienvenue) + ", " + prenom + " !");
         tvEmail.setText(email);
 
-        // Bouton Déconnexion
         btnDeconnexion.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(HomeActivity.this, LoginActivity.class);
-                startActivity(intent);
-                finish(); // Fermer Home pour ne pas y revenir
+                startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+                finish();
             }
         });
     }
 
-    // Empêcher le retour arrière vers Login
     @Override
     public void onBackPressed() {
-        // Ne rien faire : l'utilisateur doit se déconnecter
+        // Bloquer le retour arrière
     }
 }

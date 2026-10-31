@@ -17,7 +17,7 @@ import com.google.android.material.card.MaterialCardView;
 
 public class LoginActivity extends AppCompatActivity {
 
-    private EditText etEmail, etMotDePasse;
+    private EditText etEmail, etMdp;
     private Button btnConnexion;
     private TextView tvCreerCompte;
 
@@ -39,7 +39,7 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_login);
 
         etEmail = findViewById(R.id.etEmail);
-        etMotDePasse = findViewById(R.id.etMotDePasse);
+        etMdp = findViewById(R.id.etMdp);
         btnConnexion = findViewById(R.id.btnConnexion);
         tvCreerCompte = findViewById(R.id.tvCreerCompte);
         tvMessageTop = findViewById(R.id.tvMessageTop);
@@ -51,23 +51,19 @@ public class LoginActivity extends AppCompatActivity {
 
         cardTop.setVisibility(View.GONE);
 
-        // TextWatcher UNIQUEMENT pour le bouton
         TextWatcher watcher = new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override public void afterTextChanged(Editable s) {
-                verifierBouton();
-            }
+            @Override public void afterTextChanged(Editable s) { verifierBouton(); }
         };
         etEmail.addTextChangedListener(watcher);
-        etMotDePasse.addTextChangedListener(watcher);
+        etMdp.addTextChangedListener(watcher);
         verifierBouton();
 
-        // Message de succès depuis inscription
-        String msgInscription = getIntent().getStringExtra("msgInscription");
-        if (msgInscription != null) {
+        String msg = getIntent().getStringExtra("msgInscription");
+        if (msg != null) {
             cardTop.setVisibility(View.VISIBLE);
-            tvMessageTop.setText("✓ " + msgInscription);
+            tvMessageTop.setText("✓ " + msg);
             tvMessageTop.setTextColor(VERT);
             cardTop.setCardBackgroundColor(Color.parseColor("#E8F5E9"));
             cardTop.setStrokeColor(VERT);
@@ -84,14 +80,14 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
+                // ↑ Ouvre RegisterActivity SANS fermer LoginActivity
             }
         });
     }
 
     private void verifierBouton() {
         boolean rempli = !etEmail.getText().toString().trim().isEmpty()
-                && !etMotDePasse.getText().toString().trim().isEmpty();
-
+                && !etMdp.getText().toString().trim().isEmpty();
         btnConnexion.setEnabled(rempli);
         if (rempli) {
             btnConnexion.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#2E7D32")));
@@ -102,16 +98,43 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
-    private void resetChamps() {
+    private void tenterConnexion() {
         cardEmail.setStrokeColor(BLEU);
         cardEmail.setCardBackgroundColor(BG_BLEU);
         tvErrEmail.setVisibility(View.GONE);
-
         cardMdp.setStrokeColor(BLEU);
         cardMdp.setCardBackgroundColor(BG_BLEU);
         tvErrMdp.setVisibility(View.GONE);
-
         cardTop.setVisibility(View.GONE);
+
+        String email = etEmail.getText().toString().trim();
+        String mdp = etMdp.getText().toString().trim();
+
+        if (!email.contains("@") || !email.contains(".")) {
+            erreurChamp(cardEmail, tvErrEmail, getString(R.string.err_email_invalide));
+            afficherTop(getString(R.string.err_email_invalide), true);
+            return;
+        }
+
+        User user = UserData.chercherParEmail(email);
+        if (user == null) {
+            erreurChamp(cardEmail, tvErrEmail, getString(R.string.err_compte_introuvable));
+            afficherTop(getString(R.string.err_compte_introuvable), true);
+            return;
+        }
+
+        if (!user.getPassword().equals(mdp)) {
+            erreurChamp(cardMdp, tvErrMdp, getString(R.string.err_mdp_incorrect));
+            afficherTop(getString(R.string.err_mdp_incorrect), true);
+            return;
+        }
+
+        Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+        intent.putExtra("prenom", user.getPrenom());
+        intent.putExtra("nom", user.getNom());
+        intent.putExtra("email", user.getEmail());
+        startActivity(intent);
+        finish();
     }
 
     private void erreurChamp(MaterialCardView card, TextView tvErr, String msg) {
@@ -120,52 +143,6 @@ public class LoginActivity extends AppCompatActivity {
         tvErr.setText("⚠ " + msg);
         tvErr.setTextColor(ROUGE);
         tvErr.setVisibility(View.VISIBLE);
-    }
-
-    private void tenterConnexion() {
-        // Reset visuel avant validation
-        resetChamps();
-
-        String email = etEmail.getText().toString().trim();
-        String mdp = etMotDePasse.getText().toString().trim();
-        boolean aErreur = false;
-
-        // Validation email au click
-        if (!email.contains("@")) {
-            erreurChamp(cardEmail, tvErrEmail, "L'e-mail doit contenir @");
-            aErreur = true;
-        } else if (!email.contains(".")) {
-            erreurChamp(cardEmail, tvErrEmail, "L'e-mail doit contenir un point");
-            aErreur = true;
-        }
-
-        if (aErreur) {
-            afficherTop("Veuillez corriger les erreurs ci-dessous.", true);
-            return;
-        }
-
-        // Logique de connexion
-        User user = UserData.chercherParEmail(email);
-
-        if (user == null) {
-            erreurChamp(cardEmail, tvErrEmail, "Aucun compte trouvé");
-            afficherTop("Aucun compte trouvé avec cet e-mail.", true);
-            return;
-        }
-
-        if (!user.getMotDePasse().equals(mdp)) {
-            erreurChamp(cardMdp, tvErrMdp, "Mot de passe incorrect");
-            afficherTop("Mot de passe incorrect.", true);
-            return;
-        }
-
-        // Succès
-        Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-        intent.putExtra("prenom", user.getPrenom());
-        intent.putExtra("nom", user.getNom());
-        intent.putExtra("email", user.getEmail());
-        startActivity(intent);
-        finish();
     }
 
     private void afficherTop(String message, boolean estErreur) {
