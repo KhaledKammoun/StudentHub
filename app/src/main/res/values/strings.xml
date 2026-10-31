@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calcul">COMPARAISON</string>
+    <string name="_hint_1">25</string>
+    <string name="first_number">Nombre 1 * :</string>
+    <string name="second_number">Nombre 2 * :</string>
+    <string name="hint_2">12</string>
+    <string name="add_button_label">Comparer</string>
+    <string name="result_label">Résultat :</string>
+    <string name="app_name">app_name</string>
+</resources>

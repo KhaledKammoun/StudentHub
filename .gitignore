@@ -1,21 +1,52 @@
+*.iml
 .gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+
+
+# Gradle
+.gradle/
+build/
 **/build/
-!**/src/**/build/
 
-# Ignore Gradle GUI config
-gradle-app.setting
+# Local configuration
+local.properties
 
-# Avoid ignoring Gradle wrapper jar file (.jar files are usually ignored)
-!gradle-wrapper.jar
+# Android Studio
+.idea/
+*.iml
+*.iws
+*.ipr
 
-# Avoid ignore Gradle wrapper properties
-!gradle-wrapper.properties
+# SDK
+captures/
 
-# Cache of project
-.gradletasknamecache
+# APK / AAB
+*.apk
+*.aab
 
-# Eclipse Gradle plugin generated files
-# Eclipse Core
-.project
-# JDT-specific (Eclipse Java Development Tools)
-.classpath
+# Keystore and signing files
+*.jks
+*.keystore
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Kotlin
+.kotlin/
