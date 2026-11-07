@@ -2,118 +2,254 @@ package com.example.gestioncomptes;
 
 import android.content.ContentValues;
 import android.content.Context;
-
 import android.database.Cursor;
-
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-public class DatabaseHelper extends SQLiteOpenHelper {
-    private static final String DATABASE_NAME = "studenthub.db";
+import java.util.ArrayList;
 
-    private static final int DATABASE_VERSION = 1;
+public class DatabaseHelper extends SQLiteOpenHelper {
+
+    private static final String DATABASE_NAME = "studenthub.db";
+    private static final int DATABASE_VERSION = 2;
 
     public static final String TABLE_USERS = "users";
-
     public static final String COL_ID = "id";
-
     public static final String COL_NOM = "nom";
-
     public static final String COL_PRENOM = "prenom";
-
     public static final String COL_EMAIL = "email";
-
     public static final String COL_PASSWORD = "password";
+
+    public static final String TABLE_SUBJECTS = "subjects";
+
+    public static final String COL_SUBJECT_ID = "id";
+
+    public static final String COL_SUBJECT_NAME = "name";
+
+    public static final String COL_SUBJECT_CODE = "code";
+
+    public static final String COL_SUBJECT_TEACHER = "teacher";
+
+    public static final String COL_SUBJECT_DESC = "description";
+
+    public static final String COL_SUBJECT_USER_ID = "user_id";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
+
     @Override
     public void onCreate(SQLiteDatabase db) {
-        String createTable = "CREATE TABLE " + TABLE_USERS + " ("
-
+        String createUsers = "CREATE TABLE " + TABLE_USERS + " ("
                 + COL_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-
                 + COL_NOM + " TEXT NOT NULL, "
-
                 + COL_PRENOM + " TEXT NOT NULL, "
-
                 + COL_EMAIL + " TEXT NOT NULL UNIQUE, "
-
                 + COL_PASSWORD + " TEXT NOT NULL"
                 + ")";
-
-        db.execSQL(createTable);
+        db.execSQL(createUsers);
 
         ContentValues values = new ContentValues();
-
         values.put(COL_NOM, "Admin");
-
         values.put(COL_PRENOM, "Test");
-
         values.put(COL_EMAIL, "admin@test.com");
-
         values.put(COL_PASSWORD, "1234");
-
         db.insert(TABLE_USERS, null, values);
+
+        String createSubjects = "CREATE TABLE " + TABLE_SUBJECTS + " ("
+                + COL_SUBJECT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+
+                + COL_SUBJECT_NAME + " TEXT NOT NULL, "
+
+                + COL_SUBJECT_CODE + " TEXT NOT NULL, "
+
+                + COL_SUBJECT_TEACHER + " TEXT, "
+
+                + COL_SUBJECT_DESC + " TEXT, "
+
+                + COL_SUBJECT_USER_ID + " INTEGER NOT NULL"
+
+                + ")";
+        db.execSQL(createSubjects);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
 
-        onCreate(db);
+        if (oldVersion < 2) {
+
+            String createSubjects = "CREATE TABLE " + TABLE_SUBJECTS + " ("
+                    + COL_SUBJECT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + COL_SUBJECT_NAME + " TEXT NOT NULL, "
+                    + COL_SUBJECT_CODE + " TEXT NOT NULL, "
+                    + COL_SUBJECT_TEACHER + " TEXT, "
+                    + COL_SUBJECT_DESC + " TEXT, "
+                    + COL_SUBJECT_USER_ID + " INTEGER NOT NULL"
+                    + ")";
+            db.execSQL(createSubjects);
+        }
     }
 
     public boolean insererUtilisateur(String nom, String prenom, String email, String password) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_NOM, nom);
+        values.put(COL_PRENOM, prenom);
+        values.put(COL_EMAIL, email);
+        values.put(COL_PASSWORD, password);
+        long resultat = db.insert(TABLE_USERS, null, values);
+        db.close();
+        return resultat != -1;
+    }
+
+    public User chercherParEmail(String email) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String requete = "SELECT * FROM " + TABLE_USERS + " WHERE " + COL_EMAIL + " = ?";
+        String[] parametres = new String[]{email.trim()};
+        Cursor cursor = db.rawQuery(requete, parametres);
+        User user = null;
+        if (cursor.moveToFirst()) {
+            String nom = cursor.getString(cursor.getColumnIndexOrThrow(COL_NOM));
+            String prenom = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRENOM));
+            String emailTrouve = cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL));
+            String password = cursor.getString(cursor.getColumnIndexOrThrow(COL_PASSWORD));
+            user = new User(nom, prenom, emailTrouve, password);
+        }
+        cursor.close();
+        db.close();
+        return user;
+    }
+
+    public int getUserIdByEmail(String email) {
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String requete = "SELECT " + COL_ID + " FROM " + TABLE_USERS + " WHERE " + COL_EMAIL + " = ?";
+
+        String[] parametres = new String[]{email.trim()};
+        Cursor cursor = db.rawQuery(requete, parametres);
+
+        int userId = -1;
+
+        if (cursor.moveToFirst()) {
+            userId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ID));
+        }
+
+        cursor.close();
+        db.close();
+        return userId;
+    }
+
+    public boolean insererMatiere(Subject subject) {
 
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
 
-        values.put(COL_NOM, nom);
-        values.put(COL_PRENOM, prenom);
-        values.put(COL_EMAIL, email);
-        values.put(COL_PASSWORD, password);
+        values.put(COL_SUBJECT_NAME, subject.getName());
 
-        long resultat = db.insert(TABLE_USERS, null, values);
+        values.put(COL_SUBJECT_CODE, subject.getCode());
+
+        values.put(COL_SUBJECT_TEACHER, subject.getTeacher());
+
+        values.put(COL_SUBJECT_DESC, subject.getDescription());
+
+        values.put(COL_SUBJECT_USER_ID, subject.getUserId());
+
+        long resultat = db.insert(TABLE_SUBJECTS, null, values);
 
         db.close();
-
         return resultat != -1;
     }
 
-    public User chercherParEmail(String email) {
+    public ArrayList<Subject> getMatieresParUser(int userId) {
+
+        ArrayList<Subject> liste = new ArrayList<>();
 
         SQLiteDatabase db = this.getReadableDatabase();
 
-        String requete = "SELECT * FROM " + TABLE_USERS + " WHERE " + COL_EMAIL + " = ?";
+        String requete = "SELECT * FROM " + TABLE_SUBJECTS + " WHERE " + COL_SUBJECT_USER_ID + " = ?";
 
-        String[] parametres = new String[]{email.trim()};
+        String[] parametres = new String[]{String.valueOf(userId)};
 
         Cursor cursor = db.rawQuery(requete, parametres);
 
-        User user = null;
-        // ↑ Par défaut, on suppose qu'on ne trouvera personne.
+        while (cursor.moveToNext()) {
 
-        if (cursor.moveToFirst()) {
+            int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_SUBJECT_ID));
+            String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_NAME));
+            String code = cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_CODE));
+            String teacher = cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_TEACHER));
+            String desc = cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_DESC));
+            int uid = cursor.getInt(cursor.getColumnIndexOrThrow(COL_SUBJECT_USER_ID));
 
-            String nom = cursor.getString(cursor.getColumnIndexOrThrow(COL_NOM));
+            Subject s = new Subject(id, name, code, teacher, desc, uid);
 
-            String prenom = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRENOM));
-
-            String emailTrouve = cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL));
-
-            String password = cursor.getString(cursor.getColumnIndexOrThrow(COL_PASSWORD));
-
-            user = new User(nom, prenom, emailTrouve, password);
+            liste.add(s);
         }
 
         cursor.close();
+        db.close();
+        return liste;
+    }
+
+    public Subject getMatiereParId(int id) {
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String requete = "SELECT * FROM " + TABLE_SUBJECTS + " WHERE " + COL_SUBJECT_ID + " = ?";
+
+        String[] parametres = new String[]{String.valueOf(id)};
+        Cursor cursor = db.rawQuery(requete, parametres);
+
+        Subject subject = null;
+
+        if (cursor.moveToFirst()) {
+
+            int sid = cursor.getInt(cursor.getColumnIndexOrThrow(COL_SUBJECT_ID));
+            String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_NAME));
+            String code = cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_CODE));
+            String teacher = cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_TEACHER));
+            String desc = cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_DESC));
+            int uid = cursor.getInt(cursor.getColumnIndexOrThrow(COL_SUBJECT_USER_ID));
+
+            subject = new Subject(sid, name, code, teacher, desc, uid);
+        }
+
+        cursor.close();
+        db.close();
+        return subject;
+    }
+
+    public boolean modifierMatiere(Subject subject) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put(COL_SUBJECT_NAME, subject.getName());
+        values.put(COL_SUBJECT_CODE, subject.getCode());
+        values.put(COL_SUBJECT_TEACHER, subject.getTeacher());
+        values.put(COL_SUBJECT_DESC, subject.getDescription());
+
+        int lignes = db.update(TABLE_SUBJECTS, values,
+                COL_SUBJECT_ID + " = ?",
+                new String[]{String.valueOf(subject.getId())});
 
         db.close();
+        return lignes > 0;
+    }
 
-        return user;
+    public boolean supprimerMatiere(int id) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+        // ↑ Mode écriture pour faire un DELETE.
+
+        int lignes = db.delete(TABLE_SUBJECTS,
+                COL_SUBJECT_ID + " = ?",
+                new String[]{String.valueOf(id)});
+
+        db.close();
+        return lignes > 0;
     }
 }
