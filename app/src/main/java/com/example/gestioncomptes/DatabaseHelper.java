@@ -3,6 +3,9 @@ package com.example.gestioncomptes;
 
 import android.content.ContentValues;
 import android.content.Context;
+
+import android.database.Cursor;
+
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
@@ -53,5 +56,50 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
 
         onCreate(db);
+    }
+
+    public boolean insererUtilisateur(String nom, String prenom, String email, String password) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put(COL_NOM, nom);
+        values.put(COL_PRENOM, prenom);
+        values.put(COL_EMAIL, email);
+        values.put(COL_PASSWORD, password);
+
+        long resultat = db.insert(TABLE_USERS, null, values);
+
+        db.close();
+
+        return resultat != -1;
+    }
+
+    public User chercherParEmail(String email) {
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String requete = "SELECT * FROM " + TABLE_USERS + " WHERE " + COL_EMAIL + " = ?";
+
+        String[] parametres = new String[]{email.trim()};
+
+        Cursor cursor = db.rawQuery(requete, parametres);
+
+        User user = null;
+
+        if (cursor.moveToFirst()) {
+            String nom = cursor.getString(cursor.getColumnIndexOrThrow(COL_NOM));
+
+            String prenom = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRENOM));
+            String emailTrouve = cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL));
+            String password = cursor.getString(cursor.getColumnIndexOrThrow(COL_PASSWORD));
+
+            user = new User(nom, prenom, emailTrouve, password);
+        }
+
+        cursor.close();
+        db.close();
+
+        return user;
     }
 }

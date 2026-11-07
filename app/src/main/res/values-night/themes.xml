@@ -1,7 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.HelloAndroid2" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <!-- ↑ Même chose pour le mode nuit (dark mode) -->
+
+    <style name="Base.Theme.StudentHub" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- ↑ Même nom que le thème jour, Android choisit automatiquement
+             celui-ci quand le téléphone est en mode sombre -->
     </style>
 </resources>

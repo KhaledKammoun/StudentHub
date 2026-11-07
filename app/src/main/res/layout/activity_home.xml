@@ -4,148 +4,160 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FAFAFA"
+    android:fillViewport="true"
     android:padding="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
 
-        <!-- ~~~~~~ EN-TÊTE ~~~~~~ -->
-        <TextView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/titre_accueil"
-            android:textAlignment="center"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:textColor="#1A237E"
             android:layout_marginTop="20dp"
-            android:layout_marginBottom="8dp" />
+            app:strokeColor="#B0BEC5"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="3dp">
 
-        <TextView
-            android:id="@+id/tvBienvenue"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/bienvenue"
-            android:textAlignment="center"
-            android:textSize="18sp"
-            android:textColor="#455A64"
-            android:layout_marginBottom="4dp" />
-
-        <TextView
-            android:id="@+id/tvEmail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textAlignment="center"
-            android:textSize="14sp"
-            android:textColor="#90A4AE"
-            android:layout_marginBottom="24dp" />
-
-        <!-- ~~~~~~ SECTION : MES MATIÈRES ~~~~~~ -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/section_matieres"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:textColor="#1A237E"
-            android:layout_marginBottom="6dp" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:strokeColor="#1976D2"
-            app:strokeWidth="2dp"
-            app:cardBackgroundColor="#E3F2FD"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="2dp">
-
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/aucune_matiere"
-                android:textSize="14sp"
-                android:textColor="#1976D2"
-                android:padding="16dp"
-                android:gravity="center"
-                android:textStyle="italic" />
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/titre_accueil"
+                    android:textAlignment="center"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    android:textColor="#1A237E"
+                    android:layout_marginBottom="16dp" />
+
+                <TextView
+                    android:id="@+id/tvBienvenue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAlignment="center"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="#0D47A1"
+                    android:layout_marginBottom="4dp" />
+
+                <TextView
+                    android:id="@+id/tvEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAlignment="center"
+                    android:textSize="14sp"
+                    android:textColor="#546E7A"
+                    android:layout_marginBottom="24dp" />
+
+                <!-- MES MATIÈRES -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_matieres"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:textColor="#37474F"
+                    android:layout_marginBottom="6dp" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:strokeColor="#CFD8DC"
+                    app:strokeWidth="1dp"
+                    app:cardBackgroundColor="#F5F5F5"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/aucune_matiere"
+                        android:textSize="14sp"
+                        android:textColor="#78909C"
+                        android:padding="12dp" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- MES TÂCHES -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_taches"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:textColor="#37474F"
+                    android:layout_marginBottom="6dp" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:strokeColor="#CFD8DC"
+                    app:strokeWidth="1dp"
+                    app:cardBackgroundColor="#F5F5F5"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/aucune_tache"
+                        android:textSize="14sp"
+                        android:textColor="#78909C"
+                        android:padding="12dp" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- PROCHAINES ÉCHÉANCES -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_echeances"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:textColor="#37474F"
+                    android:layout_marginBottom="6dp" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    app:strokeColor="#CFD8DC"
+                    app:strokeWidth="1dp"
+                    app:cardBackgroundColor="#F5F5F5"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/aucune_echeance"
+                        android:textSize="14sp"
+                        android:textColor="#78909C"
+                        android:padding="12dp" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- BOUTON DÉCONNEXION -->
+                <Button
+                    android:id="@+id/btnDeconnexion"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="@string/btn_deconnexion"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#C62828" />
+
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <!-- ~~~~~~ SECTION : MES TÂCHES ~~~~~~ -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/section_taches"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:textColor="#2E7D32"
-            android:layout_marginBottom="6dp" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:strokeColor="#2E7D32"
-            app:strokeWidth="2dp"
-            app:cardBackgroundColor="#E8F5E9"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="2dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/aucune_tache"
-                android:textSize="14sp"
-                android:textColor="#2E7D32"
-                android:padding="16dp"
-                android:gravity="center"
-                android:textStyle="italic" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- ~~~~~~ SECTION : PROCHAINES ÉCHÉANCES ~~~~~~ -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/section_echeances"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:textColor="#E65100"
-            android:layout_marginBottom="6dp" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            app:strokeColor="#E65100"
-            app:strokeWidth="2dp"
-            app:cardBackgroundColor="#FFF3E0"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="2dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/aucune_echeance"
-                android:textSize="14sp"
-                android:textColor="#E65100"
-                android:padding="16dp"
-                android:gravity="center"
-                android:textStyle="italic" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- ~~~~~~ BOUTON DÉCONNEXION ~~~~~~ -->
-        <Button
-            android:id="@+id/btnDeconnexion"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:text="@string/btn_deconnexion"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#C62828"
-            android:layout_marginBottom="20dp" />
 
     </LinearLayout>
 </ScrollView>

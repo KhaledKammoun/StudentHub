@@ -40,4 +40,12 @@
     <string name="err_mdp_incorrect">Mot de passe incorrect.</string>
     <string name="msg_inscription_reussie">Compte créé avec succès ! Connectez-vous.</string>
     <string name="compte_test">Compte de test : admin@test.com / 1234</string>
+
+    <string name="calcul">Calculateur</string>
+    <string name="first_number">Premier nombre :</string>
+    <string name="_hint_1">Entrer le premier nombre</string>
+    <string name="second_number">Deuxième nombre :</string>
+    <string name="hint_2">Entrer le deuxième nombre</string>
+    <string name="add_button_label">Additionner</string>
+    <string name="result_label">Résultat :</string>
 </resources>
