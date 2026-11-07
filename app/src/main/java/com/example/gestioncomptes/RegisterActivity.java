@@ -100,7 +100,6 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void tenterInscription() {
-        // Reset visuel
         resetChamps();
 
         String nom = etNom.getText().toString().trim();
@@ -136,18 +135,23 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        if (UserData.chercherParEmail(email) != null) {
+        DatabaseHelper dbHelper = new DatabaseHelper(RegisterActivity.this);
+
+        if (dbHelper.chercherParEmail(email) != null) {
             erreurChamp(cardEmail, tvErrEmail, getString(R.string.err_email_existant));
             afficherTop(getString(R.string.err_email_existant), true);
             return;
         }
 
-        UserData.ajouter(new User(nom, prenom, email, mdp));
-
-        Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-        intent.putExtra("msgInscription", getString(R.string.msg_inscription_reussie));
-        startActivity(intent);
-        finish();
+        boolean succes = dbHelper.insererUtilisateur(nom, prenom, email, mdp);
+        if (succes) {
+            Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+            intent.putExtra("msgInscription", getString(R.string.msg_inscription_reussie));
+            startActivity(intent);
+            finish();
+        } else {
+            afficherTop(getString(R.string.err_email_existant), true);
+        }
     }
 
     private void erreurChamp(MaterialCardView card, TextView tvErr, String msg) {

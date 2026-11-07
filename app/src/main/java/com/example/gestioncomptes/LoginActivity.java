@@ -60,6 +60,7 @@ public class LoginActivity extends AppCompatActivity {
         etMdp.addTextChangedListener(watcher);
         verifierBouton();
 
+        // ✅ NOUVEAU : message de succès après inscription (en vert)
         String msg = getIntent().getStringExtra("msgInscription");
         if (msg != null) {
             cardTop.setVisibility(View.VISIBLE);
@@ -80,7 +81,6 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
-                // ↑ Ouvre RegisterActivity SANS fermer LoginActivity
             }
         });
     }
@@ -116,7 +116,10 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        User user = UserData.chercherParEmail(email);
+        DatabaseHelper dbHelper = new DatabaseHelper(LoginActivity.this);
+
+        User user = dbHelper.chercherParEmail(email);
+
         if (user == null) {
             erreurChamp(cardEmail, tvErrEmail, getString(R.string.err_compte_introuvable));
             afficherTop(getString(R.string.err_compte_introuvable), true);
