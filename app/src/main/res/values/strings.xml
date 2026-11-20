@@ -49,4 +49,31 @@
     <string name="hint_2">Entrer le deuxième nombre</string>
     <string name="add_button_label">Additionner</string>
     <string name="result_label">Résultat :</string>
+
+    <!-- Matières (TP6) -->
+    <string name="titre_ajouter_matiere">Ajouter une matière</string>
+    <string name="titre_modifier_matiere">Modifier la matière</string>
+    <string name="titre_details_matiere">Détails de la matière</string>
+    <string name="label_nom_matiere">Nom de la matière</string>
+    <string name="hint_nom_matiere">Ex : Développement Mobile</string>
+    <string name="label_code_matiere">Code</string>
+    <string name="hint_code_matiere">Ex : DEV-MOB</string>
+    <string name="label_enseignant">Enseignant (facultatif)</string>
+    <string name="hint_enseignant">Ex : Mme Rim Walha</string>
+    <string name="label_description">Description (facultatif)</string>
+    <string name="hint_description">Informations complémentaires</string>
+    <string name="btn_ajouter_matiere">Ajouter une matière</string>
+    <string name="btn_enregistrer">Enregistrer</string>
+    <string name="btn_modifier">Modifier</string>
+    <string name="btn_supprimer">Supprimer</string>
+    <string name="btn_annuler">Annuler</string>
+    <string name="msg_matiere_ajoutee">Matière ajoutée avec succès.</string>
+    <string name="msg_matiere_modifiee">Matière modifiée avec succès.</string>
+    <string name="msg_matiere_supprimee">Matière supprimée.</string>
+    <string name="err_nom_matiere">Veuillez saisir le nom de la matière.</string>
+    <string name="err_code_matiere">Veuillez saisir le code de la matière.</string>
+    <string name="confirm_supprimer_titre">Supprimer cette matière ?</string>
+    <string name="confirm_supprimer_msg">Cette action est définitive.</string>
+    <string name="err_champs_obligatoires">Veuillez remplir les champs obligatoires.</string>
+    <string name="err_enregistrement">Une erreur est survenue. Réessayez.</string>
 </resources>

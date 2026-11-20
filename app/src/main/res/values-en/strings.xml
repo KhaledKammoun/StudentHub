@@ -49,4 +49,32 @@
     <string name="hint_2">Enter second number</string>
     <string name="add_button_label">Add</string>
     <string name="result_label">Result:</string>
+
+
+    <!-- Subjects (TP6) -->
+    <string name="titre_ajouter_matiere">Add a course</string>
+    <string name="titre_modifier_matiere">Edit course</string>
+    <string name="titre_details_matiere">Course details</string>
+    <string name="label_nom_matiere">Course name</string>
+    <string name="hint_nom_matiere">Ex: Mobile Development</string>
+    <string name="label_code_matiere">Code</string>
+    <string name="hint_code_matiere">Ex: DEV-MOB</string>
+    <string name="label_enseignant">Teacher (optional)</string>
+    <string name="hint_enseignant">Ex: Mrs. Rim Walha</string>
+    <string name="label_description">Description (optional)</string>
+    <string name="hint_description">Additional information</string>
+    <string name="btn_ajouter_matiere">Add a course</string>
+    <string name="btn_enregistrer">Save</string>
+    <string name="btn_modifier">Edit</string>
+    <string name="btn_supprimer">Delete</string>
+    <string name="btn_annuler">Cancel</string>
+    <string name="msg_matiere_ajoutee">Course added successfully.</string>
+    <string name="msg_matiere_modifiee">Course updated successfully.</string>
+    <string name="msg_matiere_supprimee">Course deleted.</string>
+    <string name="err_nom_matiere">Please enter the course name.</string>
+    <string name="err_code_matiere">Please enter the course code.</string>
+    <string name="confirm_supprimer_titre">Delete this course?</string>
+    <string name="confirm_supprimer_msg">This action cannot be undone.</string>
+    <string name="err_champs_obligatoires">Please fill in the required fields.</string>
+    <string name="err_enregistrement">Something went wrong. Please try again.</string>
 </resources>

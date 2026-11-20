@@ -59,33 +59,58 @@
                     android:layout_marginBottom="24dp" />
 
                 <!-- MES MATIÈRES -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/section_matieres"
-                    android:textStyle="bold"
-                    android:textSize="16sp"
-                    android:textColor="#37474F"
-                    android:layout_marginBottom="6dp" />
-
-                <com.google.android.material.card.MaterialCardView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:strokeColor="#CFD8DC"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="#F5F5F5"
-                    app:cardCornerRadius="8dp"
-                    app:cardElevation="0dp">
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp">
 
                     <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/section_matieres"
+                        android:textStyle="bold"
+                        android:textSize="16sp"
+                        android:textColor="#37474F" />
+
+                    <Button
+                        android:id="@+id/btnAjouterMatiere"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/btn_ajouter_matiere"
+                        android:textSize="13sp"
+                        android:textColor="#1976D2" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layoutListeMatieres"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="16dp">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardAucuneMatiere"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/aucune_matiere"
-                        android:textSize="14sp"
-                        android:textColor="#78909C"
-                        android:padding="12dp" />
-                </com.google.android.material.card.MaterialCardView>
+                        app:strokeColor="#CFD8DC"
+                        app:strokeWidth="1dp"
+                        app:cardBackgroundColor="#F5F5F5"
+                        app:cardCornerRadius="8dp"
+                        app:cardElevation="0dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/aucune_matiere"
+                            android:textSize="14sp"
+                            android:textColor="#78909C"
+                            android:padding="12dp" />
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
 
                 <!-- MES TÂCHES -->
                 <TextView
