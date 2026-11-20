@@ -38,6 +38,7 @@
     <string name="err_email_existant">Cet e-mail est déjà utilisé.</string>
     <string name="err_compte_introuvable">Aucun compte trouvé avec cet e-mail.</string>
     <string name="err_mdp_incorrect">Mot de passe incorrect.</string>
+    <string name="err_identifiants_incorrects">E-mail ou mot de passe incorrect.</string>
     <string name="msg_inscription_reussie">Compte créé avec succès ! Connectez-vous.</string>
     <string name="compte_test">Compte de test : admin@test.com / 1234</string>
 

@@ -120,15 +120,11 @@ public class LoginActivity extends AppCompatActivity {
 
         User user = dbHelper.chercherParEmail(email);
 
-        if (user == null) {
-            erreurChamp(cardEmail, tvErrEmail, getString(R.string.err_compte_introuvable));
-            afficherTop(getString(R.string.err_compte_introuvable), true);
-            return;
-        }
-
-        if (!user.getPassword().equals(mdp)) {
-            erreurChamp(cardMdp, tvErrMdp, getString(R.string.err_mdp_incorrect));
-            afficherTop(getString(R.string.err_mdp_incorrect), true);
+        if (user == null || !user.getPassword().equals(mdp)) {
+            String err = getString(R.string.err_identifiants_incorrects);
+            erreurChamp(cardEmail, tvErrEmail, err);
+            erreurChamp(cardMdp, tvErrMdp, err);
+            afficherTop(err, true);
             return;
         }
 
