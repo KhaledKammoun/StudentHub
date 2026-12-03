@@ -1,33 +1,46 @@
 package com.example.gestioncomptes;
 
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class SubjectAdapter extends RecyclerView.Adapter<SubjectAdapter.SubjectViewHolder> {
+public class SubjectAdapter extends ListAdapter<Subject, SubjectAdapter.SubjectViewHolder> {
 
     public interface OnSubjectClickListener {
         void onSubjectClick(Subject subject);
     }
 
-    private final List<Subject> subjects = new ArrayList<>();
+    private static final DiffUtil.ItemCallback<Subject> SUBJECT_DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<Subject>() {
+                @Override
+                public boolean areItemsTheSame(
+                        @NonNull Subject oldItem, @NonNull Subject newItem) {
+                    return oldItem.getId() == newItem.getId()
+                            && oldItem.getUserId() == newItem.getUserId();
+                }
+
+                @Override
+                public boolean areContentsTheSame(
+                        @NonNull Subject oldItem, @NonNull Subject newItem) {
+                    return TextUtils.equals(oldItem.getName(), newItem.getName())
+                            && TextUtils.equals(oldItem.getCode(), newItem.getCode())
+                            && TextUtils.equals(oldItem.getTeacher(), newItem.getTeacher())
+                            && TextUtils.equals(oldItem.getDescription(), newItem.getDescription());
+                }
+            };
+
     private final OnSubjectClickListener listener;
 
     public SubjectAdapter(OnSubjectClickListener listener) {
+        super(SUBJECT_DIFF_CALLBACK);
         this.listener = listener;
-    }
-
-    public void submitList(List<Subject> newSubjects) {
-        subjects.clear();
-        subjects.addAll(newSubjects);
-        notifyDataSetChanged();
     }
 
     @NonNull
@@ -40,7 +53,7 @@ public class SubjectAdapter extends RecyclerView.Adapter<SubjectAdapter.SubjectV
 
     @Override
     public void onBindViewHolder(@NonNull SubjectViewHolder holder, int position) {
-        Subject subject = subjects.get(position);
+        Subject subject = getItem(position);
         holder.tvName.setText(subject.getName());
         holder.tvCode.setText(subject.getCode());
         String teacher = subject.getTeacher();
@@ -50,11 +63,6 @@ public class SubjectAdapter extends RecyclerView.Adapter<SubjectAdapter.SubjectV
         holder.itemView.setContentDescription(holder.itemView.getContext().getString(
                 R.string.subject_item_accessibility, subject.getName(), subject.getCode()));
         holder.itemView.setOnClickListener(v -> listener.onSubjectClick(subject));
-    }
-
-    @Override
-    public int getItemCount() {
-        return subjects.size();
     }
 
     static class SubjectViewHolder extends RecyclerView.ViewHolder {

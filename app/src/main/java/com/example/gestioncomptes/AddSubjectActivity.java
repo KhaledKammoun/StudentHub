@@ -53,6 +53,12 @@ public class AddSubjectActivity extends AppCompatActivity {
         findViewById(R.id.btnRetourMatiere).setOnClickListener(v -> finish());
 
         userId = getIntent().getIntExtra("userId", -1);
+        if (userId <= 0) {
+            Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
         subjectId = getIntent().getIntExtra("subjectId", -1);
 
         if (subjectId != -1) {
@@ -60,6 +66,7 @@ public class AddSubjectActivity extends AppCompatActivity {
 
             Subject s = dbHelper.getMatiereParId(subjectId, userId);
             if (s == null || s.getUserId() != userId) {
+                Toast.makeText(this, R.string.err_matiere_introuvable, Toast.LENGTH_SHORT).show();
                 finish();
                 return;
             }
