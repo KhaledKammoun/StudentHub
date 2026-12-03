@@ -20,10 +20,10 @@ public class AddSubjectActivity extends AppCompatActivity {
     private MaterialCardView cardTop, cardNom, cardCode;
     private TextView tvMessageTop, tvErrNom, tvErrCode;
 
-    private static final int ROUGE = Color.parseColor("#C62828");
-    private static final int BG_ROUGE = Color.parseColor("#FFEBEE");
-    private static final int BLEU = Color.parseColor("#1976D2");
-    private static final int BG_BLEU = Color.parseColor("#E3F2FD");
+    private static final int ROUGE = Color.parseColor("#B42318");
+    private static final int BG_ROUGE = Color.parseColor("#FEF3F2");
+    private static final int BLEU = Color.parseColor("#3659D9");
+    private static final int BG_BLEU = Color.parseColor("#F8FAFC");
 
     private DatabaseHelper dbHelper;
     private int userId;
@@ -33,6 +33,7 @@ public class AddSubjectActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_subject);
+        WindowInsetsHelper.apply(this);
 
         dbHelper = new DatabaseHelper(this);
 

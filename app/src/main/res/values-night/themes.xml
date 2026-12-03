@@ -1,8 +1,11 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- ↑ Même chose pour le mode nuit (dark mode) -->
-
-    <style name="Base.Theme.StudentHub" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- ↑ Même nom que le thème jour, Android choisit automatiquement
-             celui-ci quand le téléphone est en mode sombre -->
+<resources>
+    <style name="Base.Theme.StudentHub" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorSecondary">@color/primary_dark</item>
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:statusBarColor">@color/screen_background</item>
+        <item name="android:navigationBarColor">@color/screen_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>

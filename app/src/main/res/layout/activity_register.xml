@@ -3,8 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA"
-    android:padding="16dp">
+    android:background="@color/screen_background"
+    android:fillViewport="true"
+    android:padding="20dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,37 +17,45 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            app:strokeColor="#B0BEC5"
-            app:strokeWidth="1dp"
-            app:cardBackgroundColor="#FFFFFF"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="3dp">
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="24dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/titre_inscription"
                     android:textAlignment="center"
-                    android:textSize="26sp"
+                    android:textSize="28sp"
                     android:textStyle="bold"
-                    android:textColor="#1A237E"
-                    android:layout_marginBottom="20dp" />
+                    android:textColor="@color/text_primary"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="22dp"
+                    android:gravity="center"
+                    android:text="@string/sous_titre_inscription"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardTop"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
-                    app:strokeColor="#C62828"
-                    app:strokeWidth="2dp"
-                    app:cardBackgroundColor="#FFEBEE"
-                    app:cardCornerRadius="8dp"
+                    app:strokeColor="@color/danger"
+                    app:strokeWidth="1dp"
+                    app:cardBackgroundColor="@color/danger_surface"
+                    app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
                     android:visibility="gone">
 
@@ -64,96 +73,96 @@
                 <!-- NOM -->
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/label_nom" android:textStyle="bold"
-                    android:textSize="14sp" android:textColor="#455A64" android:layout_marginBottom="4dp" />
+                    android:textSize="14sp" android:textColor="@color/text_primary" android:layout_marginBottom="4dp" />
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardNom" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    app:strokeColor="#1976D2" app:strokeWidth="2dp" app:cardBackgroundColor="#E3F2FD"
-                    app:cardCornerRadius="8dp" app:cardElevation="0dp">
+                    app:strokeColor="@color/outline" app:strokeWidth="1dp" app:cardBackgroundColor="@color/surface_subtle"
+                    app:cardCornerRadius="14dp" app:cardElevation="0dp">
                     <EditText android:id="@+id/etNom" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:hint="@string/hint_nom" android:textColorHint="#90A4AE" android:textColor="#0D47A1"
+                        android:hint="@string/hint_nom" android:textColorHint="@color/text_secondary" android:textColor="@color/text_primary"
                         android:textSize="16sp" android:inputType="textPersonName" android:minHeight="48dp"
                         android:padding="12dp" android:background="@android:color/transparent" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView android:id="@+id/tvErrNom" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="12sp" android:textColor="#C62828" android:paddingLeft="4dp"
+                    android:textSize="12sp" android:textColor="@color/danger" android:paddingLeft="4dp"
                     android:paddingTop="2dp" android:paddingBottom="8dp" android:visibility="gone" />
 
                 <!-- PRÉNOM -->
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/label_prenom" android:textStyle="bold"
-                    android:textSize="14sp" android:textColor="#455A64" android:layout_marginBottom="4dp" />
+                    android:textSize="14sp" android:textColor="@color/text_primary" android:layout_marginBottom="4dp" />
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardPrenom" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    app:strokeColor="#1976D2" app:strokeWidth="2dp" app:cardBackgroundColor="#E3F2FD"
-                    app:cardCornerRadius="8dp" app:cardElevation="0dp">
+                    app:strokeColor="@color/outline" app:strokeWidth="1dp" app:cardBackgroundColor="@color/surface_subtle"
+                    app:cardCornerRadius="14dp" app:cardElevation="0dp">
                     <EditText android:id="@+id/etPrenom" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:hint="@string/hint_prenom" android:textColorHint="#90A4AE" android:textColor="#0D47A1"
+                        android:hint="@string/hint_prenom" android:textColorHint="@color/text_secondary" android:textColor="@color/text_primary"
                         android:textSize="16sp" android:inputType="textPersonName" android:minHeight="48dp"
                         android:padding="12dp" android:background="@android:color/transparent" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView android:id="@+id/tvErrPrenom" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="12sp" android:textColor="#C62828" android:paddingLeft="4dp"
+                    android:textSize="12sp" android:textColor="@color/danger" android:paddingLeft="4dp"
                     android:paddingTop="2dp" android:paddingBottom="8dp" android:visibility="gone" />
 
                 <!-- E-MAIL -->
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/label_email" android:textStyle="bold"
-                    android:textSize="14sp" android:textColor="#455A64" android:layout_marginBottom="4dp" />
+                    android:textSize="14sp" android:textColor="@color/text_primary" android:layout_marginBottom="4dp" />
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardEmail" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    app:strokeColor="#1976D2" app:strokeWidth="2dp" app:cardBackgroundColor="#E3F2FD"
-                    app:cardCornerRadius="8dp" app:cardElevation="0dp">
+                    app:strokeColor="@color/outline" app:strokeWidth="1dp" app:cardBackgroundColor="@color/surface_subtle"
+                    app:cardCornerRadius="14dp" app:cardElevation="0dp">
                     <EditText android:id="@+id/etEmail" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:hint="@string/hint_email_inscription" android:textColorHint="#90A4AE" android:textColor="#0D47A1"
+                        android:hint="@string/hint_email_inscription" android:textColorHint="@color/text_secondary" android:textColor="@color/text_primary"
                         android:textSize="16sp" android:inputType="textEmailAddress" android:minHeight="48dp"
                         android:padding="12dp" android:background="@android:color/transparent" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView android:id="@+id/tvErrEmail" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="12sp" android:textColor="#C62828" android:paddingLeft="4dp"
+                    android:textSize="12sp" android:textColor="@color/danger" android:paddingLeft="4dp"
                     android:paddingTop="2dp" android:paddingBottom="8dp" android:visibility="gone" />
 
                 <!-- MOT DE PASSE -->
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/label_mdp" android:textStyle="bold"
-                    android:textSize="14sp" android:textColor="#455A64" android:layout_marginBottom="4dp" />
+                    android:textSize="14sp" android:textColor="@color/text_primary" android:layout_marginBottom="4dp" />
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardMdp" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    app:strokeColor="#1976D2" app:strokeWidth="2dp" app:cardBackgroundColor="#E3F2FD"
-                    app:cardCornerRadius="8dp" app:cardElevation="0dp">
+                    app:strokeColor="@color/outline" app:strokeWidth="1dp" app:cardBackgroundColor="@color/surface_subtle"
+                    app:cardCornerRadius="14dp" app:cardElevation="0dp">
                     <EditText android:id="@+id/etMdp" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:hint="@string/hint_mdp" android:textColorHint="#90A4AE" android:textColor="#0D47A1"
+                        android:hint="@string/hint_mdp" android:textColorHint="@color/text_secondary" android:textColor="@color/text_primary"
                         android:textSize="16sp" android:inputType="textPassword" android:minHeight="48dp"
                         android:padding="12dp" android:background="@android:color/transparent" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView android:id="@+id/tvErrMdp" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="12sp" android:textColor="#C62828" android:paddingLeft="4dp"
+                    android:textSize="12sp" android:textColor="@color/danger" android:paddingLeft="4dp"
                     android:paddingTop="2dp" android:paddingBottom="8dp" android:visibility="gone" />
 
                 <!-- CONFIRMATION -->
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/label_conf_mdp" android:textStyle="bold"
-                    android:textSize="14sp" android:textColor="#455A64" android:layout_marginBottom="4dp" />
+                    android:textSize="14sp" android:textColor="@color/text_primary" android:layout_marginBottom="4dp" />
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardConfMdp" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    app:strokeColor="#1976D2" app:strokeWidth="2dp" app:cardBackgroundColor="#E3F2FD"
-                    app:cardCornerRadius="8dp" app:cardElevation="0dp">
+                    app:strokeColor="@color/outline" app:strokeWidth="1dp" app:cardBackgroundColor="@color/surface_subtle"
+                    app:cardCornerRadius="14dp" app:cardElevation="0dp">
                     <EditText android:id="@+id/etConfMdp" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:hint="@string/hint_conf_mdp" android:textColorHint="#90A4AE" android:textColor="#0D47A1"
+                        android:hint="@string/hint_conf_mdp" android:textColorHint="@color/text_secondary" android:textColor="@color/text_primary"
                         android:textSize="16sp" android:inputType="textPassword" android:minHeight="48dp"
                         android:padding="12dp" android:background="@android:color/transparent" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView android:id="@+id/tvErrConfMdp" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="12sp" android:textColor="#C62828" android:paddingLeft="4dp"
+                    android:textSize="12sp" android:textColor="@color/danger" android:paddingLeft="4dp"
                     android:paddingTop="2dp" android:paddingBottom="16dp" android:visibility="gone" />
 
                 <!-- BOUTON -->
                 <Button android:id="@+id/btnInscription" android:layout_width="match_parent" android:layout_height="52dp"
                     android:text="@string/btn_inscription" android:textSize="16sp" android:textStyle="bold"
-                    android:textColor="#FFFFFF" android:backgroundTint="#BDBDBD" android:layout_marginBottom="16dp" />
+                    android:textColor="@color/surface" android:backgroundTint="@color/primary" android:layout_marginBottom="16dp" />
 
                 <TextView android:id="@+id/tvDejaCompte" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/lien_deja_compte" android:textAlignment="center"
-                    android:textSize="14sp" android:textColor="#1976D2" android:textStyle="bold" android:padding="8dp" />
+                    android:textSize="14sp" android:textColor="@color/primary" android:textStyle="bold" android:padding="8dp" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

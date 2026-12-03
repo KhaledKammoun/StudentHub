@@ -3,6 +3,7 @@
     <string name="app_name">StudentHub</string>
 
     <string name="titre_connexion">Connexion</string>
+    <string name="sous_titre_connexion">Heureux de vous revoir. Connectez-vous pour continuer.</string>
     <string name="label_email">Adresse e-mail :</string>
     <string name="hint_email">exemple@email.com</string>
     <string name="label_mdp">Mot de passe :</string>
@@ -11,6 +12,7 @@
     <string name="lien_creer_compte">Pas encore de compte ? Créer un compte</string>
 
     <string name="titre_inscription">Créer un compte</string>
+    <string name="sous_titre_inscription">Votre espace étudiant commence ici.</string>
     <string name="label_nom">Nom :</string>
     <string name="hint_nom">Votre nom</string>
     <string name="label_prenom">Prénom :</string>
@@ -23,13 +25,42 @@
 
     <string name="titre_accueil">StudentHub</string>
     <string name="bienvenue">Bienvenue</string>
+    <string name="home_tagline">Organisez votre vie universitaire, simplement.</string>
     <string name="section_matieres">Mes matières</string>
     <string name="section_taches">Mes tâches</string>
     <string name="section_echeances">Prochaines échéances</string>
     <string name="btn_deconnexion">Se déconnecter</string>
     <string name="aucune_matiere">Aucune matière ajoutée</string>
-    <string name="aucune_tache">Aucune tâche en cours</string>
+    <string name="aucune_tache">Aucune tâche ajoutée pour l\'instant.</string>
     <string name="aucune_echeance">Aucune échéance proche</string>
+    <plurals name="task_count">
+        <item quantity="one">%d tâche à organiser</item>
+        <item quantity="other">%d tâches à organiser</item>
+    </plurals>
+    <string name="btn_toutes_taches">Tout afficher</string>
+    <string name="titre_taches">Mes tâches</string>
+    <string name="sous_titre_taches">Retrouvez et modifiez vos tâches et devoirs.</string>
+    <string name="btn_ajouter_tache">Nouvelle tâche</string>
+    <string name="aucune_tache_detail">Ajoutez une tâche pour garder vos devoirs bien organisés.</string>
+    <string name="titre_ajouter_tache">Ajouter une tâche</string>
+    <string name="titre_modifier_tache">Modifier la tâche</string>
+    <string name="label_titre_tache">Titre de la tâche</string>
+    <string name="hint_titre_tache">Ex : Réviser le chapitre 3</string>
+    <string name="label_description_tache">Description (facultative)</string>
+    <string name="hint_description_tache">Consignes ou notes utiles</string>
+    <string name="label_matiere_associee">Matière (facultatif)</string>
+    <string name="aucune_matiere_associee">Aucune matière</string>
+    <string name="task_course_summary">Matière : %1$s</string>
+    <string name="task_edit_accessibility">Modifier la tâche %1$s</string>
+    <string name="err_titre_tache">Veuillez saisir un titre.</string>
+    <string name="err_session_utilisateur">Impossible de charger votre compte.</string>
+    <string name="err_tache_introuvable">Cette tâche est introuvable.</string>
+    <string name="msg_tache_ajoutee">Tâche ajoutée.</string>
+    <string name="msg_tache_modifiee">Tâche modifiée.</string>
+    <string name="msg_tache_supprimee">Tâche supprimée.</string>
+    <string name="err_tache_enregistrement">La tâche n\'a pas pu être enregistrée. Réessayez.</string>
+    <string name="confirm_supprimer_tache_titre">Supprimer cette tâche ?</string>
+    <string name="confirm_supprimer_tache_msg">Cette action est définitive.</string>
 
     <string name="err_champs_vides">Veuillez remplir tous les champs.</string>
     <string name="err_email_invalide">Format d\'e-mail invalide.</string>

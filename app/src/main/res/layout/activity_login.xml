@@ -1,47 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#FAFAFA"
-    android:padding="16dp"
-    android:gravity="center">
+    android:background="@color/screen_background"
+    android:fillViewport="true"
+    android:padding="20dp">
 
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:strokeColor="#B0BEC5"
-        app:strokeWidth="1dp"
-        app:cardBackgroundColor="#FFFFFF"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="3dp">
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="24dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/titre_connexion"
                 android:textAlignment="center"
-                android:textSize="26sp"
+                android:textSize="28sp"
                 android:textStyle="bold"
-                android:textColor="#1A237E"
-                android:layout_marginBottom="24dp" />
+                android:textColor="@color/text_primary"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                android:gravity="center"
+                android:text="@string/sous_titre_connexion"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardTop"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="14dp"
-                app:strokeColor="#C62828"
-                app:strokeWidth="2dp"
-                app:cardBackgroundColor="#FFEBEE"
-                app:cardCornerRadius="8dp"
+                app:strokeColor="@color/danger"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/danger_surface"
+                app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
                 android:visibility="gone">
 
@@ -62,17 +76,17 @@
                 android:text="@string/label_email"
                 android:textStyle="bold"
                 android:textSize="14sp"
-                android:textColor="#455A64"
+                android:textColor="@color/text_primary"
                 android:layout_marginBottom="4dp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:strokeColor="#1976D2"
-                app:strokeWidth="2dp"
-                app:cardBackgroundColor="#E3F2FD"
-                app:cardCornerRadius="8dp"
+                app:strokeColor="@color/outline"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/surface_subtle"
+                app:cardCornerRadius="14dp"
                 app:cardElevation="0dp">
 
                 <EditText
@@ -80,8 +94,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/hint_email"
-                    android:textColorHint="#90A4AE"
-                    android:textColor="#0D47A1"
+                    android:textColorHint="@color/text_secondary"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:inputType="textEmailAddress"
                     android:minHeight="48dp"
@@ -94,7 +108,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
-                android:textColor="#C62828"
+                android:textColor="@color/danger"
                 android:paddingLeft="4dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="8dp"
@@ -106,17 +120,17 @@
                 android:text="@string/label_mdp"
                 android:textStyle="bold"
                 android:textSize="14sp"
-                android:textColor="#455A64"
+                android:textColor="@color/text_primary"
                 android:layout_marginBottom="4dp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardMdp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:strokeColor="#1976D2"
-                app:strokeWidth="2dp"
-                app:cardBackgroundColor="#E3F2FD"
-                app:cardCornerRadius="8dp"
+                app:strokeColor="@color/outline"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/surface_subtle"
+                app:cardCornerRadius="14dp"
                 app:cardElevation="0dp">
 
                 <EditText
@@ -124,8 +138,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/hint_mdp"
-                    android:textColorHint="#90A4AE"
-                    android:textColor="#0D47A1"
+                    android:textColorHint="@color/text_secondary"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:inputType="textPassword"
                     android:minHeight="48dp"
@@ -138,7 +152,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
-                android:textColor="#C62828"
+                android:textColor="@color/danger"
                 android:paddingLeft="4dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="16dp"
@@ -151,8 +165,8 @@
                 android:text="@string/btn_connexion"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#BDBDBD"
+                android:textColor="@color/surface"
+                android:backgroundTint="@color/primary"
                 android:layout_marginBottom="16dp" />
 
             <TextView
@@ -162,21 +176,22 @@
                 android:text="@string/lien_creer_compte"
                 android:textAlignment="center"
                 android:textSize="14sp"
-                android:textColor="#1976D2"
+                android:textColor="@color/primary"
                 android:textStyle="bold"
                 android:padding="8dp" />
 
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+        </com.google.android.material.card.MaterialCardView>
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/compte_test"
-        android:textAlignment="center"
-        android:textSize="12sp"
-        android:textColor="#90A4AE"
-        android:layout_marginTop="16dp"
-        android:textStyle="italic" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/compte_test"
+            android:textAlignment="center"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:textStyle="italic" />
+    </LinearLayout>
 
-</LinearLayout>
+</ScrollView>

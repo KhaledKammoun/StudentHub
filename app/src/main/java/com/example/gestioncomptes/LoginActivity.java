@@ -27,16 +27,17 @@ public class LoginActivity extends AppCompatActivity {
     private TextView tvErrEmail, tvErrMdp;
     private MaterialCardView cardEmail, cardMdp;
 
-    private static final int ROUGE = Color.parseColor("#C62828");
-    private static final int VERT = Color.parseColor("#1B5E20");
-    private static final int BLEU = Color.parseColor("#1976D2");
-    private static final int BG_ROUGE = Color.parseColor("#FFEBEE");
-    private static final int BG_BLEU = Color.parseColor("#E3F2FD");
+    private static final int ROUGE = Color.parseColor("#B42318");
+    private static final int VERT = Color.parseColor("#157347");
+    private static final int BLEU = Color.parseColor("#3659D9");
+    private static final int BG_ROUGE = Color.parseColor("#FEF3F2");
+    private static final int BG_BLEU = Color.parseColor("#F8FAFC");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        WindowInsetsHelper.apply(this);
 
         etEmail = findViewById(R.id.etEmail);
         etMdp = findViewById(R.id.etMdp);
@@ -66,7 +67,7 @@ public class LoginActivity extends AppCompatActivity {
             cardTop.setVisibility(View.VISIBLE);
             tvMessageTop.setText("✓ " + msg);
             tvMessageTop.setTextColor(VERT);
-            cardTop.setCardBackgroundColor(Color.parseColor("#E8F5E9"));
+            cardTop.setCardBackgroundColor(Color.parseColor("#EAF6EF"));
             cardTop.setStrokeColor(VERT);
         }
 
@@ -90,7 +91,7 @@ public class LoginActivity extends AppCompatActivity {
                 && !etMdp.getText().toString().trim().isEmpty();
         btnConnexion.setEnabled(rempli);
         if (rempli) {
-            btnConnexion.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#2E7D32")));
+            btnConnexion.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#3659D9")));
             btnConnexion.setAlpha(1f);
         } else {
             btnConnexion.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#BDBDBD")));
@@ -153,7 +154,7 @@ public class LoginActivity extends AppCompatActivity {
             cardTop.setStrokeColor(ROUGE);
         } else {
             tvMessageTop.setTextColor(VERT);
-            cardTop.setCardBackgroundColor(Color.parseColor("#E8F5E9"));
+            cardTop.setCardBackgroundColor(Color.parseColor("#EAF6EF"));
             cardTop.setStrokeColor(VERT);
         }
     }

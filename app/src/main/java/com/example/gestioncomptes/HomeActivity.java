@@ -4,7 +4,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
@@ -19,7 +18,8 @@ import java.util.ArrayList;
 public class HomeActivity extends AppCompatActivity {
 
     private TextView tvBienvenue, tvEmail;
-    private Button btnDeconnexion, btnAjouterMatiere;
+    private TextView tvTaskSummary;
+    private Button btnDeconnexion, btnAjouterMatiere, btnToutesTaches;
     private LinearLayout layoutListeMatieres;
     private MaterialCardView cardAucuneMatiere;
 
@@ -31,6 +31,7 @@ public class HomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
+        WindowInsetsHelper.apply(this);
 
         dbHelper = new DatabaseHelper(this);
 
@@ -38,6 +39,8 @@ public class HomeActivity extends AppCompatActivity {
         tvEmail = findViewById(R.id.tvEmail);
         btnDeconnexion = findViewById(R.id.btnDeconnexion);
         btnAjouterMatiere = findViewById(R.id.btnAjouterMatiere);
+        btnToutesTaches = findViewById(R.id.btnToutesTaches);
+        tvTaskSummary = findViewById(R.id.tvTaskSummary);
         layoutListeMatieres = findViewById(R.id.layoutListeMatieres);
         cardAucuneMatiere = findViewById(R.id.cardAucuneMatiere);
 
@@ -72,6 +75,12 @@ public class HomeActivity extends AppCompatActivity {
             }
         });
 
+        btnToutesTaches.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, TaskActivity.class);
+            intent.putExtra("userId", currentUserId);
+            startActivity(intent);
+        });
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -84,6 +93,7 @@ public class HomeActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         chargerMatieres();
+        chargerTaches();
     }
 
     private void chargerMatieres() {
@@ -101,29 +111,35 @@ public class HomeActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
-                params.setMargins(0, 0, 0, 16);
+                float density = getResources().getDisplayMetrics().density;
+                params.setMargins(0, 0, 0, Math.round(8 * density));
                 card.setLayoutParams(params);
-                card.setCardElevation(2);
-                card.setRadius(12);
-                card.setStrokeColor(Color.parseColor("#1976D2"));
-                card.setStrokeWidth(2);
-                card.setCardBackgroundColor(Color.parseColor("#FFFFFF"));
+                card.setCardElevation(0);
+                card.setRadius(18 * density);
+                card.setStrokeColor(getColor(R.color.outline));
+                card.setStrokeWidth(Math.round(density));
+                card.setCardBackgroundColor(getColor(R.color.surface));
 
                 LinearLayout content = new LinearLayout(this);
                 content.setOrientation(LinearLayout.VERTICAL);
-                content.setPadding(24, 20, 24, 20);
+                content.setPadding(
+                        Math.round(24 * density),
+                        Math.round(20 * density),
+                        Math.round(24 * density),
+                        Math.round(20 * density)
+                );
 
                 TextView tvNom = new TextView(this);
                 tvNom.setText(s.getName() + " (" + s.getCode() + ")");
                 tvNom.setTextSize(16);
-                tvNom.setTextColor(Color.parseColor("#0D47A1"));
+                tvNom.setTextColor(getColor(R.color.text_primary));
                 tvNom.setTypeface(null, Typeface.BOLD);
 
                 TextView tvTeacher = new TextView(this);
                 if (s.getTeacher() != null && !s.getTeacher().isEmpty()) {
                     tvTeacher.setText(s.getTeacher());
                     tvTeacher.setTextSize(13);
-                    tvTeacher.setTextColor(Color.parseColor("#455A64"));
+                    tvTeacher.setTextColor(getColor(R.color.text_secondary));
                 }
 
                 content.addView(tvNom);
@@ -145,6 +161,22 @@ public class HomeActivity extends AppCompatActivity {
 
                 layoutListeMatieres.addView(card);
             }
+
+        }
+    }
+
+    private void chargerTaches() {
+        if (currentUserId == -1) return;
+
+        ArrayList<Task> tasks = dbHelper.getTachesParUser(currentUserId);
+        if (tasks.isEmpty()) {
+            tvTaskSummary.setText(R.string.aucune_tache);
+        } else {
+            tvTaskSummary.setText(getResources().getQuantityString(
+                    R.plurals.task_count,
+                    tasks.size(),
+                    tasks.size()
+            ));
         }
     }
 }

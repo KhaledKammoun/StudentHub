@@ -3,6 +3,7 @@
     <string name="app_name">StudentHub</string>
 
     <string name="titre_connexion">Login</string>
+    <string name="sous_titre_connexion">Welcome back. Sign in to continue.</string>
     <string name="label_email">Email address:</string>
     <string name="hint_email">example@email.com</string>
     <string name="label_mdp">Password:</string>
@@ -11,6 +12,7 @@
     <string name="lien_creer_compte">No account yet? Create one</string>
 
     <string name="titre_inscription">Create an account</string>
+    <string name="sous_titre_inscription">Your student space starts here.</string>
     <string name="label_nom">Last name:</string>
     <string name="hint_nom">Your last name</string>
     <string name="label_prenom">First name:</string>
@@ -23,13 +25,42 @@
 
     <string name="titre_accueil">StudentHub</string>
     <string name="bienvenue">Welcome</string>
+    <string name="home_tagline">Organize university life, simply.</string>
     <string name="section_matieres">My courses</string>
     <string name="section_taches">My tasks</string>
     <string name="section_echeances">Upcoming deadlines</string>
     <string name="btn_deconnexion">Log out</string>
     <string name="aucune_matiere">No courses added</string>
-    <string name="aucune_tache">No tasks in progress</string>
+    <string name="aucune_tache">No tasks added yet.</string>
     <string name="aucune_echeance">No upcoming deadlines</string>
+    <plurals name="task_count">
+        <item quantity="one">%d task to organize</item>
+        <item quantity="other">%d tasks to organize</item>
+    </plurals>
+    <string name="btn_toutes_taches">View all</string>
+    <string name="titre_taches">My tasks</string>
+    <string name="sous_titre_taches">Review and manage your tasks and assignments.</string>
+    <string name="btn_ajouter_tache">New task</string>
+    <string name="aucune_tache_detail">Add a task to keep your assignments organized.</string>
+    <string name="titre_ajouter_tache">Add a task</string>
+    <string name="titre_modifier_tache">Edit task</string>
+    <string name="label_titre_tache">Task title</string>
+    <string name="hint_titre_tache">Ex: Review chapter 3</string>
+    <string name="label_description_tache">Description (optional)</string>
+    <string name="hint_description_tache">Instructions or useful notes</string>
+    <string name="label_matiere_associee">Course (optional)</string>
+    <string name="aucune_matiere_associee">No course</string>
+    <string name="task_course_summary">Course: %1$s</string>
+    <string name="task_edit_accessibility">Edit task %1$s</string>
+    <string name="err_titre_tache">Please enter a title.</string>
+    <string name="err_session_utilisateur">Could not load your account.</string>
+    <string name="err_tache_introuvable">This task could not be found.</string>
+    <string name="msg_tache_ajoutee">Task added.</string>
+    <string name="msg_tache_modifiee">Task updated.</string>
+    <string name="msg_tache_supprimee">Task deleted.</string>
+    <string name="err_tache_enregistrement">Could not save the task. Please try again.</string>
+    <string name="confirm_supprimer_tache_titre">Delete this task?</string>
+    <string name="confirm_supprimer_tache_msg">This action cannot be undone.</string>
 
     <string name="err_champs_vides">Please fill in all fields.</string>
     <string name="err_email_invalide">Invalid email format.</string>
