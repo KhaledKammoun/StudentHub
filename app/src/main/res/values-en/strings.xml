@@ -108,6 +108,30 @@
     <string name="confirm_supprimer_tache_msg">This action cannot be undone.</string>
     <string name="task_edit_accessibility">Edit task %1$s</string>
     <string name="task_course_summary">Course: %1$s</string>
+    <string name="btn_voir_taches">Manage tasks</string>
+    <plurals name="task_count">
+        <item quantity="one">%d task saved</item>
+        <item quantity="other">%d tasks saved</item>
+    </plurals>
+    <string name="label_date_limite_tache">Due date</string>
+    <string name="hint_date_limite_tache">Choose a date</string>
+    <string name="title_date_picker_tache">Choose due date</string>
+    <string name="err_date_limite_tache">Choose a valid due date.</string>
+    <string name="err_matiere_tache">Choose a course for this task.</string>
+    <string name="label_priorite_tache">Priority</string>
+    <string name="label_statut_tache">Status</string>
+    <string name="aucune_matiere_pour_tache">Add a course before creating a task.</string>
+    <string name="btn_ajouter_matiere_tache">Add a course</string>
+    <string-array name="task_priority_labels">
+        <item>Low</item>
+        <item>Medium</item>
+        <item>High</item>
+    </string-array>
+    <string-array name="task_status_labels">
+        <item>To do</item>
+        <item>In progress</item>
+        <item>Completed</item>
+    </string-array>
 
     <string name="calcul">Calculator</string>
     <string name="first_number">First number</string>

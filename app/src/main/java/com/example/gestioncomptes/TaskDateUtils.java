@@ -1,0 +1,53 @@
+package com.example.gestioncomptes;
+
+import java.text.DateFormat;
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
+public final class TaskDateUtils {
+    private static final String STORAGE_PATTERN = "yyyy-MM-dd";
+
+    private TaskDateUtils() {
+    }
+
+    public static String fromDatePicker(int year, int month, int day) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.clear();
+        calendar.set(year, month, day, 12, 0, 0);
+        return new SimpleDateFormat(STORAGE_PATTERN, Locale.ROOT).format(calendar.getTime());
+    }
+
+    public static boolean isValidStorageDate(String value) {
+        return toCalendar(value) != null;
+    }
+
+    public static String toDisplayDate(String value, Locale locale) {
+        Calendar calendar = toCalendar(value);
+        if (calendar == null) {
+            return "";
+        }
+        return DateFormat.getDateInstance(DateFormat.MEDIUM, locale)
+                .format(calendar.getTime());
+    }
+
+    public static Calendar toCalendar(String value) {
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+
+        SimpleDateFormat format = new SimpleDateFormat(STORAGE_PATTERN, Locale.ROOT);
+        format.setLenient(false);
+        ParsePosition position = new ParsePosition(0);
+        Date date = format.parse(value, position);
+        if (date == null || position.getIndex() != value.length()) {
+            return null;
+        }
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        return calendar;
+    }
+}

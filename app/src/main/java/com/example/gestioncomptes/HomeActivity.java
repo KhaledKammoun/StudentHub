@@ -14,6 +14,7 @@ public class HomeActivity extends AppCompatActivity {
     private TextView tvBienvenue;
     private TextView tvEmail;
     private TextView tvNombreMatieres;
+    private TextView tvTaskSummary;
     private DatabaseHelper dbHelper;
     private String emailUtilisateur;
     private int currentUserId = -1;
@@ -28,6 +29,7 @@ public class HomeActivity extends AppCompatActivity {
         tvBienvenue = findViewById(R.id.tvBienvenue);
         tvEmail = findViewById(R.id.tvEmail);
         tvNombreMatieres = findViewById(R.id.tvNombreMatieres);
+        tvTaskSummary = findViewById(R.id.tvTaskSummary);
 
         String prenom = getIntent().getStringExtra("prenom");
         emailUtilisateur = getIntent().getStringExtra("email");
@@ -42,6 +44,7 @@ public class HomeActivity extends AppCompatActivity {
 
         findViewById(R.id.btnVoirMatieres).setOnClickListener(v -> ouvrirListeMatieres());
         findViewById(R.id.btnAjouterMatiere).setOnClickListener(v -> ouvrirFormulaireMatiere());
+        findViewById(R.id.btnVoirTaches).setOnClickListener(v -> ouvrirTaches());
         findViewById(R.id.btnDeconnexion).setOnClickListener(v -> {
             startActivity(new Intent(HomeActivity.this, LoginActivity.class));
             finish();
@@ -56,6 +59,11 @@ public class HomeActivity extends AppCompatActivity {
             int count = subjects.size();
             tvNombreMatieres.setText(getResources().getQuantityString(
                     R.plurals.subject_count, count, count));
+            ArrayList<Task> tasks = dbHelper.getTachesParUser(currentUserId);
+            int taskCount = tasks.size();
+            tvTaskSummary.setText(taskCount == 0
+                    ? getString(R.string.aucune_tache)
+                    : getResources().getQuantityString(R.plurals.task_count, taskCount, taskCount));
         }
     }
 
@@ -75,6 +83,16 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
         Intent intent = new Intent(this, AddSubjectActivity.class);
+        intent.putExtra("userId", currentUserId);
+        startActivity(intent);
+    }
+
+    private void ouvrirTaches() {
+        if (currentUserId <= 0) {
+            Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(this, TaskActivity.class);
         intent.putExtra("userId", currentUserId);
         startActivity(intent);
     }

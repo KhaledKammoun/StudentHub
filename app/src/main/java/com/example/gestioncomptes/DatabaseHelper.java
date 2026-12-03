@@ -11,7 +11,7 @@ import java.util.ArrayList;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "studenthub.db";
-    private static final int DATABASE_VERSION = 4;
+    private static final int DATABASE_VERSION = 5;
 
     public static final String TABLE_USERS = "users";
     public static final String COL_ID = "id";
@@ -38,6 +38,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_TASK_ID = "id";
     public static final String COL_TASK_TITLE = "title";
     public static final String COL_TASK_DESCRIPTION = "description";
+    public static final String COL_TASK_DUE_DATE = "due_date";
+    public static final String COL_TASK_PRIORITY = "priority";
+    public static final String COL_TASK_STATUS = "status";
     public static final String COL_TASK_SUBJECT_ID = "subject_id";
     public static final String COL_TASK_USER_ID = "user_id";
 
@@ -100,6 +103,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         if (oldVersion < 3) {
             createTasksTable(db);
+        } else if (oldVersion < 5) {
+            addTaskPlanningFields(db);
         }
     }
 
@@ -108,10 +113,50 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_TASK_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_TASK_TITLE + " TEXT NOT NULL, "
                 + COL_TASK_DESCRIPTION + " TEXT, "
+                + COL_TASK_DUE_DATE + " TEXT, "
+                + COL_TASK_PRIORITY + " TEXT NOT NULL DEFAULT '" + Task.PRIORITY_MEDIUM + "', "
+                + COL_TASK_STATUS + " TEXT NOT NULL DEFAULT '" + Task.STATUS_TODO + "', "
                 + COL_TASK_SUBJECT_ID + " INTEGER, "
                 + COL_TASK_USER_ID + " INTEGER NOT NULL"
                 + ")";
         db.execSQL(createTasks);
+    }
+
+    private void addTaskPlanningFields(SQLiteDatabase db) {
+        boolean hasCompleted = hasColumn(db, TABLE_TASKS, "completed");
+        if (!hasColumn(db, TABLE_TASKS, COL_TASK_DUE_DATE)) {
+            db.execSQL("ALTER TABLE " + TABLE_TASKS + " ADD COLUMN "
+                    + COL_TASK_DUE_DATE + " TEXT");
+        }
+        if (!hasColumn(db, TABLE_TASKS, COL_TASK_PRIORITY)) {
+            db.execSQL("ALTER TABLE " + TABLE_TASKS + " ADD COLUMN "
+                    + COL_TASK_PRIORITY + " TEXT NOT NULL DEFAULT '"
+                    + Task.PRIORITY_MEDIUM + "'");
+        }
+        if (!hasColumn(db, TABLE_TASKS, COL_TASK_STATUS)) {
+            db.execSQL("ALTER TABLE " + TABLE_TASKS + " ADD COLUMN "
+                    + COL_TASK_STATUS + " TEXT NOT NULL DEFAULT '" + Task.STATUS_TODO + "'");
+            if (hasCompleted) {
+                db.execSQL("UPDATE " + TABLE_TASKS + " SET " + COL_TASK_STATUS
+                        + " = CASE WHEN completed = 1 THEN '" + Task.STATUS_COMPLETED
+                        + "' ELSE '" + Task.STATUS_TODO + "' END");
+            }
+        }
+    }
+
+    private boolean hasColumn(SQLiteDatabase db, String tableName, String columnName) {
+        Cursor cursor = db.rawQuery("PRAGMA table_info(" + tableName + ")", null);
+        try {
+            int nameIndex = cursor.getColumnIndexOrThrow("name");
+            while (cursor.moveToNext()) {
+                if (columnName.equals(cursor.getString(nameIndex))) {
+                    return true;
+                }
+            }
+            return false;
+        } finally {
+            cursor.close();
+        }
     }
 
     public boolean insererUtilisateur(String nom, String prenom, String email, String password) {
@@ -348,6 +393,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put(COL_TASK_TITLE, task.getTitle());
         values.put(COL_TASK_DESCRIPTION, task.getDescription());
+        values.put(COL_TASK_DUE_DATE, task.getDueDate());
+        values.put(COL_TASK_PRIORITY, task.getPriority() == null
+                ? Task.PRIORITY_MEDIUM
+                : task.getPriority());
+        values.put(COL_TASK_STATUS, task.getStatus() == null
+                ? Task.STATUS_TODO
+                : task.getStatus());
         if (task.getSubjectId() == -1) {
             values.putNull(COL_TASK_SUBJECT_ID);
         } else {
@@ -364,6 +416,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 cursor.getInt(cursor.getColumnIndexOrThrow(COL_TASK_ID)),
                 cursor.getString(cursor.getColumnIndexOrThrow(COL_TASK_TITLE)),
                 cursor.getString(cursor.getColumnIndexOrThrow(COL_TASK_DESCRIPTION)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COL_TASK_DUE_DATE)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COL_TASK_PRIORITY)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COL_TASK_STATUS)),
                 subjectId,
                 cursor.getInt(cursor.getColumnIndexOrThrow(COL_TASK_USER_ID))
         );

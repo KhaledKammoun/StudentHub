@@ -108,6 +108,30 @@
     <string name="confirm_supprimer_tache_msg">Cette action est définitive.</string>
     <string name="task_edit_accessibility">Modifier la tâche %1$s</string>
     <string name="task_course_summary">Matière : %1$s</string>
+    <string name="btn_voir_taches">Gérer mes tâches</string>
+    <plurals name="task_count">
+        <item quantity="one">%d tâche enregistrée</item>
+        <item quantity="other">%d tâches enregistrées</item>
+    </plurals>
+    <string name="label_date_limite_tache">Date limite</string>
+    <string name="hint_date_limite_tache">Choisir une date</string>
+    <string name="title_date_picker_tache">Choisir la date limite</string>
+    <string name="err_date_limite_tache">Veuillez choisir une date limite valide.</string>
+    <string name="err_matiere_tache">Choisissez une matière pour cette tâche.</string>
+    <string name="label_priorite_tache">Priorité</string>
+    <string name="label_statut_tache">Statut</string>
+    <string name="aucune_matiere_pour_tache">Ajoutez une matière avant de créer une tâche.</string>
+    <string name="btn_ajouter_matiere_tache">Ajouter une matière</string>
+    <string-array name="task_priority_labels">
+        <item>Faible</item>
+        <item>Moyenne</item>
+        <item>Élevée</item>
+    </string-array>
+    <string-array name="task_status_labels">
+        <item>À faire</item>
+        <item>En cours</item>
+        <item>Terminée</item>
+    </string-array>
 
     <string name="calcul">Calculatrice</string>
     <string name="first_number">Premier nombre</string>
