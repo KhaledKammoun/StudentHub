@@ -58,7 +58,7 @@ public class AddSubjectActivity extends AppCompatActivity {
         if (subjectId != -1) {
             tvTitre.setText(R.string.titre_modifier_matiere);
 
-            Subject s = dbHelper.getMatiereParId(subjectId);
+            Subject s = dbHelper.getMatiereParId(subjectId, userId);
             if (s == null || s.getUserId() != userId) {
                 finish();
                 return;
@@ -109,8 +109,8 @@ public class AddSubjectActivity extends AppCompatActivity {
             return;
         }
 
-        if (userId == -1) {
-            afficherTop(getString(R.string.err_champs_vides));
+        if (userId <= 0) {
+            afficherTop(getString(R.string.err_session_utilisateur));
             return;
         }
 
@@ -131,7 +131,7 @@ public class AddSubjectActivity extends AppCompatActivity {
             Toast.makeText(this, messageSucces, Toast.LENGTH_SHORT).show();
             finish();
         } else {
-            afficherTop(getString(R.string.err_champs_vides));
+            afficherTop(getString(R.string.err_enregistrement));
         }
     }
 

@@ -11,7 +11,7 @@ import java.util.ArrayList;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "studenthub.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     public static final String TABLE_USERS = "users";
     public static final String COL_ID = "id";
@@ -33,13 +33,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_SUBJECT_DESC = "description";
 
     public static final String COL_SUBJECT_USER_ID = "user_id";
-
-    public static final String TABLE_TASKS = "tasks";
-    public static final String COL_TASK_ID = "id";
-    public static final String COL_TASK_TITLE = "title";
-    public static final String COL_TASK_DESCRIPTION = "description";
-    public static final String COL_TASK_SUBJECT_ID = "subject_id";
-    public static final String COL_TASK_USER_ID = "user_id";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -79,7 +72,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
                 + ")";
         db.execSQL(createSubjects);
-        createTasksTable(db);
     }
 
     @Override
@@ -98,20 +90,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL(createSubjects);
         }
 
-        if (oldVersion < 3) {
-            createTasksTable(db);
-        }
-    }
-
-    private void createTasksTable(SQLiteDatabase db) {
-        String createTasks = "CREATE TABLE " + TABLE_TASKS + " ("
-                + COL_TASK_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + COL_TASK_TITLE + " TEXT NOT NULL, "
-                + COL_TASK_DESCRIPTION + " TEXT, "
-                + COL_TASK_SUBJECT_ID + " INTEGER, "
-                + COL_TASK_USER_ID + " INTEGER NOT NULL"
-                + ")";
-        db.execSQL(createTasks);
     }
 
     public boolean insererUtilisateur(String nom, String prenom, String email, String password) {
@@ -192,7 +170,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         SQLiteDatabase db = this.getReadableDatabase();
 
-        String requete = "SELECT * FROM " + TABLE_SUBJECTS + " WHERE " + COL_SUBJECT_USER_ID + " = ?";
+        String requete = "SELECT * FROM " + TABLE_SUBJECTS
+                + " WHERE " + COL_SUBJECT_USER_ID + " = ?"
+                + " ORDER BY " + COL_SUBJECT_NAME + " COLLATE NOCASE ASC";
 
         String[] parametres = new String[]{String.valueOf(userId)};
 
@@ -217,13 +197,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return liste;
     }
 
-    public Subject getMatiereParId(int id) {
+    public Subject getMatiereParId(int id, int userId) {
 
         SQLiteDatabase db = this.getReadableDatabase();
 
-        String requete = "SELECT * FROM " + TABLE_SUBJECTS + " WHERE " + COL_SUBJECT_ID + " = ?";
+        String requete = "SELECT * FROM " + TABLE_SUBJECTS
+                + " WHERE " + COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ?";
 
-        String[] parametres = new String[]{String.valueOf(id)};
+        String[] parametres = new String[]{String.valueOf(id), String.valueOf(userId)};
         Cursor cursor = db.rawQuery(requete, parametres);
 
         Subject subject = null;
@@ -255,113 +236,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_SUBJECT_TEACHER, subject.getTeacher());
         values.put(COL_SUBJECT_DESC, subject.getDescription());
 
-        int lignes = db.update(TABLE_SUBJECTS, values,
-                COL_SUBJECT_ID + " = ?",
-                new String[]{String.valueOf(subject.getId())});
-
-        db.close();
-        return lignes > 0;
-    }
-
-    public boolean supprimerMatiere(int id) {
-
-        SQLiteDatabase db = this.getWritableDatabase();
-        // ↑ Mode écriture pour faire un DELETE.
-
-        int lignes = db.delete(TABLE_SUBJECTS,
-                COL_SUBJECT_ID + " = ?",
-                new String[]{String.valueOf(id)});
-
-        db.close();
-        return lignes > 0;
-    }
-
-    public boolean insererTache(Task task) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = taskToContentValues(task);
-        long resultat = db.insert(TABLE_TASKS, null, values);
-        db.close();
-        return resultat != -1;
-    }
-
-    public ArrayList<Task> getTachesParUser(int userId) {
-        ArrayList<Task> tasks = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-        String query = "SELECT * FROM " + TABLE_TASKS
-                + " WHERE " + COL_TASK_USER_ID + " = ?"
-                + " ORDER BY " + COL_TASK_ID + " DESC";
-        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
-
-        while (cursor.moveToNext()) {
-            tasks.add(taskFromCursor(cursor));
-        }
-
-        cursor.close();
-        db.close();
-        return tasks;
-    }
-
-    public Task getTacheParId(int taskId, int userId) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        String query = "SELECT * FROM " + TABLE_TASKS
-                + " WHERE " + COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?";
-        Cursor cursor = db.rawQuery(query, new String[]{
-                String.valueOf(taskId),
-                String.valueOf(userId)
-        });
-
-        Task task = cursor.moveToFirst() ? taskFromCursor(cursor) : null;
-        cursor.close();
-        db.close();
-        return task;
-    }
-
-    public boolean modifierTache(Task task) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = taskToContentValues(task);
         int lignes = db.update(
-                TABLE_TASKS,
+                TABLE_SUBJECTS,
                 values,
-                COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
-                new String[]{String.valueOf(task.getId()), String.valueOf(task.getUserId())}
+                COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ?",
+                new String[]{String.valueOf(subject.getId()), String.valueOf(subject.getUserId())}
         );
+
         db.close();
         return lignes > 0;
     }
 
-    public boolean supprimerTache(int taskId, int userId) {
+    public boolean supprimerMatiere(int id, int userId) {
+
         SQLiteDatabase db = this.getWritableDatabase();
-        int lignes = db.delete(
-                TABLE_TASKS,
-                COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
-                new String[]{String.valueOf(taskId), String.valueOf(userId)}
-        );
+        int lignes = db.delete(TABLE_SUBJECTS,
+                COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ?",
+                new String[]{String.valueOf(id), String.valueOf(userId)});
+
         db.close();
         return lignes > 0;
-    }
-
-    private ContentValues taskToContentValues(Task task) {
-        ContentValues values = new ContentValues();
-        values.put(COL_TASK_TITLE, task.getTitle());
-        values.put(COL_TASK_DESCRIPTION, task.getDescription());
-        if (task.getSubjectId() == -1) {
-            values.putNull(COL_TASK_SUBJECT_ID);
-        } else {
-            values.put(COL_TASK_SUBJECT_ID, task.getSubjectId());
-        }
-        values.put(COL_TASK_USER_ID, task.getUserId());
-        return values;
-    }
-
-    private Task taskFromCursor(Cursor cursor) {
-        int subjectColumn = cursor.getColumnIndexOrThrow(COL_TASK_SUBJECT_ID);
-        int subjectId = cursor.isNull(subjectColumn) ? -1 : cursor.getInt(subjectColumn);
-        return new Task(
-                cursor.getInt(cursor.getColumnIndexOrThrow(COL_TASK_ID)),
-                cursor.getString(cursor.getColumnIndexOrThrow(COL_TASK_TITLE)),
-                cursor.getString(cursor.getColumnIndexOrThrow(COL_TASK_DESCRIPTION)),
-                subjectId,
-                cursor.getInt(cursor.getColumnIndexOrThrow(COL_TASK_USER_ID))
-        );
     }
 }
