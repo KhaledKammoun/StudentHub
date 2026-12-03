@@ -40,6 +40,7 @@ public class TaskActivity extends AppCompatActivity {
         layoutListeTaches = findViewById(R.id.layoutListeTaches);
         cardAucuneTache = findViewById(R.id.cardAucuneTache);
 
+        findViewById(R.id.btnRetourTaches).setOnClickListener(v -> finish());
         Button btnAjouter = findViewById(R.id.btnAjouterTache);
         btnAjouter.setOnClickListener(v -> ouvrirFormulaire(-1));
     }

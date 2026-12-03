@@ -50,6 +50,7 @@ public class AddSubjectActivity extends AppCompatActivity {
         cardCode = findViewById(R.id.cardCode);
         tvErrNom = findViewById(R.id.tvErrNom);
         tvErrCode = findViewById(R.id.tvErrCode);
+        findViewById(R.id.btnRetourMatiere).setOnClickListener(v -> finish());
 
         userId = getIntent().getIntExtra("userId", -1);
         subjectId = getIntent().getIntExtra("subjectId", -1);

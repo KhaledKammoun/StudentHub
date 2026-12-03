@@ -11,4 +11,7 @@
     <color name="danger">#B42318</color>
     <color name="danger_surface">#FEF3F2</color>
     <color name="success">#157347</color>
+    <color name="task_panel">#E9EDFF</color>
+    <color name="deadline_panel">#FFF5E7</color>
+    <color name="deadline_accent">#A64B00</color>
 </resources>

@@ -1,6 +1,5 @@
 package com.example.gestioncomptes;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
@@ -9,6 +8,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.Space;
 import android.widget.TextView;
 
 import com.google.android.material.card.MaterialCardView;
@@ -81,12 +81,6 @@ public class HomeActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                // Bloquer le retour arrière
-            }
-        });
     }
 
     @Override
@@ -105,63 +99,106 @@ public class HomeActivity extends AppCompatActivity {
         if (matieres.isEmpty()) {
             layoutListeMatieres.addView(cardAucuneMatiere);
         } else {
-            for (final Subject s : matieres) {
+            float density = getResources().getDisplayMetrics().density;
+            LinearLayout row = null;
+
+            for (int i = 0; i < matieres.size(); i++) {
+                final Subject s = matieres.get(i);
+                if (i % 2 == 0) {
+                    row = new LinearLayout(this);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                    );
+                    rowParams.bottomMargin = Math.round(8 * density);
+                    row.setLayoutParams(rowParams);
+                    layoutListeMatieres.addView(row);
+                }
+
                 MaterialCardView card = new MaterialCardView(this);
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                        0,
                         LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
+                        1
                 );
-                float density = getResources().getDisplayMetrics().density;
-                params.setMargins(0, 0, 0, Math.round(8 * density));
+                int gap = Math.round(5 * density);
+                params.setMargins(i % 2 == 0 ? 0 : gap, 0, i % 2 == 0 ? gap : 0, 0);
                 card.setLayoutParams(params);
                 card.setCardElevation(0);
                 card.setRadius(18 * density);
-                card.setStrokeColor(getColor(R.color.outline));
-                card.setStrokeWidth(Math.round(density));
+                card.setStrokeWidth(0);
                 card.setCardBackgroundColor(getColor(R.color.surface));
 
                 LinearLayout content = new LinearLayout(this);
                 content.setOrientation(LinearLayout.VERTICAL);
                 content.setPadding(
                         Math.round(24 * density),
-                        Math.round(20 * density),
+                        Math.round(18 * density),
                         Math.round(24 * density),
-                        Math.round(20 * density)
+                        Math.round(18 * density)
                 );
 
+                TextView tvCode = new TextView(this);
+                tvCode.setText(s.getCode());
+                tvCode.setTextSize(12);
+                tvCode.setTextColor(getColor(R.color.primary));
+                tvCode.setTypeface(null, Typeface.BOLD);
+                tvCode.setBackgroundResource(R.drawable.bg_course_code_chip);
+                tvCode.setPadding(
+                        Math.round(10 * density),
+                        Math.round(5 * density),
+                        Math.round(10 * density),
+                        Math.round(5 * density)
+                );
+                content.addView(tvCode);
+
                 TextView tvNom = new TextView(this);
-                tvNom.setText(s.getName() + " (" + s.getCode() + ")");
-                tvNom.setTextSize(16);
+                tvNom.setText(s.getName());
+                tvNom.setTextSize(15);
                 tvNom.setTextColor(getColor(R.color.text_primary));
                 tvNom.setTypeface(null, Typeface.BOLD);
+                LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+                titleParams.topMargin = Math.round(10 * density);
+                content.addView(tvNom, titleParams);
 
                 TextView tvTeacher = new TextView(this);
                 if (s.getTeacher() != null && !s.getTeacher().isEmpty()) {
                     tvTeacher.setText(s.getTeacher());
                     tvTeacher.setTextSize(13);
                     tvTeacher.setTextColor(getColor(R.color.text_secondary));
-                }
-
-                content.addView(tvNom);
-                if (s.getTeacher() != null && !s.getTeacher().isEmpty()) {
-                    content.addView(tvTeacher);
+                    LinearLayout.LayoutParams teacherParams = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                    );
+                    teacherParams.topMargin = Math.round(5 * density);
+                    content.addView(tvTeacher, teacherParams);
                 }
 
                 card.addView(content);
+                card.setClickable(true);
+                card.setFocusable(true);
 
-                card.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        Intent intent = new Intent(HomeActivity.this, AddSubjectActivity.class);
-                        intent.putExtra("userId", currentUserId);
-                        intent.putExtra("subjectId", s.getId());
-                        startActivity(intent);
-                    }
+                card.setOnClickListener(v -> {
+                    Intent intent = new Intent(HomeActivity.this, AddSubjectActivity.class);
+                    intent.putExtra("userId", currentUserId);
+                    intent.putExtra("subjectId", s.getId());
+                    startActivity(intent);
                 });
 
-                layoutListeMatieres.addView(card);
+                row.addView(card, params);
             }
 
+            if (matieres.size() % 2 != 0 && row != null) {
+                row.addView(new Space(this), new LinearLayout.LayoutParams(
+                        0,
+                        1,
+                        1
+                ));
+            }
         }
     }
 

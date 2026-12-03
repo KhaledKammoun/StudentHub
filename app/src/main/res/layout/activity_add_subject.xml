@@ -28,6 +28,15 @@
                 android:orientation="vertical"
                 android:padding="24dp">
 
+                <ImageButton
+                    android:id="@+id/btnRetourMatiere"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/btn_retour"
+                    android:src="@drawable/ic_arrow_back"
+                    android:tint="@color/text_primary" />
+
                 <TextView
                     android:id="@+id/tvTitreMatiere"
                     android:layout_width="match_parent"

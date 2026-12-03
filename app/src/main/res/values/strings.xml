@@ -33,6 +33,8 @@
     <string name="aucune_matiere">Aucune matière ajoutée</string>
     <string name="aucune_tache">Aucune tâche ajoutée pour l\'instant.</string>
     <string name="aucune_echeance">Aucune échéance proche</string>
+    <string name="echeance_empty_guidance">Ajoutez des dates aux tâches pour suivre vos prochaines échéances.</string>
+    <string name="btn_retour">Retour</string>
     <plurals name="task_count">
         <item quantity="one">%d tâche à organiser</item>
         <item quantity="other">%d tâches à organiser</item>

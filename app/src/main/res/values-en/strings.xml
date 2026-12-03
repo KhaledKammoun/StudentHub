@@ -33,6 +33,8 @@
     <string name="aucune_matiere">No courses added</string>
     <string name="aucune_tache">No tasks added yet.</string>
     <string name="aucune_echeance">No upcoming deadlines</string>
+    <string name="echeance_empty_guidance">Add due dates to tasks to see upcoming deadlines here.</string>
+    <string name="btn_retour">Back</string>
     <plurals name="task_count">
         <item quantity="one">%d task to organize</item>
         <item quantity="other">%d tasks to organize</item>

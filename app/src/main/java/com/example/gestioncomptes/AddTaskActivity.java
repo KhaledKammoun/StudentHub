@@ -46,6 +46,7 @@ public class AddTaskActivity extends AppCompatActivity {
         spinnerMatiere = findViewById(R.id.spinnerMatiereTache);
         btnSupprimer = findViewById(R.id.btnSupprimerTache);
 
+        findViewById(R.id.btnRetourTache).setOnClickListener(v -> finish());
         chargerMatieres(-1);
         if (taskId != -1 && !chargerTacheExistante()) {
             return;
