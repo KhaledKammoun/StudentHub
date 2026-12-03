@@ -85,4 +85,35 @@
     <string name="teacher_not_set">Teacher not provided</string>
     <string name="description_not_set">No description</string>
     <string name="subject_item_accessibility">%1$s, code %2$s. Open details.</string>
+
+    <string name="titre_ajouter_tache">Add a task</string>
+    <string name="titre_modifier_tache">Edit task</string>
+    <string name="titre_taches">My tasks</string>
+    <string name="sous_titre_taches">View and manage your tasks.</string>
+    <string name="btn_ajouter_tache">Add a task</string>
+    <string name="aucune_tache_detail">Add a task to get started.</string>
+    <string name="label_titre_tache">Task title</string>
+    <string name="hint_titre_tache">Ex: Review chapter 1</string>
+    <string name="label_description_tache">Description (optional)</string>
+    <string name="hint_description_tache">Additional information</string>
+    <string name="label_matiere_associee">Associated course</string>
+    <string name="aucune_matiere_associee">No course</string>
+    <string name="err_tache_introuvable">This task could not be found.</string>
+    <string name="err_titre_tache">Please enter the task title.</string>
+    <string name="err_tache_enregistrement">Something went wrong. Please try again.</string>
+    <string name="msg_tache_ajoutee">Task added successfully.</string>
+    <string name="msg_tache_modifiee">Task updated successfully.</string>
+    <string name="msg_tache_supprimee">Task deleted.</string>
+    <string name="confirm_supprimer_tache_titre">Delete this task?</string>
+    <string name="confirm_supprimer_tache_msg">This action cannot be undone.</string>
+    <string name="task_edit_accessibility">Edit task %1$s</string>
+    <string name="task_course_summary">Course: %1$s</string>
+
+    <string name="calcul">Calculator</string>
+    <string name="first_number">First number</string>
+    <string name="_hint_1">Enter a number</string>
+    <string name="second_number">Second number</string>
+    <string name="hint_2">Enter a number</string>
+    <string name="add_button_label">Add</string>
+    <string name="result_label">Result:</string>
 </resources>

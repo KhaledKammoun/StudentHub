@@ -85,4 +85,35 @@
     <string name="teacher_not_set">Enseignant non renseigné</string>
     <string name="description_not_set">Aucune description</string>
     <string name="subject_item_accessibility">%1$s, code %2$s. Ouvrir les détails.</string>
+
+    <string name="titre_ajouter_tache">Ajouter une tâche</string>
+    <string name="titre_modifier_tache">Modifier la tâche</string>
+    <string name="titre_taches">Mes tâches</string>
+    <string name="sous_titre_taches">Consultez et gérez vos tâches.</string>
+    <string name="btn_ajouter_tache">Ajouter une tâche</string>
+    <string name="aucune_tache_detail">Ajoutez une tâche pour commencer.</string>
+    <string name="label_titre_tache">Titre de la tâche</string>
+    <string name="hint_titre_tache">Ex : Réviser le chapitre 1</string>
+    <string name="label_description_tache">Description (facultatif)</string>
+    <string name="hint_description_tache">Informations complémentaires</string>
+    <string name="label_matiere_associee">Matière associée</string>
+    <string name="aucune_matiere_associee">Aucune matière</string>
+    <string name="err_tache_introuvable">Cette tâche est introuvable.</string>
+    <string name="err_titre_tache">Veuillez saisir le titre de la tâche.</string>
+    <string name="err_tache_enregistrement">Une erreur est survenue. Réessayez.</string>
+    <string name="msg_tache_ajoutee">Tâche ajoutée avec succès.</string>
+    <string name="msg_tache_modifiee">Tâche modifiée avec succès.</string>
+    <string name="msg_tache_supprimee">Tâche supprimée.</string>
+    <string name="confirm_supprimer_tache_titre">Supprimer cette tâche ?</string>
+    <string name="confirm_supprimer_tache_msg">Cette action est définitive.</string>
+    <string name="task_edit_accessibility">Modifier la tâche %1$s</string>
+    <string name="task_course_summary">Matière : %1$s</string>
+
+    <string name="calcul">Calculatrice</string>
+    <string name="first_number">Premier nombre</string>
+    <string name="_hint_1">Saisir un nombre</string>
+    <string name="second_number">Deuxième nombre</string>
+    <string name="hint_2">Saisir un nombre</string>
+    <string name="add_button_label">Additionner</string>
+    <string name="result_label">Résultat :</string>
 </resources>
