@@ -16,6 +16,10 @@ public final class WindowInsetsHelper {
 
     public static void apply(Activity activity) {
         WindowCompat.setDecorFitsSystemWindows(activity.getWindow(), false);
+        WindowCompat.getInsetsController(
+                activity.getWindow(),
+                activity.getWindow().getDecorView()
+        ).setAppearanceLightNavigationBars(true);
 
         ViewGroup content = activity.findViewById(android.R.id.content);
         View root = content.getChildAt(0);
