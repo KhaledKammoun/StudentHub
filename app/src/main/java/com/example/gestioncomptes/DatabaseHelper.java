@@ -331,6 +331,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public boolean insererTache(Task task) {
         SQLiteDatabase db = this.getWritableDatabase();
+        if (!hasValidTaskSubject(db, task)) {
+            db.close();
+            return false;
+        }
         ContentValues values = taskToContentValues(task);
         long resultat = db.insert(TABLE_TASKS, null, values);
         db.close();
@@ -374,6 +378,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public boolean modifierTache(Task task) {
         SQLiteDatabase db = this.getWritableDatabase();
+        if (!hasValidTaskSubject(db, task)) {
+            db.close();
+            return false;
+        }
         ContentValues values = taskToContentValues(task);
         int lignes = db.update(
                 TABLE_TASKS,
@@ -383,6 +391,31 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         );
         db.close();
         return lignes > 0;
+    }
+
+    private boolean hasValidTaskSubject(SQLiteDatabase db, Task task) {
+        int subjectId = task.getSubjectId();
+        if (subjectId == -1) {
+            return true;
+        }
+        if (subjectId <= 0) {
+            return false;
+        }
+
+        Cursor cursor = db.query(
+                TABLE_SUBJECTS,
+                new String[]{COL_SUBJECT_ID},
+                COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ?",
+                new String[]{String.valueOf(subjectId), String.valueOf(task.getUserId())},
+                null,
+                null,
+                null
+        );
+        try {
+            return cursor.moveToFirst();
+        } finally {
+            cursor.close();
+        }
     }
 
     public boolean modifierStatutTache(int taskId, int userId, String status) {

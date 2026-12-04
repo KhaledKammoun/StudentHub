@@ -25,3 +25,10 @@ StudentHub is an Android app for organizing university courses and academic task
 Open the project in Android Studio, let Gradle sync, then run the `app` configuration on an emulator or Android device.
 
 Run local unit tests with `.\gradlew.bat :app:testDebugUnitTest`.
+
+Run the SQLite ownership and schema-migration instrumentation tests with an
+Android emulator or device connected over ADB:
+
+```powershell
+.\gradlew.bat :app:connectedDebugAndroidTest
+```

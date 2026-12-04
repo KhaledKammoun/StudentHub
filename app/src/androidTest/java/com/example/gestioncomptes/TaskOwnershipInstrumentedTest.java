@@ -42,10 +42,43 @@ public class TaskOwnershipInstrumentedTest {
             assertTrue(database.insererTache(createdTask));
             inserted = true;
 
+            Subject otherUsersSubject = new Subject(
+                    "Other user's subject",
+                    "OTHER",
+                    "",
+                    "",
+                    otherUserId
+            );
+            assertTrue(database.insererMatiere(otherUsersSubject));
+            otherUsersSubject = database.getMatieresParUser(otherUserId).get(0);
+
+            Task taskWithForeignSubject = new Task(
+                    "Cross-owner subject task",
+                    "",
+                    "2099-12-31",
+                    Task.PRIORITY_LOW,
+                    Task.STATUS_TODO,
+                    otherUsersSubject.getId(),
+                    ownerId
+            );
+            assertFalse(database.insererTache(taskWithForeignSubject));
+
             Task storedTask = findTask(database.getTachesParUser(ownerId), title);
             assertNotNull(storedTask);
             assertTrue(database.getTachesParUser(otherUserId).isEmpty());
             assertNull(database.getTacheParId(storedTask.getId(), otherUserId));
+
+            Task editWithForeignSubject = new Task(
+                    storedTask.getId(),
+                    storedTask.getTitle(),
+                    storedTask.getDescription(),
+                    storedTask.getDueDate(),
+                    storedTask.getPriority(),
+                    storedTask.getStatus(),
+                    otherUsersSubject.getId(),
+                    ownerId
+            );
+            assertFalse(database.modifierTache(editWithForeignSubject));
 
             Task unauthorizedEdit = new Task(
                     storedTask.getId(),
