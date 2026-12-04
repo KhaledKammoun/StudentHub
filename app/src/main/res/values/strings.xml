@@ -119,6 +119,13 @@
     <string name="task_description_not_set">Aucune description</string>
     <string name="home_deadline_item">%1$s · %2$s</string>
     <string name="home_overdue_deadline_item">En retard · %1$s · %2$s</string>
+    <string name="task_filter_all">Toutes</string>
+    <string name="task_filter_todo">À faire</string>
+    <string name="task_filter_in_progress">En cours</string>
+    <string name="task_filter_completed">Terminées</string>
+    <string name="task_filter_no_results">Aucune tâche dans ce statut</string>
+    <string name="task_filter_no_results_detail">Essayez un autre filtre ou affichez toutes les tâches.</string>
+    <string name="task_filter_clear">Afficher toutes les tâches</string>
     <string name="btn_voir_taches">Gérer mes tâches</string>
     <plurals name="task_count">
         <item quantity="one">%d tâche enregistrée</item>

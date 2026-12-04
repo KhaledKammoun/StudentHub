@@ -35,4 +35,5 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
     implementation(libs.recyclerview)
+    testImplementation(libs.junit)
 }

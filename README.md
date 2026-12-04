@@ -17,8 +17,11 @@ StudentHub is an Android app for organizing university courses and academic task
 - Create, view, update, and delete courses and tasks.
 - Track task deadlines, priorities, and completion status.
 - View tasks by upcoming deadline and update their status from the task list.
+- Filter tasks by status and open a detailed view for each task.
 - French and English interface resources.
 
 ## Run the app
 
 Open the project in Android Studio, let Gradle sync, then run the `app` configuration on an emulator or Android device.
+
+Run local unit tests with `.\gradlew.bat :app:testDebugUnitTest`.

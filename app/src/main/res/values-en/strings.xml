@@ -119,6 +119,13 @@
     <string name="task_description_not_set">No description</string>
     <string name="home_deadline_item">%1$s · %2$s</string>
     <string name="home_overdue_deadline_item">Overdue · %1$s · %2$s</string>
+    <string name="task_filter_all">All</string>
+    <string name="task_filter_todo">To do</string>
+    <string name="task_filter_in_progress">In progress</string>
+    <string name="task_filter_completed">Completed</string>
+    <string name="task_filter_no_results">No tasks with this status</string>
+    <string name="task_filter_no_results_detail">Try another filter or show all tasks.</string>
+    <string name="task_filter_clear">Show all tasks</string>
     <string name="btn_voir_taches">Manage tasks</string>
     <plurals name="task_count">
         <item quantity="one">%d task saved</item>

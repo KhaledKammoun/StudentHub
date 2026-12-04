@@ -8,11 +8,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+
+import com.google.android.material.chip.ChipGroup;
 
 public class TaskActivity extends AppCompatActivity {
 
@@ -21,6 +24,11 @@ public class TaskActivity extends AppCompatActivity {
     private TaskAdapter adapter;
     private RecyclerView recyclerTasks;
     private View cardAucuneTache;
+    private TextView tvEmptyTaskTitle;
+    private TextView tvEmptyTaskDetail;
+    private View btnClearTaskFilter;
+    private ChipGroup chipGroupTaskFilters;
+    private ArrayList<Task> allTasks = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,9 +46,17 @@ public class TaskActivity extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
         recyclerTasks = findViewById(R.id.recyclerTasks);
         cardAucuneTache = findViewById(R.id.cardAucuneTache);
+        tvEmptyTaskTitle = findViewById(R.id.tvEmptyTaskTitle);
+        tvEmptyTaskDetail = findViewById(R.id.tvEmptyTaskDetail);
+        btnClearTaskFilter = findViewById(R.id.btnClearTaskFilter);
+        chipGroupTaskFilters = findViewById(R.id.chipGroupTaskFilters);
         adapter = new TaskAdapter(this::ouvrirDetails, this::choisirStatut);
         recyclerTasks.setLayoutManager(new LinearLayoutManager(this));
         recyclerTasks.setAdapter(adapter);
+        chipGroupTaskFilters.setOnCheckedStateChangeListener((group, checkedIds) ->
+                appliquerFiltre());
+        btnClearTaskFilter.setOnClickListener(v ->
+                chipGroupTaskFilters.check(R.id.chipTaskFilterAll));
 
         findViewById(R.id.btnRetourTaches).setOnClickListener(v -> finish());
         findViewById(R.id.btnAjouterTache).setOnClickListener(v -> ouvrirFormulaire(-1));
@@ -60,13 +76,48 @@ public class TaskActivity extends AppCompatActivity {
             subjectNames.put(subject.getId(), subject.getName());
         }
 
-        ArrayList<Task> tasks = dbHelper.getTachesParUser(userId);
+        allTasks = dbHelper.getTachesParUser(userId);
         adapter.setSubjectNames(subjectNames);
-        adapter.submitList(tasks);
+        appliquerFiltre();
+    }
 
-        boolean isEmpty = tasks.isEmpty();
+    private void appliquerFiltre() {
+        int checkedId = chipGroupTaskFilters.getCheckedChipId();
+        String selectedStatus = statusForFilter(checkedId);
+        ArrayList<Task> visibleTasks = new ArrayList<>();
+        for (Task task : allTasks) {
+            if (selectedStatus == null || selectedStatus.equals(task.getStatus())) {
+                visibleTasks.add(task);
+            }
+        }
+        adapter.submitList(visibleTasks);
+
+        boolean isEmpty = visibleTasks.isEmpty();
         cardAucuneTache.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         recyclerTasks.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        boolean hasActiveFilter = checkedId != R.id.chipTaskFilterAll;
+        if (isEmpty && hasActiveFilter && !allTasks.isEmpty()) {
+            tvEmptyTaskTitle.setText(R.string.task_filter_no_results);
+            tvEmptyTaskDetail.setText(R.string.task_filter_no_results_detail);
+            btnClearTaskFilter.setVisibility(View.VISIBLE);
+        } else {
+            tvEmptyTaskTitle.setText(R.string.aucune_tache);
+            tvEmptyTaskDetail.setText(R.string.aucune_tache_detail);
+            btnClearTaskFilter.setVisibility(View.GONE);
+        }
+    }
+
+    private String statusForFilter(int checkedId) {
+        if (checkedId == R.id.chipTaskFilterTodo) {
+            return Task.STATUS_TODO;
+        }
+        if (checkedId == R.id.chipTaskFilterInProgress) {
+            return Task.STATUS_IN_PROGRESS;
+        }
+        if (checkedId == R.id.chipTaskFilterCompleted) {
+            return Task.STATUS_COMPLETED;
+        }
+        return null;
     }
 
     private void choisirStatut(Task task) {

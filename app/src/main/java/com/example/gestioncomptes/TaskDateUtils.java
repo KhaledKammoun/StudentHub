@@ -6,9 +6,12 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 public final class TaskDateUtils {
     private static final String STORAGE_PATTERN = "yyyy-MM-dd";
+    private static final Pattern STORAGE_DATE_PATTERN =
+            Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
     private TaskDateUtils() {
     }
@@ -46,7 +49,7 @@ public final class TaskDateUtils {
     }
 
     public static Calendar toCalendar(String value) {
-        if (value == null || value.isEmpty()) {
+        if (value == null || !STORAGE_DATE_PATTERN.matcher(value).matches()) {
             return null;
         }
 
