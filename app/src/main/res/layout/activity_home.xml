@@ -195,6 +195,7 @@
             app:strokeWidth="0dp">
 
             <TextView
+                android:id="@+id/tvUpcomingDeadlines"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/ic_calendar"
@@ -203,7 +204,10 @@
                 android:padding="20dp"
                 android:text="@string/aucune_echeance"
                 android:textColor="@color/deadline_accent"
-                android:textSize="15sp" />
+                android:textSize="15sp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground" />
         </com.google.android.material.card.MaterialCardView>
 
         <Button

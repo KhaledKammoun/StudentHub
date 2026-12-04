@@ -1,6 +1,6 @@
 # StudentHub
 
-StudentHub is an Android app for keeping track of university courses.
+StudentHub is an Android app for organizing university courses and academic tasks.
 
 ## Team
 
@@ -11,6 +11,13 @@ StudentHub is an Android app for keeping track of university courses.
 - Java
 - Android SDK
 - SQLite
+
+## Features
+
+- Create, view, update, and delete courses and tasks.
+- Track task deadlines, priorities, and completion status.
+- View tasks by upcoming deadline and update their status from the task list.
+- French and English interface resources.
 
 ## Run the app
 

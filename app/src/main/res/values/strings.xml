@@ -108,6 +108,17 @@
     <string name="confirm_supprimer_tache_msg">Cette action est définitive.</string>
     <string name="task_edit_accessibility">Modifier la tâche %1$s</string>
     <string name="task_course_summary">Matière : %1$s</string>
+    <string name="task_course_missing">Aucune matière associée</string>
+    <string name="task_due_date_summary">Échéance : %1$s</string>
+    <string name="task_due_date_missing">Aucune date limite</string>
+    <string name="task_overdue_due_date">En retard · %1$s</string>
+    <string name="task_item_accessibility">Tâche %1$s. Ouvrir les détails.</string>
+    <string name="task_status_accessibility">Modifier le statut : %1$s</string>
+    <string name="msg_task_status_updated">Statut de la tâche mis à jour.</string>
+    <string name="titre_details_tache">Détails de la tâche</string>
+    <string name="task_description_not_set">Aucune description</string>
+    <string name="home_deadline_item">%1$s · %2$s</string>
+    <string name="home_overdue_deadline_item">En retard · %1$s · %2$s</string>
     <string name="btn_voir_taches">Gérer mes tâches</string>
     <plurals name="task_count">
         <item quantity="one">%d tâche enregistrée</item>

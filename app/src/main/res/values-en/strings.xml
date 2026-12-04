@@ -108,6 +108,17 @@
     <string name="confirm_supprimer_tache_msg">This action cannot be undone.</string>
     <string name="task_edit_accessibility">Edit task %1$s</string>
     <string name="task_course_summary">Course: %1$s</string>
+    <string name="task_course_missing">No associated course</string>
+    <string name="task_due_date_summary">Due: %1$s</string>
+    <string name="task_due_date_missing">No due date</string>
+    <string name="task_overdue_due_date">Overdue · %1$s</string>
+    <string name="task_item_accessibility">Task %1$s. Open details.</string>
+    <string name="task_status_accessibility">Change status: %1$s</string>
+    <string name="msg_task_status_updated">Task status updated.</string>
+    <string name="titre_details_tache">Task details</string>
+    <string name="task_description_not_set">No description</string>
+    <string name="home_deadline_item">%1$s · %2$s</string>
+    <string name="home_overdue_deadline_item">Overdue · %1$s · %2$s</string>
     <string name="btn_voir_taches">Manage tasks</string>
     <plurals name="task_count">
         <item quantity="one">%d task saved</item>

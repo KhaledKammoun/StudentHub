@@ -338,7 +338,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
         String query = "SELECT * FROM " + TABLE_TASKS
                 + " WHERE " + COL_TASK_USER_ID + " = ?"
-                + " ORDER BY " + COL_TASK_ID + " DESC";
+                + " ORDER BY CASE WHEN " + COL_TASK_STATUS + " = '"
+                + Task.STATUS_COMPLETED + "' THEN 1 ELSE 0 END, "
+                + "CASE WHEN " + COL_TASK_DUE_DATE + " IS NULL THEN 1 ELSE 0 END, "
+                + COL_TASK_DUE_DATE + " ASC, " + COL_TASK_ID + " DESC";
         Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
 
         while (cursor.moveToNext()) {
@@ -373,6 +376,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 values,
                 COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
                 new String[]{String.valueOf(task.getId()), String.valueOf(task.getUserId())}
+        );
+        db.close();
+        return lignes > 0;
+    }
+
+    public boolean modifierStatutTache(int taskId, int userId, String status) {
+        if (!Task.STATUS_TODO.equals(status)
+                && !Task.STATUS_IN_PROGRESS.equals(status)
+                && !Task.STATUS_COMPLETED.equals(status)) {
+            return false;
+        }
+
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_TASK_STATUS, status);
+        int lignes = db.update(
+                TABLE_TASKS,
+                values,
+                COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
+                new String[]{String.valueOf(taskId), String.valueOf(userId)}
         );
         db.close();
         return lignes > 0;

@@ -1,16 +1,14 @@
 package com.example.gestioncomptes;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
-
-import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,8 +18,9 @@ public class TaskActivity extends AppCompatActivity {
 
     private DatabaseHelper dbHelper;
     private int userId;
-    private LinearLayout layoutListeTaches;
-    private MaterialCardView cardAucuneTache;
+    private TaskAdapter adapter;
+    private RecyclerView recyclerTasks;
+    private View cardAucuneTache;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,12 +36,14 @@ public class TaskActivity extends AppCompatActivity {
         }
 
         dbHelper = new DatabaseHelper(this);
-        layoutListeTaches = findViewById(R.id.layoutListeTaches);
+        recyclerTasks = findViewById(R.id.recyclerTasks);
         cardAucuneTache = findViewById(R.id.cardAucuneTache);
+        adapter = new TaskAdapter(this::ouvrirDetails, this::choisirStatut);
+        recyclerTasks.setLayoutManager(new LinearLayoutManager(this));
+        recyclerTasks.setAdapter(adapter);
 
         findViewById(R.id.btnRetourTaches).setOnClickListener(v -> finish());
-        Button btnAjouter = findViewById(R.id.btnAjouterTache);
-        btnAjouter.setOnClickListener(v -> ouvrirFormulaire(-1));
+        findViewById(R.id.btnAjouterTache).setOnClickListener(v -> ouvrirFormulaire(-1));
     }
 
     @Override
@@ -54,88 +55,75 @@ public class TaskActivity extends AppCompatActivity {
     }
 
     private void chargerTaches() {
-        ArrayList<Task> tasks = dbHelper.getTachesParUser(userId);
-        layoutListeTaches.removeAllViews();
-
-        if (tasks.isEmpty()) {
-            layoutListeTaches.addView(cardAucuneTache);
-            return;
-        }
-
         Map<Integer, String> subjectNames = new HashMap<>();
         for (Subject subject : dbHelper.getMatieresParUser(userId)) {
             subjectNames.put(subject.getId(), subject.getName());
         }
 
-        for (Task task : tasks) {
-            layoutListeTaches.addView(creerCarteTache(task, subjectNames));
-        }
+        ArrayList<Task> tasks = dbHelper.getTachesParUser(userId);
+        adapter.setSubjectNames(subjectNames);
+        adapter.submitList(tasks);
+
+        boolean isEmpty = tasks.isEmpty();
+        cardAucuneTache.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        recyclerTasks.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
     }
 
-    private MaterialCardView creerCarteTache(Task task, Map<Integer, String> subjectNames) {
-        float density = getResources().getDisplayMetrics().density;
-        MaterialCardView card = new MaterialCardView(this);
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        cardParams.bottomMargin = Math.round(12 * density);
-        card.setLayoutParams(cardParams);
-        card.setCardBackgroundColor(getColor(R.color.surface));
-        card.setCardElevation(0);
-        card.setRadius(18 * density);
-        card.setStrokeColor(getColor(R.color.outline));
-        card.setStrokeWidth(Math.round(density));
-        card.setClickable(true);
-        card.setFocusable(true);
-        card.setContentDescription(getString(R.string.task_edit_accessibility, task.getTitle()));
+    private void choisirStatut(Task task) {
+        int selectedPosition = positionStatut(task.getStatus());
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.label_statut_tache)
+                .setSingleChoiceItems(
+                        R.array.task_status_labels,
+                        selectedPosition,
+                        (dialog, which) -> {
+                            String status = statutPourPosition(which);
+                            if (!dbHelper.modifierStatutTache(task.getId(), userId, status)) {
+                                Toast.makeText(
+                                        this,
+                                        R.string.err_tache_enregistrement,
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                            } else {
+                                Toast.makeText(
+                                        this,
+                                        R.string.msg_task_status_updated,
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                                chargerTaches();
+                            }
+                            dialog.dismiss();
+                        }
+                )
+                .setNegativeButton(R.string.btn_annuler, null)
+                .show();
+    }
 
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(
-                Math.round(20 * density),
-                Math.round(18 * density),
-                Math.round(20 * density),
-                Math.round(18 * density)
-        );
-
-        TextView title = new TextView(this);
-        title.setText(task.getTitle());
-        title.setTextColor(getColor(R.color.text_primary));
-        title.setTextSize(17);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        content.addView(title);
-
-        String subjectName = subjectNames.get(task.getSubjectId());
-        if (subjectName != null) {
-            TextView subject = new TextView(this);
-            subject.setText(getString(R.string.task_course_summary, subjectName));
-            subject.setTextColor(getColor(R.color.primary));
-            subject.setTextSize(13);
-            LinearLayout.LayoutParams subjectParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-            subjectParams.topMargin = Math.round(6 * density);
-            content.addView(subject, subjectParams);
+    private int positionStatut(String status) {
+        if (Task.STATUS_IN_PROGRESS.equals(status)) {
+            return 1;
         }
-
-        if (task.getDescription() != null && !task.getDescription().trim().isEmpty()) {
-            TextView description = new TextView(this);
-            description.setText(task.getDescription());
-            description.setTextColor(getColor(R.color.text_secondary));
-            description.setTextSize(14);
-            LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-            descriptionParams.topMargin = Math.round(8 * density);
-            content.addView(description, descriptionParams);
+        if (Task.STATUS_COMPLETED.equals(status)) {
+            return 2;
         }
+        return 0;
+    }
 
-        card.addView(content);
-        card.setOnClickListener(v -> ouvrirFormulaire(task.getId()));
-        return card;
+    private String statutPourPosition(int position) {
+        if (position == 1) {
+            return Task.STATUS_IN_PROGRESS;
+        }
+        if (position == 2) {
+            return Task.STATUS_COMPLETED;
+        }
+        return Task.STATUS_TODO;
+    }
+
+    private void ouvrirDetails(Task task) {
+        Intent intent = new Intent(this, TaskDetailsActivity.class);
+        intent.putExtra("userId", userId);
+        intent.putExtra("taskId", task.getId());
+        startActivity(intent);
     }
 
     private void ouvrirFormulaire(int taskId) {

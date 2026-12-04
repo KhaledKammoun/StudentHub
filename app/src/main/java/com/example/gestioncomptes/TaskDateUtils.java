@@ -24,6 +24,18 @@ public final class TaskDateUtils {
         return toCalendar(value) != null;
     }
 
+    public static boolean isBeforeToday(String value) {
+        Calendar dueDate = toCalendar(value);
+        if (dueDate == null) {
+            return false;
+        }
+
+        Calendar today = Calendar.getInstance();
+        clearTime(dueDate);
+        clearTime(today);
+        return dueDate.before(today);
+    }
+
     public static String toDisplayDate(String value, Locale locale) {
         Calendar calendar = toCalendar(value);
         if (calendar == null) {
@@ -49,5 +61,12 @@ public final class TaskDateUtils {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         return calendar;
+    }
+
+    private static void clearTime(Calendar calendar) {
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
     }
 }
