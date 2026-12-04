@@ -12,6 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,6 +29,7 @@ public class TaskActivity extends AppCompatActivity {
     private TextView tvEmptyTaskDetail;
     private View btnClearTaskFilter;
     private ChipGroup chipGroupTaskFilters;
+    private ChipGroup chipGroupTaskSort;
     private ArrayList<Task> allTasks = new ArrayList<>();
 
     @Override
@@ -50,10 +52,13 @@ public class TaskActivity extends AppCompatActivity {
         tvEmptyTaskDetail = findViewById(R.id.tvEmptyTaskDetail);
         btnClearTaskFilter = findViewById(R.id.btnClearTaskFilter);
         chipGroupTaskFilters = findViewById(R.id.chipGroupTaskFilters);
+        chipGroupTaskSort = findViewById(R.id.chipGroupTaskSort);
         adapter = new TaskAdapter(this::ouvrirDetails, this::choisirStatut);
         recyclerTasks.setLayoutManager(new LinearLayoutManager(this));
         recyclerTasks.setAdapter(adapter);
         chipGroupTaskFilters.setOnCheckedStateChangeListener((group, checkedIds) ->
+                appliquerFiltre());
+        chipGroupTaskSort.setOnCheckedStateChangeListener((group, checkedIds) ->
                 appliquerFiltre());
         btnClearTaskFilter.setOnClickListener(v ->
                 chipGroupTaskFilters.check(R.id.chipTaskFilterAll));
@@ -90,6 +95,12 @@ public class TaskActivity extends AppCompatActivity {
                 visibleTasks.add(task);
             }
         }
+        Collections.sort(
+                visibleTasks,
+                chipGroupTaskSort.getCheckedChipId() == R.id.chipTaskSortPriority
+                        ? TaskSortUtils.byPriority()
+                        : TaskSortUtils.byDueDate()
+        );
         adapter.submitList(visibleTasks);
 
         boolean isEmpty = visibleTasks.isEmpty();

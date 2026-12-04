@@ -126,6 +126,9 @@
     <string name="task_filter_no_results">Aucune tâche dans ce statut</string>
     <string name="task_filter_no_results_detail">Essayez un autre filtre ou affichez toutes les tâches.</string>
     <string name="task_filter_clear">Afficher toutes les tâches</string>
+    <string name="task_sort_label">Trier par</string>
+    <string name="task_sort_deadline">Échéance</string>
+    <string name="task_sort_priority">Priorité</string>
     <string name="btn_voir_taches">Gérer mes tâches</string>
     <plurals name="task_count">
         <item quantity="one">%d tâche enregistrée</item>

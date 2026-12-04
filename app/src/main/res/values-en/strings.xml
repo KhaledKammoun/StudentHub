@@ -126,6 +126,9 @@
     <string name="task_filter_no_results">No tasks with this status</string>
     <string name="task_filter_no_results_detail">Try another filter or show all tasks.</string>
     <string name="task_filter_clear">Show all tasks</string>
+    <string name="task_sort_label">Sort by</string>
+    <string name="task_sort_deadline">Deadline</string>
+    <string name="task_sort_priority">Priority</string>
     <string name="btn_voir_taches">Manage tasks</string>
     <plurals name="task_count">
         <item quantity="one">%d task saved</item>
