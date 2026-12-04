@@ -45,7 +45,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_TASK_USER_ID = "user_id";
 
     public DatabaseHelper(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        this(context, DATABASE_NAME);
+    }
+
+    DatabaseHelper(Context context, String databaseName) {
+        super(context, databaseName, null, DATABASE_VERSION);
     }
 
 
