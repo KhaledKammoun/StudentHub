@@ -44,7 +44,7 @@ public class SubjectDetailsActivity extends AppCompatActivity {
         tvTeacher = findViewById(R.id.tvSubjectDetailTeacher);
         tvDescription = findViewById(R.id.tvSubjectDetailDescription);
 
-        findViewById(R.id.btnRetourDetailsMatiere).setOnClickListener(v -> finish());
+        TopBarHelper.setup(this, getString(R.string.titre_details_matiere));
         findViewById(R.id.btnModifierMatiere).setOnClickListener(v -> modifier());
         findViewById(R.id.btnSupprimerMatiere).setOnClickListener(v -> confirmerSuppression());
     }

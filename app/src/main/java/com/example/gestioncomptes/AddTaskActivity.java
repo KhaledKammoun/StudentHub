@@ -24,7 +24,7 @@ public class AddTaskActivity extends AppCompatActivity {
     private DatabaseHelper dbHelper;
     private EditText etTitre, etDescription;
     private Spinner spinnerMatiere, spinnerPriorite, spinnerStatut;
-    private TextView tvTitre, tvDateTache;
+    private TextView tvDateTache;
     private MaterialCardView cardDateTache, cardMatiereTache;
     private View cardAucuneMatiereTache;
     private Button btnEnregistrer;
@@ -49,7 +49,6 @@ public class AddTaskActivity extends AppCompatActivity {
         }
 
         dbHelper = new DatabaseHelper(this);
-        tvTitre = findViewById(R.id.tvTitreTache);
         etTitre = findViewById(R.id.etTitreTache);
         etDescription = findViewById(R.id.etDescriptionTache);
         spinnerMatiere = findViewById(R.id.spinnerMatiereTache);
@@ -62,7 +61,10 @@ public class AddTaskActivity extends AppCompatActivity {
         btnSupprimer = findViewById(R.id.btnSupprimerTache);
         btnEnregistrer = findViewById(R.id.btnEnregistrerTache);
 
-        findViewById(R.id.btnRetourTache).setOnClickListener(v -> finish());
+        TopBarHelper.setup(this, getString(R.string.titre_ajouter_tache));
+        if (taskId != -1) {
+            TopBarHelper.setTitle(this, getString(R.string.titre_modifier_tache));
+        }
         findViewById(R.id.btnAjouterMatiereTache).setOnClickListener(v -> ouvrirAjoutMatiere());
         cardDateTache.setOnClickListener(v -> choisirDate());
         configurerSpinner(spinnerPriorite, R.array.task_priority_labels);
@@ -142,7 +144,6 @@ public class AddTaskActivity extends AppCompatActivity {
             return false;
         }
 
-        tvTitre.setText(R.string.titre_modifier_tache);
         etTitre.setText(task.getTitle());
         etDescription.setText(task.getDescription());
         afficherDate(task.getDueDate());

@@ -49,7 +49,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
         tvStatus = findViewById(R.id.tvTaskDetailStatus);
         tvDescription = findViewById(R.id.tvTaskDetailDescription);
 
-        findViewById(R.id.btnRetourDetailsTache).setOnClickListener(v -> finish());
+        TopBarHelper.setup(this, getString(R.string.titre_details_tache));
         findViewById(R.id.btnModifierTacheDetails).setOnClickListener(v -> modifier());
         findViewById(R.id.btnSupprimerTacheDetails).setOnClickListener(v -> confirmerSuppression());
     }

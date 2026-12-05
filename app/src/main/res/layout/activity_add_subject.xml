@@ -1,265 +1,233 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/screen_background"
-    android:fillViewport="true"
-    android:padding="16dp">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <include layout="@layout/view_top_bar" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="@color/surface"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="0dp">
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_padding_horizontal"
+            android:paddingEnd="@dimen/screen_padding_horizontal"
+            android:paddingBottom="@dimen/space_24">
 
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.StudentHub.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="24dp">
+                android:layout_marginTop="@dimen/space_12">
 
-                <ImageButton
-                    android:id="@+id/btnRetourMatiere"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/btn_retour"
-                    android:src="@drawable/ic_arrow_back"
-                    app:tint="@color/text_primary" />
-
-                <TextView
-                    android:id="@+id/tvTitreMatiere"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/titre_ajouter_matiere"
-                    android:textAlignment="center"
-                    android:textSize="26sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginBottom="24dp" />
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardTop"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="14dp"
-                    app:strokeColor="@color/danger"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="@color/danger_surface"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp"
-                    android:visibility="gone">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardTop"
+                        style="@style/Widget.StudentHub.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/space_12"
+                        android:visibility="gone"
+                        app:cardBackgroundColor="@color/danger_surface"
+                        app:strokeColor="@color/danger">
+
+                        <TextView
+                            android:id="@+id/tvMessageTop"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:padding="@dimen/space_12"
+                            android:textColor="@color/danger"
+                            android:textSize="@dimen/text_size_body_medium"
+                            android:textStyle="bold" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- NOM MATIERE -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/space_4"
+                        android:text="@string/label_nom_matiere"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_size_body_medium"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardNom"
+                        style="@style/Widget.StudentHub.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:cardBackgroundColor="@color/surface_subtle">
+
+                        <EditText
+                            android:id="@+id/etNomMatiere"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            android:hint="@string/hint_nom_matiere"
+                            android:inputType="textCapSentences"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:padding="@dimen/space_12"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="@dimen/text_size_body_large" />
+                    </com.google.android.material.card.MaterialCardView>
 
                     <TextView
-                        android:id="@+id/tvMessageTop"
+                        android:id="@+id/tvErrNom"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:textColor="#C62828"
-                        android:padding="12dp"
-                        android:gravity="center" />
-                </com.google.android.material.card.MaterialCardView>
+                        android:paddingStart="@dimen/space_4"
+                        android:paddingTop="@dimen/space_4"
+                        android:paddingEnd="@dimen/space_4"
+                        android:textColor="@color/danger"
+                        android:textSize="@dimen/text_size_caption"
+                        android:visibility="gone" />
 
-                <!-- NOM MATIERE -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/label_nom_matiere"
-                    android:textStyle="bold"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginBottom="4dp" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardNom"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:strokeColor="@color/outline"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="@color/surface_subtle"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp">
-
-                    <EditText
-                        android:id="@+id/etNomMatiere"
-                        android:layout_width="match_parent"
+                    <!-- CODE MATIERE -->
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:hint="@string/hint_nom_matiere"
-                        android:textColorHint="@color/text_secondary"
+                        android:layout_marginTop="@dimen/space_12"
+                        android:layout_marginBottom="@dimen/space_4"
+                        android:text="@string/label_code_matiere"
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:inputType="textCapSentences"
-                        android:minHeight="48dp"
-                        android:padding="12dp"
-                        android:background="@android:color/transparent" />
-                </com.google.android.material.card.MaterialCardView>
+                        android:textSize="@dimen/text_size_body_medium"
+                        android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvErrNom"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:textColor="@color/danger"
-                    android:paddingLeft="4dp"
-                    android:paddingTop="2dp"
-                    android:paddingBottom="8dp"
-                    android:visibility="gone" />
-
-                <!-- CODE MATIERE -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/label_code_matiere"
-                    android:textStyle="bold"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="4dp" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardCode"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:strokeColor="@color/outline"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="@color/surface_subtle"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp">
-
-                    <EditText
-                        android:id="@+id/etCodeMatiere"
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardCode"
+                        style="@style/Widget.StudentHub.Card"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/hint_code_matiere"
-                        android:textColorHint="@color/text_secondary"
-                        android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:inputType="textCapCharacters"
-                        android:minHeight="48dp"
-                        android:padding="12dp"
-                        android:background="@android:color/transparent" />
-                </com.google.android.material.card.MaterialCardView>
+                        app:cardBackgroundColor="@color/surface_subtle">
 
-                <TextView
-                    android:id="@+id/tvErrCode"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:textColor="@color/danger"
-                    android:paddingLeft="4dp"
-                    android:paddingTop="2dp"
-                    android:paddingBottom="8dp"
-                    android:visibility="gone" />
+                        <EditText
+                            android:id="@+id/etCodeMatiere"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            android:hint="@string/hint_code_matiere"
+                            android:inputType="textCapCharacters"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:padding="@dimen/space_12"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="@dimen/text_size_body_large" />
+                    </com.google.android.material.card.MaterialCardView>
 
-                <!-- ENSEIGNANT -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/label_enseignant"
-                    android:textStyle="bold"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="4dp" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardEnseignant"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:strokeColor="@color/outline"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="@color/surface_subtle"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp">
-
-                    <EditText
-                        android:id="@+id/etEnseignant"
+                    <TextView
+                        android:id="@+id/tvErrCode"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/hint_enseignant"
-                        android:textColorHint="@color/text_secondary"
+                        android:paddingStart="@dimen/space_4"
+                        android:paddingTop="@dimen/space_4"
+                        android:paddingEnd="@dimen/space_4"
+                        android:textColor="@color/danger"
+                        android:textSize="@dimen/text_size_caption"
+                        android:visibility="gone" />
+
+                    <!-- ENSEIGNANT -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_12"
+                        android:layout_marginBottom="@dimen/space_4"
+                        android:text="@string/label_enseignant"
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:inputType="textPersonName|textCapWords"
-                        android:minHeight="48dp"
-                        android:padding="12dp"
-                        android:background="@android:color/transparent" />
-                </com.google.android.material.card.MaterialCardView>
+                        android:textSize="@dimen/text_size_body_medium"
+                        android:textStyle="bold" />
 
-                <!-- DESCRIPTION -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/label_description"
-                    android:textStyle="bold"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="4dp" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardDesc"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:strokeColor="@color/outline"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="@color/surface_subtle"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp">
-
-                    <EditText
-                        android:id="@+id/etDescription"
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardEnseignant"
+                        style="@style/Widget.StudentHub.Card"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/hint_description"
-                        android:textColorHint="@color/text_secondary"
+                        app:cardBackgroundColor="@color/surface_subtle">
+
+                        <EditText
+                            android:id="@+id/etEnseignant"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            android:hint="@string/hint_enseignant"
+                            android:inputType="textPersonName|textCapWords"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:padding="@dimen/space_12"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="@dimen/text_size_body_large" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- DESCRIPTION -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_12"
+                        android:layout_marginBottom="@dimen/space_4"
+                        android:text="@string/label_description"
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:inputType="textMultiLine|textCapSentences"
-                        android:minHeight="80dp"
-                        android:gravity="top|start"
-                        android:padding="12dp"
-                        android:background="@android:color/transparent" />
-                </com.google.android.material.card.MaterialCardView>
+                        android:textSize="@dimen/text_size_body_medium"
+                        android:textStyle="bold" />
 
-                <!-- BOUTON ENREGISTRER -->
-                <Button
-                    android:id="@+id/btnEnregistrerMatiere"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:text="@string/btn_enregistrer"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/surface"
-                    android:backgroundTint="@color/primary"
-                    android:layout_marginTop="20dp"
-                    android:layout_marginBottom="12dp" />
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardDesc"
+                        style="@style/Widget.StudentHub.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:cardBackgroundColor="@color/surface_subtle">
 
-                <!-- BOUTON ANNULER -->
-                <TextView
-                    android:id="@+id/tvAnnuler"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/btn_annuler"
-                    android:textAlignment="center"
-                    android:textSize="14sp"
-                    android:textColor="@color/primary"
-                    android:textStyle="bold"
-                    android:padding="8dp" />
+                        <EditText
+                            android:id="@+id/etDescription"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            android:gravity="top|start"
+                            android:hint="@string/hint_description"
+                            android:inputType="textMultiLine|textCapSentences"
+                            android:minHeight="80dp"
+                            android:padding="@dimen/space_12"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="@dimen/text_size_body_large" />
+                    </com.google.android.material.card.MaterialCardView>
 
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                    <!-- BOUTON ENREGISTRER -->
+                    <Button
+                        android:id="@+id/btnEnregistrerMatiere"
+                        style="@style/Widget.StudentHub.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/button_height"
+                        android:layout_marginTop="@dimen/space_24"
+                        android:text="@string/btn_enregistrer" />
 
-    </LinearLayout>
-</ScrollView>
+                    <!-- BOUTON ANNULER -->
+                    <TextView
+                        android:id="@+id/tvAnnuler"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_8"
+                        android:gravity="center"
+                        android:padding="@dimen/space_8"
+                        android:text="@string/btn_annuler"
+                        android:textColor="@color/primary"
+                        android:textSize="@dimen/text_size_body_medium"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

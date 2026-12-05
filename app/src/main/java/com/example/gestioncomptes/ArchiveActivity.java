@@ -71,7 +71,7 @@ public class ArchiveActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.btnRetourArchives).setOnClickListener(v -> finish());
+        TopBarHelper.setup(this, getString(R.string.titre_archives));
 
         chipGroupArchiveType.setOnCheckedStateChangeListener((group, checkedIds) -> chargerDonnees());
     }

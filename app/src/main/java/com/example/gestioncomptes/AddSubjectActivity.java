@@ -16,7 +16,7 @@ public class AddSubjectActivity extends AppCompatActivity {
 
     private EditText etNomMatiere, etCodeMatiere, etEnseignant, etDescription;
     private Button btnEnregistrer;
-    private TextView tvTitre, tvAnnuler;
+    private TextView tvAnnuler;
     private MaterialCardView cardTop, cardNom, cardCode;
     private TextView tvMessageTop, tvErrNom, tvErrCode;
 
@@ -37,7 +37,6 @@ public class AddSubjectActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
 
-        tvTitre = findViewById(R.id.tvTitreMatiere);
         etNomMatiere = findViewById(R.id.etNomMatiere);
         etCodeMatiere = findViewById(R.id.etCodeMatiere);
         etEnseignant = findViewById(R.id.etEnseignant);
@@ -50,7 +49,7 @@ public class AddSubjectActivity extends AppCompatActivity {
         cardCode = findViewById(R.id.cardCode);
         tvErrNom = findViewById(R.id.tvErrNom);
         tvErrCode = findViewById(R.id.tvErrCode);
-        findViewById(R.id.btnRetourMatiere).setOnClickListener(v -> finish());
+        TopBarHelper.setup(this, getString(R.string.titre_ajouter_matiere));
 
         userId = getIntent().getIntExtra("userId", -1);
         if (userId <= 0) {
@@ -62,7 +61,7 @@ public class AddSubjectActivity extends AppCompatActivity {
         subjectId = getIntent().getIntExtra("subjectId", -1);
 
         if (subjectId != -1) {
-            tvTitre.setText(R.string.titre_modifier_matiere);
+            TopBarHelper.setTitle(this, getString(R.string.titre_modifier_matiere));
 
             Subject s = dbHelper.getMatiereParId(subjectId, userId);
             if (s == null || s.getUserId() != userId) {
