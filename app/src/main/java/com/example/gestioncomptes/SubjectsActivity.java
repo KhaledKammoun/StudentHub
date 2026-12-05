@@ -45,7 +45,8 @@ public class SubjectsActivity extends AppCompatActivity {
         recyclerSubjects.setLayoutManager(new LinearLayoutManager(this));
         recyclerSubjects.setAdapter(adapter);
 
-        TopBarHelper.setup(this, getString(R.string.titre_liste_matieres));
+        TopBarHelper.setupTopLevel(this, getString(R.string.titre_liste_matieres));
+        BottomNavHelper.setup(this, R.id.nav_courses, userId);
         findViewById(R.id.btnAjouterMatiereListe).setOnClickListener(v -> {
             Intent intent = new Intent(this, AddSubjectActivity.class);
             intent.putExtra("userId", userId);

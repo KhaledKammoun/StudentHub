@@ -129,7 +129,11 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        int userId = dbHelper.getUserIdByEmail(user.getEmail());
+        SessionManager.saveSession(this, userId, user.getEmail(), user.getPrenom(), user.getNom());
+
         Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+        intent.putExtra("userId", userId);
         intent.putExtra("prenom", user.getPrenom());
         intent.putExtra("nom", user.getNom());
         intent.putExtra("email", user.getEmail());

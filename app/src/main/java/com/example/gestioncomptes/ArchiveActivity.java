@@ -71,7 +71,8 @@ public class ArchiveActivity extends AppCompatActivity {
             }
         });
 
-        TopBarHelper.setup(this, getString(R.string.titre_archives));
+        TopBarHelper.setupTopLevel(this, getString(R.string.titre_archives));
+        BottomNavHelper.setup(this, R.id.nav_archive, userId);
 
         chipGroupArchiveType.setOnCheckedStateChangeListener((group, checkedIds) -> chargerDonnees());
     }

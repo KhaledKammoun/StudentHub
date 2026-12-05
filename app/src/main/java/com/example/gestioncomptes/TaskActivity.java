@@ -63,7 +63,8 @@ public class TaskActivity extends AppCompatActivity {
         btnClearTaskFilter.setOnClickListener(v ->
                 chipGroupTaskFilters.check(R.id.chipTaskFilterAll));
 
-        TopBarHelper.setup(this, getString(R.string.titre_taches));
+        TopBarHelper.setupTopLevel(this, getString(R.string.titre_taches));
+        BottomNavHelper.setup(this, R.id.nav_tasks, userId);
         findViewById(R.id.btnAjouterTache).setOnClickListener(v -> ouvrirFormulaire(-1));
     }
 
