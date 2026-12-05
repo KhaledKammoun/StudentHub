@@ -161,4 +161,25 @@
     <string name="hint_2">Enter a number</string>
     <string name="add_button_label">Add</string>
     <string name="result_label">Result:</string>
+
+    <!-- Archives & Restore -->
+    <string name="titre_archives">Archives</string>
+    <string name="sous_titre_archives">View, restore, or permanently delete archived items.</string>
+    <string name="btn_voir_archives">Archives</string>
+    <string name="tab_matieres_archivees">Courses</string>
+    <string name="tab_taches_archivees">Tasks</string>
+    <string name="aucune_archive_matiere">No courses in archives.</string>
+    <string name="aucune_archive_tache">No tasks in archives.</string>
+    <string name="btn_restaurer">Restore</string>
+    <string name="btn_supprimer_definitif">Delete permanently</string>
+    <string name="confirm_archiver_matiere_titre">Archive this course?</string>
+    <string name="confirm_archiver_matiere_msg">This course and its associated tasks will be moved to archives.</string>
+    <string name="confirm_archiver_tache_titre">Archive this task?</string>
+    <string name="confirm_archiver_tache_msg">This task will be moved to archives.</string>
+    <string name="msg_matiere_archivee">Course archived successfully.</string>
+    <string name="msg_tache_archivee">Task archived successfully.</string>
+    <string name="msg_matiere_restauree">Course restored successfully.</string>
+    <string name="msg_tache_restauree">Task restored successfully.</string>
+    <string name="confirm_supprimer_definitif_titre">Permanent deletion</string>
+    <string name="confirm_supprimer_definitif_msg">Do you really want to permanently delete this item? This action cannot be undone.</string>
 </resources>

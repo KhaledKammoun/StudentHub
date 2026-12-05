@@ -107,8 +107,11 @@ public class TaskOwnershipInstrumentedTest {
             try {
                 if (inserted) {
                     Task storedTask = findTask(database.getTachesParUser(ownerId), title);
+                    if (storedTask == null) {
+                        storedTask = findTask(database.getTachesArchiveesParUser(ownerId), title);
+                    }
                     if (storedTask != null) {
-                        database.supprimerTache(storedTask.getId(), ownerId);
+                        database.supprimerDefinitivementTache(storedTask.getId(), ownerId);
                     }
                 }
             } finally {

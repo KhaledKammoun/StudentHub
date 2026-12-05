@@ -135,20 +135,20 @@ public class TaskDetailsActivity extends AppCompatActivity {
 
     private void confirmerSuppression() {
         new AlertDialog.Builder(this)
-                .setTitle(R.string.confirm_supprimer_tache_titre)
-                .setMessage(R.string.confirm_supprimer_tache_msg)
+                .setTitle(R.string.confirm_archiver_tache_titre)
+                .setMessage(R.string.confirm_archiver_tache_msg)
                 .setNegativeButton(R.string.btn_annuler, null)
                 .setPositiveButton(R.string.btn_supprimer, (dialog, which) -> supprimer())
                 .show();
     }
 
     private void supprimer() {
-        if (!dbHelper.supprimerTache(taskId, userId)) {
+        if (!dbHelper.archiverTache(taskId, userId)) {
             Toast.makeText(this, R.string.err_tache_enregistrement, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        Toast.makeText(this, R.string.msg_tache_supprimee, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.msg_tache_archivee, Toast.LENGTH_SHORT).show();
         finish();
     }
 }

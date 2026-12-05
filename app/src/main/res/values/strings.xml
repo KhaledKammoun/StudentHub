@@ -161,4 +161,25 @@
     <string name="hint_2">Saisir un nombre</string>
     <string name="add_button_label">Additionner</string>
     <string name="result_label">Résultat :</string>
+
+    <!-- Archives et Restauration -->
+    <string name="titre_archives">Archives</string>
+    <string name="sous_titre_archives">Consultez, restaurez ou supprimez définitivement vos éléments archivés.</string>
+    <string name="btn_voir_archives">Archives</string>
+    <string name="tab_matieres_archivees">Matières</string>
+    <string name="tab_taches_archivees">Tâches</string>
+    <string name="aucune_archive_matiere">Aucune matière dans les archives.</string>
+    <string name="aucune_archive_tache">Aucune tâche dans les archives.</string>
+    <string name="btn_restaurer">Restaurer</string>
+    <string name="btn_supprimer_definitif">Supprimer définitivement</string>
+    <string name="confirm_archiver_matiere_titre">Archiver cette matière ?</string>
+    <string name="confirm_archiver_matiere_msg">Cette matière et ses tâches associées seront déplacées dans les archives.</string>
+    <string name="confirm_archiver_tache_titre">Archiver cette tâche ?</string>
+    <string name="confirm_archiver_tache_msg">Cette tâche sera déplacée dans les archives.</string>
+    <string name="msg_matiere_archivee">Matière archivée avec succès.</string>
+    <string name="msg_tache_archivee">Tâche archivée avec succès.</string>
+    <string name="msg_matiere_restauree">Matière restaurée avec succès.</string>
+    <string name="msg_tache_restauree">Tâche restaurée avec succès.</string>
+    <string name="confirm_supprimer_definitif_titre">Suppression définitive</string>
+    <string name="confirm_supprimer_definitif_msg">Voulez-vous vraiment supprimer définitivement cet élément ? Cette action est irréversible.</string>
 </resources>

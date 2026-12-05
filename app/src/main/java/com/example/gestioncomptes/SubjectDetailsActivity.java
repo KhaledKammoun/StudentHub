@@ -85,16 +85,16 @@ public class SubjectDetailsActivity extends AppCompatActivity {
 
     private void confirmerSuppression() {
         new AlertDialog.Builder(this)
-                .setTitle(R.string.confirm_supprimer_titre)
-                .setMessage(R.string.confirm_supprimer_msg)
+                .setTitle(R.string.confirm_archiver_matiere_titre)
+                .setMessage(R.string.confirm_archiver_matiere_msg)
                 .setNegativeButton(R.string.btn_annuler, null)
                 .setPositiveButton(R.string.btn_supprimer, (dialog, which) -> supprimer())
                 .show();
     }
 
     private void supprimer() {
-        if (dbHelper.supprimerMatiere(subjectId, userId)) {
-            Toast.makeText(this, R.string.msg_matiere_supprimee, Toast.LENGTH_SHORT).show();
+        if (dbHelper.archiverMatiere(subjectId, userId)) {
+            Toast.makeText(this, R.string.msg_matiere_archivee, Toast.LENGTH_SHORT).show();
             finish();
         } else {
             Toast.makeText(this, R.string.err_enregistrement, Toast.LENGTH_SHORT).show();

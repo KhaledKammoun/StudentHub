@@ -46,6 +46,11 @@ public class SubjectsActivity extends AppCompatActivity {
         recyclerSubjects.setAdapter(adapter);
 
         findViewById(R.id.btnRetourMatieres).setOnClickListener(v -> finish());
+        findViewById(R.id.btnVoirArchivesMatieres).setOnClickListener(v -> {
+            Intent intent = new Intent(this, ArchiveActivity.class);
+            intent.putExtra("userId", userId);
+            startActivity(intent);
+        });
         findViewById(R.id.btnAjouterMatiereListe).setOnClickListener(v -> {
             Intent intent = new Intent(this, AddSubjectActivity.class);
             intent.putExtra("userId", userId);

@@ -51,6 +51,7 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.btnAjouterMatiere).setOnClickListener(v -> ouvrirFormulaireMatiere());
         findViewById(R.id.btnVoirTaches).setOnClickListener(v -> ouvrirTaches());
         tvUpcomingDeadlines.setOnClickListener(v -> ouvrirTaches());
+        findViewById(R.id.btnVoirArchives).setOnClickListener(v -> ouvrirArchives());
         findViewById(R.id.btnDeconnexion).setOnClickListener(v -> {
             startActivity(new Intent(HomeActivity.this, LoginActivity.class));
             finish();
@@ -129,6 +130,16 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
         Intent intent = new Intent(this, TaskActivity.class);
+        intent.putExtra("userId", currentUserId);
+        startActivity(intent);
+    }
+
+    private void ouvrirArchives() {
+        if (currentUserId <= 0) {
+            Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(this, ArchiveActivity.class);
         intent.putExtra("userId", currentUserId);
         startActivity(intent);
     }

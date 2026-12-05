@@ -211,6 +211,14 @@
         </com.google.android.material.card.MaterialCardView>
 
         <Button
+            android:id="@+id/btnVoirArchives"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginBottom="12dp"
+            android:text="@string/btn_voir_archives" />
+
+        <Button
             android:id="@+id/btnDeconnexion"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"

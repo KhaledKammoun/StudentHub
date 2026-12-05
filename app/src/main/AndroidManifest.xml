@@ -28,6 +28,7 @@
         <activity android:name=".TaskActivity" />
         <activity android:name=".TaskDetailsActivity" />
         <activity android:name=".AddTaskActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ArchiveActivity" />
 
     </application>
 </manifest>

@@ -17,9 +17,10 @@ public class Task {
     private String status;
     private int subjectId;
     private int userId;
+    private int isDeleted;
 
     public Task(int id, String title, String description, String dueDate, String priority,
-                String status, int subjectId, int userId) {
+                String status, int subjectId, int userId, int isDeleted) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -28,15 +29,21 @@ public class Task {
         this.status = status;
         this.subjectId = subjectId;
         this.userId = userId;
+        this.isDeleted = isDeleted;
+    }
+
+    public Task(int id, String title, String description, String dueDate, String priority,
+                String status, int subjectId, int userId) {
+        this(id, title, description, dueDate, priority, status, subjectId, userId, 0);
     }
 
     public Task(String title, String description, String dueDate, String priority, String status,
                 int subjectId, int userId) {
-        this(-1, title, description, dueDate, priority, status, subjectId, userId);
+        this(-1, title, description, dueDate, priority, status, subjectId, userId, 0);
     }
 
     public Task(int id, String title, String description, int subjectId, int userId) {
-        this(id, title, description, null, PRIORITY_MEDIUM, STATUS_TODO, subjectId, userId);
+        this(id, title, description, null, PRIORITY_MEDIUM, STATUS_TODO, subjectId, userId, 0);
     }
 
     public Task(String title, String description, int subjectId, int userId) {
@@ -75,6 +82,10 @@ public class Task {
         return userId;
     }
 
+    public int getIsDeleted() {
+        return isDeleted;
+    }
+
     public void setId(int id) {
         this.id = id;
     }
@@ -105,5 +116,9 @@ public class Task {
 
     public void setUserId(int userId) {
         this.userId = userId;
+    }
+
+    public void setIsDeleted(int isDeleted) {
+        this.isDeleted = isDeleted;
     }
 }
