@@ -1,20 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Brand & Theme Colors -->
     <color name="screen_background">#F5F7FB</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_subtle">#F8FAFC</color>
     <color name="primary">#3659D9</color>
-    <color name="primary_dark">#233B91</color>
+    <color name="primary_dark">#17243A</color>
+    <color name="primary_light_bg">#E9EDFF</color>
+
+    <!-- Text Colors -->
     <color name="text_primary">#17243A</color>
     <color name="text_secondary">#66758A</color>
     <color name="outline">#E1E7F0</color>
+
+    <!-- Semantic State Colors -->
     <color name="danger">#B42318</color>
     <color name="danger_surface">#FEF3F2</color>
+    <color name="warning">#D97706</color>
+    <color name="warning_surface">#FFFBEB</color>
     <color name="success">#157347</color>
+    <color name="success_surface">#EAF7EF</color>
+
+    <!-- Panel & Container Colors -->
     <color name="task_panel">#E9EDFF</color>
-    <color name="task_status_todo_bg">#EEF2F7</color>
+    <color name="task_status_todo_bg">#F1F5F9</color>
     <color name="task_status_progress_bg">#E9EDFF</color>
     <color name="task_status_completed_bg">#EAF7EF</color>
-    <color name="deadline_panel">#FFF5E7</color>
-    <color name="deadline_accent">#A64B00</color>
+    <color name="deadline_panel">#FFFBEB</color>
+    <color name="deadline_accent">#D97706</color>
 </resources>
