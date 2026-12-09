@@ -69,6 +69,16 @@ public class ArchiveRestoreInstrumentedTest {
             assertEquals(1, db.getTachesParUser(userId).size());
             assertTrue(db.getTachesArchiveesParUser(userId).isEmpty());
 
+            // A task restored and then manually archived must not be revived by its course.
+            assertTrue(db.archiverMatiere(savedSubject.getId(), userId));
+            assertTrue(db.restaurerTache(savedTask.getId(), userId));
+            assertTrue(db.archiverTache(savedTask.getId(), userId));
+            assertTrue(db.archiverMatiere(savedSubject.getId(), userId));
+            assertTrue(db.restaurerMatiere(savedSubject.getId(), userId));
+            assertTrue(db.getTachesParUser(userId).isEmpty());
+            assertEquals(1, db.getTachesArchiveesParUser(userId).size());
+            assertTrue(db.restaurerTache(savedTask.getId(), userId));
+
             // Permanent delete task
             assertTrue(db.archiverTache(savedTask.getId(), userId));
             assertTrue(db.supprimerDefinitivementTache(savedTask.getId(), userId));

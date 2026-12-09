@@ -6,9 +6,11 @@
     android:background="@color/screen_background"
     android:orientation="vertical">
 
+    <include layout="@layout/view_top_bar" />
+
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="@dimen/size_zero"
         android:layout_weight="1"
         android:fillViewport="true">
 
@@ -21,7 +23,6 @@
             android:paddingEnd="@dimen/screen_padding_horizontal"
             android:paddingBottom="@dimen/space_24">
 
-            <!-- Compact Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -29,140 +30,210 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvGreeting"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="@dimen/size_zero"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_title_large"
-                    android:textStyle="bold" />
+                    android:orientation="vertical">
 
-                <ImageButton
+                    <TextView
+                        android:id="@+id/tvGreeting"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_size_title_large"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTodayDate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_8"
+                        android:textAppearance="@style/TextAppearance.StudentHub.Caption"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/text_size_caption" />
+                </LinearLayout>
+
+                <TextView
                     android:id="@+id/btnProfileMenu"
                     android:layout_width="@dimen/touch_target_min"
                     android:layout_height="@dimen/touch_target_min"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/btn_deconnexion"
-                    android:src="@drawable/ic_person"
-                    app:tint="@color/primary" />
+                    android:background="@drawable/bg_avatar_circle"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:textColor="@color/primary"
+                    android:textSize="@dimen/text_size_body_medium"
+                    android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Courses Container Card -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.StudentHub.Card"
+            <LinearLayout
+                android:id="@+id/cardWeeklyProgress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_24">
+                android:layout_marginBottom="@dimen/space_24"
+                android:background="@color/primary"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding">
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tvWeeklyTasks"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/card_padding">
+                    android:textColor="@color/surface"
+                    android:textSize="@dimen/text_size_title_medium"
+                    android:textStyle="bold" />
 
-                    <!-- Section Header Inside Card -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/space_12"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                <ProgressBar
+                    android:id="@+id/progressWeekly"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/progress_bar_height"
+                    android:layout_marginTop="@dimen/space_16"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressBackgroundTint="@color/dashboard_progress_track"
+                    android:progressTint="@color/surface" />
 
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/section_matieres"
-                            android:textColor="@color/text_primary"
-                            android:textSize="@dimen/text_size_title_medium"
-                            android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvWeeklyProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:textColor="@color/surface"
+                    android:textSize="@dimen/text_size_caption" />
 
-                        <ImageButton
-                            android:id="@+id/btnCoursesAdd"
-                            android:layout_width="@dimen/touch_target_min"
-                            android:layout_height="@dimen/touch_target_min"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/btn_ajouter_matiere"
-                            android:src="@drawable/ic_add"
-                            app:tint="@color/primary" />
+                <TextView
+                    android:id="@+id/tvWeeklyOverdue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:textColor="@color/warning"
+                    android:textSize="@dimen/text_size_caption"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
 
-                        <ImageButton
-                            android:id="@+id/btnCoursesSeeAll"
-                            android:layout_width="@dimen/touch_target_min"
-                            android:layout_height="@dimen/touch_target_min"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/btn_voir_matieres"
-                            android:src="@drawable/ic_chevron_right"
-                            app:tint="@color/text_secondary" />
-                    </LinearLayout>
+                <TextView
+                    android:id="@+id/tvWeeklyEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:text="@string/dashboard_no_tasks"
+                    android:textColor="@color/surface"
+                    android:textSize="@dimen/text_size_caption"
+                    android:visibility="gone" />
+            </LinearLayout>
 
-                    <!-- Courses Container -->
-                    <LinearLayout
-                        android:id="@+id/layoutCoursesContainer"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Tasks Container Card -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.StudentHub.Card"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_8"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="@dimen/size_zero"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/section_echeances"
+                    android:textAppearance="@style/TextAppearance.StudentHub.Section"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_size_title_medium" />
+
+                <ImageButton
+                    android:id="@+id/btnTasksAdd"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/btn_ajouter_tache"
+                    android:src="@drawable/ic_add"
+                    app:tint="@color/primary" />
+
+                <ImageButton
+                    android:id="@+id/btnTasksSeeAll"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/btn_voir_taches"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/text_secondary" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:fillViewport="true"
+                android:scrollbars="none">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:id="@+id/layoutUpcomingTasks"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/card_padding">
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
-                    <!-- Section Header Inside Card -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/space_12"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/emptyUpcomingContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
 
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/section_taches"
-                            android:textColor="@color/text_primary"
-                            android:textSize="@dimen/text_size_title_medium"
-                            android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_24"
+                android:layout_marginBottom="@dimen/space_8"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                        <ImageButton
-                            android:id="@+id/btnTasksAdd"
-                            android:layout_width="@dimen/touch_target_min"
-                            android:layout_height="@dimen/touch_target_min"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/btn_ajouter_tache"
-                            android:src="@drawable/ic_add"
-                            app:tint="@color/primary" />
+                <TextView
+                    android:layout_width="@dimen/size_zero"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/section_matieres"
+                    android:textAppearance="@style/TextAppearance.StudentHub.Section"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_size_title_medium" />
 
-                        <ImageButton
-                            android:id="@+id/btnTasksSeeAll"
-                            android:layout_width="@dimen/touch_target_min"
-                            android:layout_height="@dimen/touch_target_min"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/btn_voir_taches"
-                            android:src="@drawable/ic_chevron_right"
-                            app:tint="@color/text_secondary" />
-                    </LinearLayout>
+                <ImageButton
+                    android:id="@+id/btnCoursesAdd"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/btn_ajouter_matiere"
+                    android:src="@drawable/ic_add"
+                    app:tint="@color/primary" />
 
-                    <!-- Tasks Container -->
-                    <LinearLayout
-                        android:id="@+id/layoutTasksContainer"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                <ImageButton
+                    android:id="@+id/btnCoursesSeeAll"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/btn_voir_matieres"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/text_secondary" />
+            </LinearLayout>
 
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:fillViewport="true"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/layoutCoursesCarousel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <FrameLayout
+                android:id="@+id/emptyCoursesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 

@@ -10,7 +10,8 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="@dimen/size_zero"
+        android:layout_weight="1"
         android:fillViewport="true">
 
         <LinearLayout
@@ -25,7 +26,7 @@
                 style="@style/Widget.StudentHub.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12">
+                android:layout_marginTop="@dimen/space_16">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -63,7 +64,7 @@
                         android:id="@+id/tvTaskDetailDueDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_4"
+                        android:layout_marginTop="@dimen/space_8"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/text_size_body_medium" />
 
@@ -80,7 +81,7 @@
                         android:id="@+id/tvTaskDetailPriority"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_4"
+                        android:layout_marginTop="@dimen/space_8"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/text_size_body_medium" />
 
@@ -97,7 +98,7 @@
                         android:id="@+id/tvTaskDetailStatus"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_4"
+                        android:layout_marginTop="@dimen/space_8"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/text_size_body_medium" />
 
@@ -114,26 +115,10 @@
                         android:id="@+id/tvTaskDetailDescription"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_4"
+                        android:layout_marginTop="@dimen/space_8"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/text_size_body_medium" />
 
-                    <Button
-                        android:id="@+id/btnModifierTacheDetails"
-                        style="@style/Widget.StudentHub.Button"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/button_height"
-                        android:layout_marginTop="@dimen/space_24"
-                        android:text="@string/btn_modifier" />
-
-                    <Button
-                        android:id="@+id/btnSupprimerTacheDetails"
-                        style="@style/Widget.StudentHub.Button.Outlined"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/button_height"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:text="@string/btn_supprimer"
-                        android:textColor="@color/danger" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

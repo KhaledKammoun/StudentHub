@@ -4,34 +4,44 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
+import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.text.InputType;
+import android.util.Log;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    private EditText etNom, etPrenom, etEmail, etMdp, etConfMdp;
+    private final ExecutorService authExecutor = Executors.newSingleThreadExecutor();
+
+    private EditText etNom;
+    private EditText etPrenom;
+    private EditText etEmail;
+    private EditText etMdp;
+    private EditText etConfMdp;
     private Button btnInscription;
     private TextView tvDejaCompte;
-
-    private TextView tvMessageTop;
-    private MaterialCardView cardTop;
-
-    private TextView tvErrNom, tvErrPrenom, tvErrEmail, tvErrMdp, tvErrConfMdp;
-    private MaterialCardView cardNom, cardPrenom, cardEmail, cardMdp, cardConfMdp;
-
-    private static final int ROUGE = Color.parseColor("#B42318");
-    private static final int VERT = Color.parseColor("#157347");
-    private static final int BLEU = Color.parseColor("#3659D9");
-    private static final int BG_ROUGE = Color.parseColor("#FEF3F2");
-    private static final int BG_BLEU = Color.parseColor("#F8FAFC");
+    private TextView tvPasswordStrength;
+    private TextView tvPasswordMatch;
+    private TextInputLayout fieldNom;
+    private TextInputLayout fieldPrenom;
+    private TextInputLayout fieldEmail;
+    private TextInputLayout fieldMdp;
+    private TextInputLayout fieldConfMdp;
+    private ProgressBar progressInscription;
+    private ProgressBar progressPasswordStrength;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,65 +49,83 @@ public class RegisterActivity extends AppCompatActivity {
         setContentView(R.layout.activity_register);
         WindowInsetsHelper.apply(this);
 
-        etNom = findViewById(R.id.etNom);
-        etPrenom = findViewById(R.id.etPrenom);
-        etEmail = findViewById(R.id.etEmail);
-        etMdp = findViewById(R.id.etMdp);
-        etConfMdp = findViewById(R.id.etConfMdp);
+        fieldNom = findViewById(R.id.fieldNom);
+        fieldPrenom = findViewById(R.id.fieldPrenom);
+        fieldEmail = findViewById(R.id.fieldEmail);
+        fieldMdp = findViewById(R.id.fieldMdp);
+        fieldConfMdp = findViewById(R.id.fieldConfMdp);
+        etNom = fieldNom.getEditText();
+        etPrenom = fieldPrenom.getEditText();
+        etEmail = fieldEmail.getEditText();
+        etMdp = fieldMdp.getEditText();
+        etConfMdp = fieldConfMdp.getEditText();
         btnInscription = findViewById(R.id.btnInscription);
         tvDejaCompte = findViewById(R.id.tvDejaCompte);
-        tvMessageTop = findViewById(R.id.tvMessageTop);
-        cardTop = findViewById(R.id.cardTop);
-        tvErrNom = findViewById(R.id.tvErrNom);
-        tvErrPrenom = findViewById(R.id.tvErrPrenom);
-        tvErrEmail = findViewById(R.id.tvErrEmail);
-        tvErrMdp = findViewById(R.id.tvErrMdp);
-        tvErrConfMdp = findViewById(R.id.tvErrConfMdp);
-        cardNom = findViewById(R.id.cardNom);
-        cardPrenom = findViewById(R.id.cardPrenom);
-        cardEmail = findViewById(R.id.cardEmail);
-        cardMdp = findViewById(R.id.cardMdp);
-        cardConfMdp = findViewById(R.id.cardConfMdp);
+        tvPasswordStrength = findViewById(R.id.tvPasswordStrength);
+        tvPasswordMatch = findViewById(R.id.tvPasswordMatch);
+        progressInscription = findViewById(R.id.progressInscription);
+        progressPasswordStrength = findViewById(R.id.progressPasswordStrength);
 
-        cardTop.setVisibility(View.GONE);
+        configureField(fieldNom, R.string.label_nom, R.string.hint_nom, 0);
+        configureField(fieldPrenom, R.string.label_prenom, R.string.hint_prenom, 0);
+        configureField(fieldEmail, R.string.label_email, R.string.hint_email_inscription,
+                R.drawable.ic_email);
+        configureField(fieldMdp, R.string.label_mdp, R.string.hint_mdp, R.drawable.ic_lock);
+        configureField(fieldConfMdp, R.string.label_conf_mdp, R.string.hint_conf_mdp,
+                R.drawable.ic_lock);
+        fieldMdp.setEndIconMode(TextInputLayout.END_ICON_PASSWORD_TOGGLE);
+        fieldConfMdp.setEndIconMode(TextInputLayout.END_ICON_PASSWORD_TOGGLE);
+        etNom.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PERSON_NAME);
+        etPrenom.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PERSON_NAME);
+        etEmail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        etMdp.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        etConfMdp.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        TopBarHelper.setup(this, getString(R.string.titre_inscription));
 
-        TextWatcher watcher = new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override public void afterTextChanged(Editable s) { verifierBouton(); }
-        };
-        etNom.addTextChangedListener(watcher);
-        etPrenom.addTextChangedListener(watcher);
-        etEmail.addTextChangedListener(watcher);
-        etMdp.addTextChangedListener(watcher);
-        etConfMdp.addTextChangedListener(watcher);
-        verifierBouton();
+        etNom.addTextChangedListener(watcher(() -> clearFieldError(fieldNom)));
+        etPrenom.addTextChangedListener(watcher(() -> clearFieldError(fieldPrenom)));
+        etEmail.addTextChangedListener(watcher(() -> clearFieldError(fieldEmail)));
+        etMdp.addTextChangedListener(watcher(() -> {
+            clearFieldError(fieldMdp);
+            updatePasswordStrength();
+            updatePasswordMatch();
+        }));
+        etConfMdp.addTextChangedListener(watcher(this::updatePasswordMatch));
 
-        btnInscription.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) { tenterInscription(); }
-        });
-
-        tvDejaCompte.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) { finish(); }
-        });
+        btnInscription.setOnClickListener(v -> tenterInscription());
+        tvDejaCompte.setOnClickListener(v -> finish());
     }
 
-    private void verifierBouton() {
-        boolean tousRemplis = !etNom.getText().toString().trim().isEmpty()
-                && !etPrenom.getText().toString().trim().isEmpty()
-                && !etEmail.getText().toString().trim().isEmpty()
-                && !etMdp.getText().toString().isEmpty()
-                && !etConfMdp.getText().toString().isEmpty();
-        btnInscription.setEnabled(tousRemplis);
-        if (tousRemplis) {
-            btnInscription.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#3659D9")));
-            btnInscription.setAlpha(1f);
-        } else {
-            btnInscription.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#BDBDBD")));
-            btnInscription.setAlpha(0.7f);
+    private void configureField(
+            TextInputLayout field,
+            int label,
+            int hint,
+            int startIcon
+    ) {
+        field.setHint(label);
+            field.setPlaceholderText(getString(hint));
+            field.getEditText().setHint(null);
+        if (startIcon != 0) {
+            field.setStartIconDrawable(startIcon);
         }
+        InputStyleHelper.bind(field);
+    }
+
+    private TextWatcher watcher(Runnable onTextChanged) {
+        return new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                onTextChanged.run();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        };
     }
 
     private void tenterInscription() {
@@ -106,85 +134,163 @@ public class RegisterActivity extends AppCompatActivity {
         String nom = etNom.getText().toString().trim();
         String prenom = etPrenom.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
-        String mdp = etMdp.getText().toString();
-        String confMdp = etConfMdp.getText().toString();
-        boolean aErreur = false;
+        String password = etMdp.getText().toString();
+        String confirmation = etConfMdp.getText().toString();
+        boolean hasError = false;
 
-        if (nom.length() < 2) {
-            erreurChamp(cardNom, tvErrNom, getString(R.string.err_champs_vides));
-            aErreur = true;
+        if (nom.isEmpty()) {
+            showFieldError(fieldNom, getString(R.string.err_nom_requis));
+            hasError = true;
+        } else if (nom.length() < 2) {
+            showFieldError(fieldNom, getString(R.string.err_nom_court));
+            hasError = true;
         }
-        if (prenom.length() < 2) {
-            erreurChamp(cardPrenom, tvErrPrenom, getString(R.string.err_champs_vides));
-            aErreur = true;
+        if (prenom.isEmpty()) {
+            showFieldError(fieldPrenom, getString(R.string.err_prenom_requis));
+            hasError = true;
+        } else if (prenom.length() < 2) {
+            showFieldError(fieldPrenom, getString(R.string.err_prenom_court));
+            hasError = true;
         }
-        if (!email.contains("@") || !email.contains(".")) {
-            erreurChamp(cardEmail, tvErrEmail, getString(R.string.err_email_invalide));
-            aErreur = true;
+        if (email.isEmpty()) {
+            showFieldError(fieldEmail, getString(R.string.err_email_requis));
+            hasError = true;
+        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showFieldError(fieldEmail, getString(R.string.err_email_invalide));
+            hasError = true;
         }
-        if (mdp.length() < 6) {
-            erreurChamp(cardMdp, tvErrMdp, getString(R.string.err_mdp_court));
-            aErreur = true;
+        if (password.length() < 6) {
+            showFieldError(fieldMdp, getString(R.string.err_mdp_court));
+            hasError = true;
         }
-        if (!mdp.equals(confMdp)) {
-            erreurChamp(cardConfMdp, tvErrConfMdp, getString(R.string.err_mdp_different));
-            aErreur = true;
+        if (confirmation.isEmpty()) {
+            showFieldError(fieldConfMdp, getString(R.string.err_conf_mdp_requis));
+            hasError = true;
+        } else if (!password.equals(confirmation)) {
+            showFieldError(fieldConfMdp, getString(R.string.err_mdp_different));
+            hasError = true;
         }
-
-        if (aErreur) {
-            afficherTop(getString(R.string.err_champs_vides), true);
+        if (hasError) {
             return;
         }
 
-        DatabaseHelper dbHelper = new DatabaseHelper(RegisterActivity.this);
+        setLoading(true);
+        authExecutor.execute(() -> {
+            int result = 0;
+            DatabaseHelper dbHelper = DatabaseHelper.getInstance(getApplicationContext());
+            try {
+                if (dbHelper.chercherParEmail(email) != null) {
+                    result = 1;
+                } else if (!dbHelper.insererUtilisateur(nom, prenom, email, password)) {
+                    result = 2;
+                }
+            } catch (SQLiteException exception) {
+                Log.e("RegisterActivity", "Account creation request failed", exception);
+                result = 2;
+            }
 
-        if (dbHelper.chercherParEmail(email) != null) {
-            erreurChamp(cardEmail, tvErrEmail, getString(R.string.err_email_existant));
-            afficherTop(getString(R.string.err_email_existant), true);
+            int creationResult = result;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                setLoading(false);
+                if (creationResult == 1) {
+                    showFieldError(fieldEmail, getString(R.string.err_email_existant));
+                } else if (creationResult == 2) {
+                    FeedbackHelper.show(this, getString(R.string.err_enregistrement));
+                } else {
+                    Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+                    intent.putExtra("msgInscription", getString(R.string.msg_inscription_reussie));
+                    startActivity(intent);
+                    finish();
+                }
+            });
+        });
+    }
+
+    private void updatePasswordStrength() {
+        String password = etMdp.getText().toString();
+        if (password.isEmpty()) {
+            progressPasswordStrength.setProgress(0);
+            tvPasswordStrength.setVisibility(View.GONE);
             return;
         }
 
-        boolean succes = dbHelper.insererUtilisateur(nom, prenom, email, mdp);
-        if (succes) {
-            Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-            intent.putExtra("msgInscription", getString(R.string.msg_inscription_reussie));
-            startActivity(intent);
-            finish();
+        int score = 0;
+        if (password.length() >= 6) score++;
+        if (password.length() >= 10) score++;
+        if (password.matches(".*[a-z].*")) score++;
+        if (password.matches(".*[A-Z].*")) score++;
+        if (password.matches(".*[0-9].*")) score++;
+        if (password.matches(".*[^A-Za-z0-9].*")) score++;
+
+        int progress;
+        int color;
+        String strength;
+        if (score <= 2) {
+            progress = 25;
+            color = R.color.danger;
+            strength = getString(R.string.password_strength_weak);
+        } else if (score <= 4) {
+            progress = 60;
+            color = R.color.warning;
+            strength = getString(R.string.password_strength_medium);
         } else {
-            afficherTop(getString(R.string.err_email_existant), true);
+            progress = 100;
+            color = R.color.success;
+            strength = getString(R.string.password_strength_strong);
+        }
+        progressPasswordStrength.setProgress(progress);
+        progressPasswordStrength.setProgressTintList(
+                ColorStateList.valueOf(getColor(color))
+        );
+        tvPasswordStrength.setText(getString(R.string.password_strength_format, strength));
+        tvPasswordStrength.setTextColor(getColor(color));
+        tvPasswordStrength.setVisibility(View.VISIBLE);
+    }
+
+    private void updatePasswordMatch() {
+        String password = etMdp.getText().toString();
+        String confirmation = etConfMdp.getText().toString();
+        tvPasswordMatch.setVisibility(View.GONE);
+
+        if (confirmation.isEmpty()) {
+            clearFieldError(fieldConfMdp);
+        } else if (password.equals(confirmation)) {
+            clearFieldError(fieldConfMdp);
+            tvPasswordMatch.setText(R.string.password_match_success);
+            tvPasswordMatch.setVisibility(View.VISIBLE);
+        } else {
+            showFieldError(fieldConfMdp, getString(R.string.err_mdp_different));
         }
     }
 
-    private void erreurChamp(MaterialCardView card, TextView tvErr, String msg) {
-        card.setStrokeColor(ROUGE);
-        card.setCardBackgroundColor(BG_ROUGE);
-        tvErr.setText("⚠ " + msg);
-        tvErr.setTextColor(ROUGE);
-        tvErr.setVisibility(View.VISIBLE);
+    private void setLoading(boolean loading) {
+        btnInscription.setEnabled(!loading);
+        progressInscription.setVisibility(loading ? View.VISIBLE : View.GONE);
+    }
+
+    private void showFieldError(TextInputLayout field, String message) {
+        InputStyleHelper.showError(field, message);
+    }
+
+    private void clearFieldError(TextInputLayout field) {
+        InputStyleHelper.clearError(field);
     }
 
     private void resetChamps() {
-        MaterialCardView[] cards = {cardNom, cardPrenom, cardEmail, cardMdp, cardConfMdp};
-        TextView[] errs = {tvErrNom, tvErrPrenom, tvErrEmail, tvErrMdp, tvErrConfMdp};
-        for (int i = 0; i < cards.length; i++) {
-            cards[i].setStrokeColor(BLEU);
-            cards[i].setCardBackgroundColor(BG_BLEU);
-            errs[i].setVisibility(View.GONE);
-        }
-        cardTop.setVisibility(View.GONE);
+        clearFieldError(fieldNom);
+        clearFieldError(fieldPrenom);
+        clearFieldError(fieldEmail);
+        clearFieldError(fieldMdp);
+        clearFieldError(fieldConfMdp);
+        tvPasswordMatch.setVisibility(View.GONE);
     }
 
-    private void afficherTop(String message, boolean estErreur) {
-        cardTop.setVisibility(View.VISIBLE);
-        tvMessageTop.setText((estErreur ? "✗ " : "✓ ") + message);
-        if (estErreur) {
-            tvMessageTop.setTextColor(ROUGE);
-            cardTop.setCardBackgroundColor(BG_ROUGE);
-            cardTop.setStrokeColor(ROUGE);
-        } else {
-            tvMessageTop.setTextColor(VERT);
-            cardTop.setCardBackgroundColor(Color.parseColor("#EAF6EF"));
-            cardTop.setStrokeColor(VERT);
-        }
+    @Override
+    protected void onDestroy() {
+        authExecutor.shutdownNow();
+        super.onDestroy();
     }
 }

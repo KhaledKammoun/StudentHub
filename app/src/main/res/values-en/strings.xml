@@ -23,7 +23,7 @@
     <string name="btn_inscription">Sign up</string>
     <string name="lien_deja_compte">I already have an account</string>
 
-    <string name="titre_accueil">StudentHub</string>
+    <string name="titre_accueil">Home</string>
     <string name="bienvenue">Welcome</string>
     <string name="bienvenue_avec_prenom">Welcome, %1$s!</string>
     <string name="home_tagline">Your courses, all in one place.</string>
@@ -53,7 +53,49 @@
     <string name="err_mdp_incorrect">Incorrect password.</string>
     <string name="err_identifiants_incorrects">Invalid email or password.</string>
     <string name="msg_inscription_reussie">Account created successfully! Please log in.</string>
-    <string name="compte_test">Test account: admin@test.com / 1234</string>
+    <string name="auth_tagline">Organize your studies</string>
+    <string name="err_email_requis">Enter your email address.</string>
+    <string name="err_mdp_requis">Enter your password.</string>
+    <string name="err_nom_requis">Last name required.</string>
+    <string name="err_prenom_requis">First name required.</string>
+    <string name="err_nom_court">At least 2 characters.</string>
+    <string name="err_prenom_court">At least 2 characters.</string>
+    <string name="err_conf_mdp_requis">Confirm your password.</string>
+    <string name="err_auth_indisponible">Could not sign in right now. Please try again.</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
+    <string name="password_strength_weak">Weak</string>
+    <string name="password_strength_medium">Medium</string>
+    <string name="password_strength_strong">Strong</string>
+    <string name="password_strength_format">Strength: %1$s</string>
+    <string name="password_match_success">Passwords match.</string>
+    <string name="profile_menu_accessibility">Open profile menu</string>
+    <string name="dashboard_greeting">Hello, %1$s</string>
+    <string name="dashboard_today_prefix">Today · %1$s</string>
+    <plurals name="dashboard_weekly_tasks">
+        <item quantity="one">%d task to do this week</item>
+        <item quantity="other">%d tasks to do this week</item>
+    </plurals>
+    <plurals name="dashboard_progress">
+        <item quantity="one">%1$d of %2$d completed</item>
+        <item quantity="other">%1$d of %2$d completed</item>
+    </plurals>
+    <string name="dashboard_overdue">%1$d overdue</string>
+    <string name="dashboard_deadline_today">Today</string>
+    <string name="dashboard_deadline_tomorrow">Tomorrow</string>
+    <string name="dashboard_deadline_in_days">In %1$d days</string>
+    <string name="dashboard_deadline_overdue">Overdue</string>
+    <string name="dashboard_empty_deadlines_title">No upcoming deadlines</string>
+    <string name="dashboard_empty_deadlines_detail">Add a task with a due date to see it here.</string>
+    <string name="dashboard_empty_courses_detail">Add your courses to organize tasks by subject.</string>
+    <string name="dashboard_add_task">Add a task</string>
+    <string name="dashboard_add_course">Add a course</string>
+    <plurals name="dashboard_pending_tasks">
+        <item quantity="one">%d task pending</item>
+        <item quantity="other">%d tasks pending</item>
+    </plurals>
+    <string name="dashboard_no_courses">No courses</string>
+    <string name="dashboard_no_tasks">No tasks this week</string>
 
     <!-- Subjects (TP6) -->
     <string name="titre_ajouter_matiere">Add a course</string>
@@ -85,6 +127,25 @@
     <string name="teacher_not_set">Teacher not provided</string>
     <string name="description_not_set">No description</string>
     <string name="subject_item_accessibility">%1$s, code %2$s. Open details.</string>
+    <string name="label_course_color">Course color</string>
+    <string name="course_color_accessibility">%1$s color</string>
+    <string-array name="course_palette_names">
+        <item>Indigo</item>
+        <item>Blue</item>
+        <item>Green</item>
+        <item>Amber</item>
+        <item>Pink</item>
+        <item>Purple</item>
+        <item>Teal</item>
+        <item>Orange</item>
+    </string-array>
+    <string name="subject_task_count">%1$d tasks in progress</string>
+    <string name="subject_search_hint">Search courses</string>
+    <string name="subject_search_no_results">No courses match this search.</string>
+    <string name="subject_tasks_title">Course tasks</string>
+    <string name="subject_tasks_empty">No tasks for this course.</string>
+    <string name="subject_edit_accessibility">Edit course</string>
+    <string name="subject_archive_action">Archive</string>
 
     <string name="titre_ajouter_tache">Add a task</string>
     <string name="titre_modifier_tache">Edit task</string>
@@ -114,6 +175,7 @@
     <string name="task_overdue_due_date">Overdue · %1$s</string>
     <string name="task_item_accessibility">Task %1$s. Open details.</string>
     <string name="task_status_accessibility">Change status: %1$s</string>
+    <string name="task_priority_accessibility">Priority %1$s</string>
     <string name="msg_task_status_updated">Task status updated.</string>
     <string name="titre_details_tache">Task details</string>
     <string name="task_description_not_set">No description</string>
@@ -123,6 +185,11 @@
     <string name="task_filter_todo">To do</string>
     <string name="task_filter_in_progress">In progress</string>
     <string name="task_filter_completed">Completed</string>
+    <string name="task_filter_subject_all">All courses</string>
+    <string name="task_filter_subject_label">Course:</string>
+    <string name="task_count_todo">%d to do</string>
+    <string name="task_count_in_progress">%d in progress</string>
+    <string name="task_count_completed">%d completed</string>
     <string name="task_filter_no_results">No tasks with this status</string>
     <string name="task_filter_no_results_detail">Try another filter or show all tasks.</string>
     <string name="task_filter_clear">Show all tasks</string>
@@ -143,15 +210,21 @@
     <string name="label_statut_tache">Status</string>
     <string name="aucune_matiere_pour_tache">Add a course before creating a task.</string>
     <string name="btn_ajouter_matiere_tache">Add a course</string>
+    <string name="priority_low_label">Low</string>
+    <string name="priority_medium_label">Medium</string>
+    <string name="priority_high_label">High</string>
+    <string name="task_status_todo_label">To do</string>
+    <string name="task_status_in_progress_label">In progress</string>
+    <string name="task_status_completed_label">Completed</string>
     <string-array name="task_priority_labels">
-        <item>Low</item>
-        <item>Medium</item>
-        <item>High</item>
+        <item>@string/priority_low_label</item>
+        <item>@string/priority_medium_label</item>
+        <item>@string/priority_high_label</item>
     </string-array>
     <string-array name="task_status_labels">
-        <item>To do</item>
-        <item>In progress</item>
-        <item>Completed</item>
+        <item>@string/task_status_todo_label</item>
+        <item>@string/task_status_in_progress_label</item>
+        <item>@string/task_status_completed_label</item>
     </string-array>
 
     <string name="calcul">Calculator</string>
@@ -172,14 +245,42 @@
     <string name="aucune_archive_tache">No tasks in archives.</string>
     <string name="btn_restaurer">Restore</string>
     <string name="btn_supprimer_definitif">Delete permanently</string>
+    <string name="btn_archiver">Archive</string>
+    <string name="btn_undo">Undo</string>
+    <string name="cd_restore_archived_item">Restore this item</string>
+    <string name="cd_delete_archived_item">Delete this item permanently</string>
     <string name="confirm_archiver_matiere_titre">Archive this course?</string>
     <string name="confirm_archiver_matiere_msg">This course and its associated tasks will be moved to archives.</string>
     <string name="confirm_archiver_tache_titre">Archive this task?</string>
     <string name="confirm_archiver_tache_msg">This task will be moved to archives.</string>
+    <string name="confirm_archiver_task_only_msg">This task will be moved to archives. You can restore it later.</string>
     <string name="msg_matiere_archivee">Course archived successfully.</string>
     <string name="msg_tache_archivee">Task archived successfully.</string>
     <string name="msg_matiere_restauree">Course restored successfully.</string>
     <string name="msg_tache_restauree">Task restored successfully.</string>
     <string name="confirm_supprimer_definitif_titre">Permanent deletion</string>
     <string name="confirm_supprimer_definitif_msg">Do you really want to permanently delete this item? This action cannot be undone.</string>
+    <string name="task_filter_open">Filter</string>
+    <string name="task_filter_sheet_title">Filter and sort</string>
+    <string name="task_filter_apply">Apply</string>
+    <string name="task_filter_reset">Reset</string>
+    <string name="task_swipe_complete">Complete</string>
+    <string name="task_swipe_archive">Archive</string>
+    <string name="task_mark_completed">Mark as completed</string>
+    <string name="task_mark_incomplete">Mark as not completed</string>
+    <string name="task_relative_overdue">Overdue</string>
+    <string name="task_relative_today">Today</string>
+    <string name="task_relative_tomorrow">Tomorrow</string>
+    <string name="task_relative_days">In %1$d days</string>
+    <string name="btn_add_task_accessibility">Add a task</string>
+    <string name="task_archive_undo">Task archived.</string>
+    <string name="task_complete_undo">Task completed.</string>
+    <string name="task_completion_undo">Undo</string>
+    <string name="add_action_short">Add</string>
+    <string name="archive_action_accessibility">Archive</string>
+    <string name="archive_subjects_count">Courses (%1$d)</string>
+    <string name="archive_tasks_count">Tasks (%1$d)</string>
+    <string name="subject_search_empty_title">No courses found</string>
+    <string name="subject_search_empty_detail">Try another search.</string>
+    <string name="subject_search_clear">Clear search</string>
 </resources>

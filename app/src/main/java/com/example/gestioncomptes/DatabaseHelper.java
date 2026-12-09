@@ -2,6 +2,7 @@ package com.example.gestioncomptes;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
@@ -11,7 +12,9 @@ import java.util.ArrayList;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "studenthub.db";
-    private static final int DATABASE_VERSION = 6;
+    private static final int DATABASE_VERSION = 7;
+    private static volatile DatabaseHelper instance;
+    private final Context appContext;
 
     public static final String TABLE_USERS = "users";
     public static final String COL_ID = "id";
@@ -27,6 +30,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_SUBJECT_TEACHER = "teacher";
     public static final String COL_SUBJECT_DESC = "description";
     public static final String COL_SUBJECT_USER_ID = "user_id";
+    public static final String COL_SUBJECT_COLOR_INDEX = "color_index";
 
     public static final String TABLE_TASKS = "tasks";
     public static final String COL_TASK_ID = "id";
@@ -39,13 +43,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_TASK_USER_ID = "user_id";
 
     public static final String COL_IS_DELETED = "is_deleted";
+    public static final String COL_TASK_ARCHIVED_WITH_SUBJECT = "archived_with_subject";
 
-    public DatabaseHelper(Context context) {
+    private DatabaseHelper(Context context) {
         this(context, DATABASE_NAME);
+    }
+
+    public static DatabaseHelper getInstance(Context context) {
+        if (instance == null) {
+            synchronized (DatabaseHelper.class) {
+                if (instance == null) {
+                    instance = new DatabaseHelper(context.getApplicationContext(), DATABASE_NAME);
+                }
+            }
+        }
+        return instance;
     }
 
     DatabaseHelper(Context context, String databaseName) {
         super(context, databaseName, null, DATABASE_VERSION);
+        appContext = context.getApplicationContext();
     }
 
     @Override
@@ -59,12 +76,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + ")";
         db.execSQL(createUsers);
 
-        ContentValues values = new ContentValues();
-        values.put(COL_NOM, "Admin");
-        values.put(COL_PRENOM, "Test");
-        values.put(COL_EMAIL, "admin@test.com");
-        values.put(COL_PASSWORD, "1234");
-        db.insert(TABLE_USERS, null, values);
+        boolean debugBuild = (appContext.getApplicationInfo().flags
+                & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (debugBuild) {
+            int seedResource = appContext.getResources().getIdentifier(
+                    "debug_seed_account", "array", appContext.getPackageName()
+            );
+            if (seedResource == 0) {
+                throw new IllegalStateException("Debug seed account resource is missing.");
+            }
+            String[] seedAccount = appContext.getResources().getStringArray(seedResource);
+            if (seedAccount.length != 4) {
+                throw new IllegalStateException("Debug seed account resource is invalid.");
+            }
+            ContentValues values = new ContentValues();
+            values.put(COL_NOM, seedAccount[0]);
+            values.put(COL_PRENOM, seedAccount[1]);
+            values.put(COL_EMAIL, seedAccount[2]);
+            values.put(COL_PASSWORD, seedAccount[3]);
+            db.insert(TABLE_USERS, null, values);
+        }
 
         String createSubjects = "CREATE TABLE " + TABLE_SUBJECTS + " ("
                 + COL_SUBJECT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -73,7 +104,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_SUBJECT_TEACHER + " TEXT, "
                 + COL_SUBJECT_DESC + " TEXT, "
                 + COL_SUBJECT_USER_ID + " INTEGER NOT NULL, "
-                + COL_IS_DELETED + " INTEGER NOT NULL DEFAULT 0"
+                + COL_IS_DELETED + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_SUBJECT_COLOR_INDEX + " INTEGER NOT NULL DEFAULT 0"
                 + ")";
         db.execSQL(createSubjects);
         createTasksTable(db);
@@ -81,18 +113,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-
-        if (oldVersion < 2) {
-            String createSubjects = "CREATE TABLE " + TABLE_SUBJECTS + " ("
-                    + COL_SUBJECT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-                    + COL_SUBJECT_NAME + " TEXT NOT NULL, "
-                    + COL_SUBJECT_CODE + " TEXT NOT NULL, "
-                    + COL_SUBJECT_TEACHER + " TEXT, "
-                    + COL_SUBJECT_DESC + " TEXT, "
-                    + COL_SUBJECT_USER_ID + " INTEGER NOT NULL, "
-                    + COL_IS_DELETED + " INTEGER NOT NULL DEFAULT 0"
-                    + ")";
-            db.execSQL(createSubjects);
+        if (!tableExists(db, TABLE_SUBJECTS)) {
+            createSubjectsTable(db);
         }
 
         if (oldVersion < 3) {
@@ -103,6 +125,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         if (oldVersion < 6) {
             addIsDeletedFields(db);
+        }
+        if (oldVersion < 7) {
+            addCourseAndTaskArchiveFields(db);
         }
     }
 
@@ -116,9 +141,35 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_TASK_STATUS + " TEXT NOT NULL DEFAULT '" + Task.STATUS_TODO + "', "
                 + COL_TASK_SUBJECT_ID + " INTEGER, "
                 + COL_TASK_USER_ID + " INTEGER NOT NULL, "
-                + COL_IS_DELETED + " INTEGER NOT NULL DEFAULT 0"
+                + COL_IS_DELETED + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_TASK_ARCHIVED_WITH_SUBJECT + " INTEGER NOT NULL DEFAULT 0"
                 + ")";
         db.execSQL(createTasks);
+    }
+
+    private void createSubjectsTable(SQLiteDatabase db) {
+        String createSubjects = "CREATE TABLE " + TABLE_SUBJECTS + " ("
+                + COL_SUBJECT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SUBJECT_NAME + " TEXT NOT NULL, "
+                + COL_SUBJECT_CODE + " TEXT NOT NULL, "
+                + COL_SUBJECT_TEACHER + " TEXT, "
+                + COL_SUBJECT_DESC + " TEXT, "
+                + COL_SUBJECT_USER_ID + " INTEGER NOT NULL, "
+                + COL_IS_DELETED + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_SUBJECT_COLOR_INDEX + " INTEGER NOT NULL DEFAULT 0"
+                + ")";
+        db.execSQL(createSubjects);
+    }
+
+    private void addCourseAndTaskArchiveFields(SQLiteDatabase db) {
+        if (!hasColumn(db, TABLE_SUBJECTS, COL_SUBJECT_COLOR_INDEX)) {
+            db.execSQL("ALTER TABLE " + TABLE_SUBJECTS + " ADD COLUMN "
+                    + COL_SUBJECT_COLOR_INDEX + " INTEGER NOT NULL DEFAULT 0");
+        }
+        if (!hasColumn(db, TABLE_TASKS, COL_TASK_ARCHIVED_WITH_SUBJECT)) {
+            db.execSQL("ALTER TABLE " + TABLE_TASKS + " ADD COLUMN "
+                    + COL_TASK_ARCHIVED_WITH_SUBJECT + " INTEGER NOT NULL DEFAULT 0");
+        }
     }
 
     private void addTaskPlanningFields(SQLiteDatabase db) {
@@ -169,22 +220,34 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    private boolean tableExists(SQLiteDatabase db, String tableName) {
+        Cursor cursor = db.rawQuery(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                new String[]{tableName}
+        );
+        try {
+            return cursor.moveToFirst();
+        } finally {
+            cursor.close();
+        }
+    }
+
     public boolean insererUtilisateur(String nom, String prenom, String email, String password) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_NOM, nom);
         values.put(COL_PRENOM, prenom);
-        values.put(COL_EMAIL, email);
+        values.put(COL_EMAIL, normalizeEmail(email));
         values.put(COL_PASSWORD, password);
         long resultat = db.insert(TABLE_USERS, null, values);
-        db.close();
         return resultat != -1;
     }
 
     public User chercherParEmail(String email) {
         SQLiteDatabase db = this.getReadableDatabase();
-        String requete = "SELECT * FROM " + TABLE_USERS + " WHERE " + COL_EMAIL + " = ?";
-        String[] parametres = new String[]{email.trim()};
+        String requete = "SELECT * FROM " + TABLE_USERS + " WHERE LOWER("
+                + COL_EMAIL + ") = ?";
+        String[] parametres = new String[]{normalizeEmail(email)};
         Cursor cursor = db.rawQuery(requete, parametres);
         User user = null;
         if (cursor.moveToFirst()) {
@@ -195,22 +258,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             user = new User(nom, prenom, emailTrouve, password);
         }
         cursor.close();
-        db.close();
         return user;
     }
 
     public int getUserIdByEmail(String email) {
         SQLiteDatabase db = this.getReadableDatabase();
-        String requete = "SELECT " + COL_ID + " FROM " + TABLE_USERS + " WHERE " + COL_EMAIL + " = ?";
-        String[] parametres = new String[]{email.trim()};
+        String requete = "SELECT " + COL_ID + " FROM " + TABLE_USERS + " WHERE LOWER("
+                + COL_EMAIL + ") = ?";
+        String[] parametres = new String[]{normalizeEmail(email)};
         Cursor cursor = db.rawQuery(requete, parametres);
         int userId = -1;
         if (cursor.moveToFirst()) {
             userId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ID));
         }
         cursor.close();
-        db.close();
         return userId;
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     public boolean insererMatiere(Subject subject) {
@@ -222,9 +288,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_SUBJECT_DESC, subject.getDescription());
         values.put(COL_SUBJECT_USER_ID, subject.getUserId());
         values.put(COL_IS_DELETED, subject.getIsDeleted());
+        int colorIndex = subject.getColorIndex() >= 0
+                ? subject.getColorIndex()
+                : nextCourseColorIndex(db, subject.getUserId());
+        values.put(COL_SUBJECT_COLOR_INDEX, colorIndex);
         long resultat = db.insert(TABLE_SUBJECTS, null, values);
-        db.close();
         return resultat != -1;
+    }
+
+    private int nextCourseColorIndex(SQLiteDatabase db, int userId) {
+        Cursor cursor = db.rawQuery(
+                "SELECT COUNT(*) FROM " + TABLE_SUBJECTS
+                        + " WHERE " + COL_SUBJECT_USER_ID + " = ? AND "
+                        + COL_IS_DELETED + " = 0",
+                new String[]{String.valueOf(userId)}
+        );
+        try {
+            return cursor.moveToFirst() ? cursor.getInt(0) % CourseColorUtils.PALETTE_SIZE : 0;
+        } finally {
+            cursor.close();
+        }
     }
 
     public ArrayList<Subject> getMatieresParUser(int userId) {
@@ -240,7 +323,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         cursor.close();
-        db.close();
         return liste;
     }
 
@@ -257,7 +339,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         cursor.close();
-        db.close();
         return liste;
     }
 
@@ -272,7 +353,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             subject = subjectFromCursor(cursor);
         }
         cursor.close();
-        db.close();
         return subject;
     }
 
@@ -283,6 +363,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_SUBJECT_CODE, subject.getCode());
         values.put(COL_SUBJECT_TEACHER, subject.getTeacher());
         values.put(COL_SUBJECT_DESC, subject.getDescription());
+        values.put(COL_SUBJECT_COLOR_INDEX, subject.getColorIndex());
 
         int lignes = db.update(
                 TABLE_SUBJECTS,
@@ -291,31 +372,40 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(subject.getId()), String.valueOf(subject.getUserId())}
         );
 
-        db.close();
         return lignes > 0;
     }
 
     public boolean archiverMatiere(int id, int userId) {
         SQLiteDatabase db = this.getWritableDatabase();
+        db.beginTransaction();
         ContentValues values = new ContentValues();
         values.put(COL_IS_DELETED, 1);
-        int lignesSubject = db.update(
-                TABLE_SUBJECTS,
-                values,
-                COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ?",
-                new String[]{String.valueOf(id), String.valueOf(userId)}
-        );
-
-        if (lignesSubject > 0) {
-            db.update(
-                    TABLE_TASKS,
+        int lignesSubject;
+        try {
+            lignesSubject = db.update(
+                    TABLE_SUBJECTS,
                     values,
-                    COL_TASK_SUBJECT_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
+                    COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ? AND "
+                            + COL_IS_DELETED + " = 0",
                     new String[]{String.valueOf(id), String.valueOf(userId)}
             );
-        }
 
-        db.close();
+            if (lignesSubject > 0) {
+                ContentValues taskValues = new ContentValues();
+                taskValues.put(COL_IS_DELETED, 1);
+                taskValues.put(COL_TASK_ARCHIVED_WITH_SUBJECT, 1);
+                db.update(
+                        TABLE_TASKS,
+                        taskValues,
+                        COL_TASK_SUBJECT_ID + " = ? AND " + COL_TASK_USER_ID + " = ? AND "
+                                + COL_IS_DELETED + " = 0",
+                        new String[]{String.valueOf(id), String.valueOf(userId)}
+                );
+                db.setTransactionSuccessful();
+            }
+        } finally {
+            db.endTransaction();
+        }
         return lignesSubject > 0;
     }
 
@@ -325,25 +415,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public boolean restaurerMatiere(int id, int userId) {
         SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put(COL_IS_DELETED, 0);
+        ContentValues subjectValues = new ContentValues();
+        subjectValues.put(COL_IS_DELETED, 0);
         int lignesSubject = db.update(
                 TABLE_SUBJECTS,
-                values,
+                subjectValues,
                 COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ?",
                 new String[]{String.valueOf(id), String.valueOf(userId)}
         );
 
         if (lignesSubject > 0) {
+            ContentValues taskValues = new ContentValues();
+            taskValues.put(COL_IS_DELETED, 0);
+            taskValues.put(COL_TASK_ARCHIVED_WITH_SUBJECT, 0);
             db.update(
                     TABLE_TASKS,
-                    values,
-                    COL_TASK_SUBJECT_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
+                    taskValues,
+                    COL_TASK_SUBJECT_ID + " = ? AND " + COL_TASK_USER_ID + " = ? AND "
+                            + COL_TASK_ARCHIVED_WITH_SUBJECT + " = 1",
                     new String[]{String.valueOf(id), String.valueOf(userId)}
             );
         }
-
-        db.close();
         return lignesSubject > 0;
     }
 
@@ -359,19 +451,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ?",
                 new String[]{String.valueOf(id), String.valueOf(userId)}
         );
-        db.close();
         return lignes > 0;
     }
 
     public boolean insererTache(Task task) {
         SQLiteDatabase db = this.getWritableDatabase();
         if (!hasValidTaskSubject(db, task)) {
-            db.close();
             return false;
         }
         ContentValues values = taskToContentValues(task);
         long resultat = db.insert(TABLE_TASKS, null, values);
-        db.close();
         return resultat != -1;
     }
 
@@ -391,7 +480,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         cursor.close();
-        db.close();
         return tasks;
     }
 
@@ -408,7 +496,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         cursor.close();
-        db.close();
         return tasks;
     }
 
@@ -424,14 +511,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         Task task = cursor.moveToFirst() ? taskFromCursor(cursor) : null;
         cursor.close();
-        db.close();
         return task;
     }
 
     public boolean modifierTache(Task task) {
         SQLiteDatabase db = this.getWritableDatabase();
         if (!hasValidTaskSubject(db, task)) {
-            db.close();
             return false;
         }
         ContentValues values = taskToContentValues(task);
@@ -441,7 +526,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
                 new String[]{String.valueOf(task.getId()), String.valueOf(task.getUserId())}
         );
-        db.close();
         return lignes > 0;
     }
 
@@ -486,7 +570,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
                 new String[]{String.valueOf(taskId), String.valueOf(userId)}
         );
-        db.close();
         return lignes > 0;
     }
 
@@ -494,13 +577,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_IS_DELETED, 1);
+        values.put(COL_TASK_ARCHIVED_WITH_SUBJECT, 0);
         int lignes = db.update(
                 TABLE_TASKS,
                 values,
                 COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
                 new String[]{String.valueOf(taskId), String.valueOf(userId)}
         );
-        db.close();
         return lignes > 0;
     }
 
@@ -526,6 +609,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         ContentValues values = new ContentValues();
         values.put(COL_IS_DELETED, 0);
+        values.put(COL_TASK_ARCHIVED_WITH_SUBJECT, 0);
         int lignes = db.update(
                 TABLE_TASKS,
                 values,
@@ -544,7 +628,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             );
         }
 
-        db.close();
         return lignes > 0;
     }
 
@@ -555,7 +638,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
                 new String[]{String.valueOf(taskId), String.valueOf(userId)}
         );
-        db.close();
         return lignes > 0;
     }
 
@@ -577,6 +659,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         values.put(COL_TASK_USER_ID, task.getUserId());
         values.put(COL_IS_DELETED, task.getIsDeleted());
+        values.put(COL_TASK_ARCHIVED_WITH_SUBJECT, 0);
         return values;
     }
 
@@ -590,7 +673,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_TEACHER)),
                 cursor.getString(cursor.getColumnIndexOrThrow(COL_SUBJECT_DESC)),
                 cursor.getInt(cursor.getColumnIndexOrThrow(COL_SUBJECT_USER_ID)),
-                isDeleted
+                isDeleted,
+                cursor.getInt(cursor.getColumnIndexOrThrow(COL_SUBJECT_COLOR_INDEX))
         );
     }
 

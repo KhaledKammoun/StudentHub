@@ -1,56 +1,173 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Animation.StudentHub.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/activity_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/activity_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/activity_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/activity_close_exit</item>
+    </style>
+
+    <style name="TextAppearance.StudentHub.Title" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_size_title_large</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.StudentHub.Section" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_size_title_medium</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.StudentHub.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_size_body_medium</item>
+    </style>
+
+    <style name="TextAppearance.StudentHub.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">@dimen/text_size_caption</item>
+    </style>
+
+    <style name="Widget.StudentHub.TextView" parent="Widget.AppCompat.TextView">
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_size_body_medium</item>
+    </style>
+
+    <style name="Widget.StudentHub.EditText" parent="Widget.AppCompat.EditText">
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="android:textSize">@dimen/text_size_body_medium</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:padding">@dimen/space_16</item>
+        <item name="android:background">@drawable/bg_input</item>
+    </style>
+
+    <style name="Widget.StudentHub.ErrorText" parent="Widget.StudentHub.TextView">
+        <item name="android:textColor">@color/danger</item>
+        <item name="android:textSize">@dimen/text_size_caption</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
     <!-- Card Style -->
     <style name="Widget.StudentHub.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">@color/surface</item>
         <item name="cardCornerRadius">@dimen/card_corner_radius</item>
-        <item name="cardElevation">0dp</item>
+        <item name="cardElevation">@dimen/elevation_none</item>
         <item name="strokeColor">@color/outline</item>
-        <item name="strokeWidth">1dp</item>
+        <item name="strokeWidth">@dimen/card_stroke_width</item>
+        <item name="rippleColor">@color/primary_light_bg</item>
+    </style>
+
+    <style name="Widget.StudentHub.InputCard" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/surface_subtle</item>
+        <item name="cardCornerRadius">@dimen/component_corner_radius</item>
+        <item name="cardElevation">@dimen/elevation_none</item>
+        <item name="strokeColor">@color/primary</item>
+        <item name="strokeWidth">@dimen/size_zero</item>
     </style>
 
     <!-- Button Styles -->
     <style name="Widget.StudentHub.Button" parent="Widget.Material3.Button">
         <item name="android:height">@dimen/button_height</item>
-        <item name="android:textSize">@dimen/text_size_body_large</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textSize">@dimen/text_size_body_medium</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:textStyle">bold</item>
-        <item name="cornerRadius">12dp</item>
-        <item name="backgroundTint">@color/primary</item>
+        <item name="cornerRadius">@dimen/component_corner_radius</item>
+        <item name="backgroundTint">@color/primary_button_tint</item>
         <item name="android:textColor">@color/surface</item>
     </style>
 
     <style name="Widget.StudentHub.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:height">@dimen/button_height</item>
-        <item name="android:textSize">@dimen/text_size_body_large</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textSize">@dimen/text_size_body_medium</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:textStyle">bold</item>
-        <item name="cornerRadius">12dp</item>
+        <item name="cornerRadius">@dimen/component_corner_radius</item>
         <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">@dimen/card_stroke_width</item>
         <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="Widget.StudentHub.Button.Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:height">@dimen/button_height</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textSize">@dimen/text_size_body_medium</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">@dimen/component_corner_radius</item>
+        <item name="strokeWidth">@dimen/card_stroke_width</item>
+        <item name="strokeColor">@color/segment_button_stroke</item>
+        <item name="backgroundTint">@color/segment_button_background</item>
+        <item name="android:textColor">@color/segment_button_text</item>
     </style>
 
     <style name="Widget.StudentHub.Button.Text" parent="Widget.Material3.Button.TextButton">
-        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:textSize">@dimen/text_size_body_medium</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/primary</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="cornerRadius">@dimen/component_corner_radius</item>
     </style>
 
-    <!-- Chip Filter Style without purple/lavender -->
+    <style name="Widget.StudentHub.Button.Danger" parent="Widget.StudentHub.Button.Text">
+        <item name="android:textColor">@color/danger</item>
+    </style>
+
+    <style name="Widget.StudentHub.Button.Cancel" parent="Widget.StudentHub.Button.Text">
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
     <style name="Widget.StudentHub.Chip.Filter" parent="Widget.Material3.Chip.Filter">
-        <item name="chipBackgroundColor">@color/surface_subtle</item>
+        <item name="chipBackgroundColor">@color/filter_chip_background</item>
         <item name="chipStrokeColor">@color/outline</item>
-        <item name="chipStrokeWidth">1dp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="chipStrokeWidth">@dimen/card_stroke_width</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textColor">@color/filter_chip_text</item>
         <item name="chipIconTint">@color/primary</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.StudentHub.Chip</item>
     </style>
 
-    <!-- Text Input Style -->
-    <style name="Widget.StudentHub.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxStrokeColor">@color/primary</item>
-        <item name="boxCornerRadiusTopStart">12dp</item>
-        <item name="boxCornerRadiusTopEnd">12dp</item>
-        <item name="boxCornerRadiusBottomStart">12dp</item>
-        <item name="boxCornerRadiusBottomEnd">12dp</item>
+    <style name="ShapeAppearance.StudentHub.Chip" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerSize">@dimen/component_corner_radius</item>
+    </style>
+
+    <style name="Widget.StudentHub.TextInputLayout" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="boxBackgroundColor">@color/surface_subtle</item>
+        <item name="boxStrokeColor">@color/text_input_stroke</item>
+        <item name="boxStrokeWidth">@dimen/size_zero</item>
+        <item name="boxStrokeWidthFocused">@dimen/input_focus_stroke_width</item>
+        <item name="boxCornerRadiusTopStart">@dimen/component_corner_radius</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/component_corner_radius</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/component_corner_radius</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/component_corner_radius</item>
         <item name="hintTextColor">@color/text_secondary</item>
+        <item name="errorTextAppearance">@style/TextAppearance.StudentHub.Error</item>
+    </style>
+
+    <style name="TextAppearance.StudentHub.Error" parent="TextAppearance.StudentHub.Caption">
+        <item name="android:textColor">@color/danger</item>
+    </style>
+
+    <style name="Widget.StudentHub.TextInputEditText" parent="Widget.Material3.TextInputEditText.FilledBox">
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/text_size_body_medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+    </style>
+
+    <style name="ShapeAppearance.StudentHub.Button" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerSize">@dimen/component_corner_radius</item>
     </style>
 </resources>

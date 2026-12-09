@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compte_test">Compte de test : admin@test.com / 1234</string>
+    <string-array name="debug_seed_account">
+        <item>Admin</item>
+        <item>Test</item>
+        <item>admin@test.com</item>
+        <item>1234</item>
+    </string-array>
+</resources>

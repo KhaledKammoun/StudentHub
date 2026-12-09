@@ -1,31 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand & Theme Colors -->
-    <color name="screen_background">#F5F7FB</color>
+    <!-- Brand and surfaces -->
+    <color name="screen_background">#F7F8FC</color>
     <color name="surface">#FFFFFF</color>
-    <color name="surface_subtle">#F8FAFC</color>
-    <color name="primary">#3659D9</color>
-    <color name="primary_dark">#17243A</color>
-    <color name="primary_light_bg">#E9EDFF</color>
+    <color name="surface_subtle">#F3F4F6</color>
+    <color name="primary">#4F46E5</color>
+    <color name="primary_disabled">#664F46E5</color>
+    <color name="primary_dark">#111827</color>
+    <color name="primary_container">#EEF0FF</color>
+    <color name="primary_light_bg">@color/primary_container</color>
 
-    <!-- Text Colors -->
-    <color name="text_primary">#17243A</color>
-    <color name="text_secondary">#66758A</color>
-    <color name="outline">#E1E7F0</color>
+    <!-- Text -->
+    <color name="text_primary">#111827</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="outline">#E5E7EB</color>
 
-    <!-- Semantic State Colors -->
-    <color name="danger">#B42318</color>
-    <color name="danger_surface">#FEF3F2</color>
-    <color name="warning">#D97706</color>
+    <!-- Semantic states -->
+    <color name="danger">#DC2626</color>
+    <color name="danger_surface">#FEF2F2</color>
+    <color name="warning">#F59E0B</color>
     <color name="warning_surface">#FFFBEB</color>
-    <color name="success">#157347</color>
-    <color name="success_surface">#EAF7EF</color>
+    <color name="success">#16A34A</color>
+    <color name="success_surface">#ECFDF3</color>
+    <color name="launcher_outline">#33FFFFFF</color>
+    <color name="launcher_shadow">#44000000</color>
 
-    <!-- Panel & Container Colors -->
-    <color name="task_panel">#E9EDFF</color>
+    <!-- Status containers -->
+    <color name="task_panel">@color/primary_container</color>
     <color name="task_status_todo_bg">#F1F5F9</color>
-    <color name="task_status_progress_bg">#E9EDFF</color>
-    <color name="task_status_completed_bg">#EAF7EF</color>
+    <color name="task_status_progress_bg">@color/primary_container</color>
+    <color name="task_status_completed_bg">@color/success_surface</color>
     <color name="deadline_panel">#FFFBEB</color>
-    <color name="deadline_accent">#D97706</color>
+    <color name="deadline_accent">@color/warning</color>
+    <color name="dashboard_progress_track">#66FFFFFF</color>
+
+    <!-- Dashboard course palette -->
+    <color name="course_color_1">#4F46E5</color>
+    <color name="course_color_2">#0284C7</color>
+    <color name="course_color_3">#16A34A</color>
+    <color name="course_color_4">#D97706</color>
+    <color name="course_color_5">#DB2777</color>
+    <color name="course_color_6">#7C3AED</color>
+    <color name="course_color_7">#0F766E</color>
+    <color name="course_color_8">#C2410C</color>
+    <color name="course_surface_1">#EEF0FF</color>
+    <color name="course_surface_2">#EFF6FF</color>
+    <color name="course_surface_3">#ECFDF3</color>
+    <color name="course_surface_4">#FFFBEB</color>
+    <color name="course_surface_5">#FDF2F8</color>
+    <color name="course_surface_6">#F5F3FF</color>
+    <color name="course_surface_7">#F0FDFA</color>
+    <color name="course_surface_8">#FFF7ED</color>
 </resources>

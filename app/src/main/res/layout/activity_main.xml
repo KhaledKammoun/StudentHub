@@ -9,36 +9,36 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="120dp">
+        android:paddingHorizontal="@dimen/screen_padding_horizontal"
+        android:paddingVertical="@dimen/demo_content_padding_vertical">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:text="@string/calcul"
-            android:layout_marginBottom="30dp"
+            android:layout_marginBottom="@dimen/space_32"
             android:textStyle="bold"
-            android:textSize="24sp" />
+            android:textSize="@dimen/text_size_title_large" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="@dimen/space_16"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="@dimen/size_zero"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/first_number"
                 android:textStyle="bold"
-                android:textSize="16sp" />
+                android:textSize="@dimen/text_size_title_medium" />
 
             <EditText
                 android:id="@+id/nb1"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/size_zero"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:hint="@string/_hint_1"
@@ -49,21 +49,21 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="@dimen/space_16"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="@dimen/size_zero"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/second_number"
                 android:textStyle="bold"
-                android:textSize="16sp" />
+                android:textSize="@dimen/text_size_title_medium" />
 
             <EditText
                 android:id="@+id/nb2"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/size_zero"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:hint="@string/hint_2"
@@ -75,7 +75,7 @@
             android:id="@+id/btn_submit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="@dimen/space_8"
             android:text="@string/add_button_label"
             android:textStyle="bold" />
 
@@ -84,23 +84,23 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginTop="24dp"
-            android:padding="16dp"
+            android:layout_marginTop="@dimen/space_24"
+            android:padding="@dimen/space_16"
             android:background="?android:attr/colorBackgroundFloating">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/result_label"
-                android:textSize="20sp"
+                android:textSize="@dimen/text_size_title_large"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tv_resultat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:textSize="22sp"
+                android:layout_marginStart="@dimen/space_16"
+                android:textSize="@dimen/text_size_title_large"
                 android:textColor="?android:attr/colorPrimary"
                 android:textStyle="bold" />
 

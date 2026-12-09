@@ -21,16 +21,40 @@
 
     <TextView
         android:id="@+id/tvTopBarTitle"
-        android:layout_width="0dp"
+        android:layout_width="@dimen/size_zero"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:gravity="center"
+        android:gravity="start|center_vertical"
+        android:includeFontPadding="false"
+        android:textAppearance="@style/TextAppearance.StudentHub.Title"
         android:textColor="@color/text_primary"
-        android:textSize="@dimen/text_size_title_medium"
-        android:textStyle="bold" />
+        android:textSize="@dimen/text_size_title_large" />
 
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/topBarEndSlot"
-        android:layout_width="@dimen/touch_target_min"
-        android:layout_height="@dimen/touch_target_min" />
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnTopBarEdit"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/subject_edit_accessibility"
+            android:src="@drawable/ic_edit"
+            android:visibility="gone"
+            app:tint="@color/primary" />
+
+        <ImageButton
+            android:id="@+id/btnTopBarArchive"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/archive_action_accessibility"
+            android:src="@drawable/ic_archive"
+            android:visibility="gone"
+            app:tint="@color/primary" />
+    </LinearLayout>
 </LinearLayout>

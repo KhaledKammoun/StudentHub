@@ -10,16 +10,34 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="@dimen/size_zero"
         android:layout_weight="1"
         android:orientation="vertical"
         android:paddingStart="@dimen/screen_padding_horizontal"
         android:paddingEnd="@dimen/screen_padding_horizontal"
         android:paddingBottom="@dimen/space_16">
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSubjectSearch"
+            style="@style/Widget.StudentHub.InputCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:layout_marginBottom="@dimen/space_16">
+
+            <EditText
+                android:id="@+id/etSubjectSearch"
+                style="@style/Widget.StudentHub.EditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/subject_search_hint"
+                android:inputType="text"
+                android:singleLine="true" />
+        </com.google.android.material.card.MaterialCardView>
+
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="@dimen/size_zero"
             android:layout_weight="1">
 
             <androidx.recyclerview.widget.RecyclerView
@@ -29,26 +47,22 @@
                 android:clipToPadding="false"
                 android:paddingBottom="@dimen/space_8" />
 
-            <TextView
-                android:id="@+id/tvEmptySubjects"
+            <include
+                android:id="@+id/emptyStateSubjects"
+                layout="@layout/view_empty_state"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:gravity="center"
-                android:padding="@dimen/space_24"
-                android:text="@string/aucune_matiere"
-                android:textColor="@color/text_secondary"
-                android:textSize="@dimen/text_size_body_medium"
                 android:visibility="gone" />
-        </FrameLayout>
 
-        <Button
-            android:id="@+id/btnAjouterMatiereListe"
-            style="@style/Widget.StudentHub.Button"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height"
-            android:layout_marginTop="@dimen/space_12"
-            android:text="@string/btn_ajouter_matiere" />
+            <include
+                android:id="@+id/btnListAddAction"
+                layout="@layout/view_list_add_action"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/button_height"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="@dimen/space_16" />
+        </FrameLayout>
     </LinearLayout>
 
     <include layout="@layout/view_bottom_navigation" />

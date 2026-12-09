@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -24,6 +25,10 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
 
     public interface OnTaskStatusClickListener {
         void onTaskStatusClick(Task task);
+    }
+
+    public interface OnTaskCompletionListener {
+        void onTaskCompletionClick(Task task);
     }
 
     private static final DiffUtil.ItemCallback<Task> TASK_DIFF_CALLBACK =
@@ -47,19 +52,35 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
 
     private final OnTaskClickListener taskClickListener;
     private final OnTaskStatusClickListener statusClickListener;
+    private final OnTaskCompletionListener completionListener;
     private Map<Integer, String> subjectNames = new HashMap<>();
+    private Map<Integer, Integer> subjectColorIndexes = new HashMap<>();
 
     public TaskAdapter(
             OnTaskClickListener taskClickListener,
             OnTaskStatusClickListener statusClickListener
     ) {
+        this(taskClickListener, statusClickListener, task -> { });
+    }
+
+    public TaskAdapter(
+            OnTaskClickListener taskClickListener,
+            OnTaskStatusClickListener statusClickListener,
+            OnTaskCompletionListener completionListener
+    ) {
         super(TASK_DIFF_CALLBACK);
         this.taskClickListener = taskClickListener;
         this.statusClickListener = statusClickListener;
+        this.completionListener = completionListener;
     }
 
     public void setSubjectNames(Map<Integer, String> subjectNames) {
         this.subjectNames = new HashMap<>(subjectNames);
+        notifyItemRangeChanged(0, getItemCount());
+    }
+
+    public void setSubjectColorIndexes(Map<Integer, Integer> colorIndexes) {
+        subjectColorIndexes = new HashMap<>(colorIndexes);
         notifyItemRangeChanged(0, getItemCount());
     }
 
@@ -73,7 +94,14 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull TaskViewHolder holder, int position) {
-        holder.bind(getItem(position), subjectNames, taskClickListener, statusClickListener);
+        holder.bind(
+                getItem(position),
+                subjectNames,
+                subjectColorIndexes,
+                taskClickListener,
+                statusClickListener,
+                completionListener
+        );
     }
 
     static class TaskViewHolder extends RecyclerView.ViewHolder {
@@ -81,25 +109,29 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
         private final TextView tvTitle;
         private final TextView tvCourse;
         private final TextView tvDueDate;
-        private final TextView tvPriority;
         private final TextView tvStatus;
         private final TextView tvDescription;
+        private final CheckBox checkCompleted;
+        private final View priorityDot;
 
         TaskViewHolder(@NonNull View itemView) {
             super(itemView);
             tvTitle = itemView.findViewById(R.id.tvTaskTitle);
             tvCourse = itemView.findViewById(R.id.tvTaskCourse);
             tvDueDate = itemView.findViewById(R.id.tvTaskDueDate);
-            tvPriority = itemView.findViewById(R.id.tvTaskPriority);
             tvStatus = itemView.findViewById(R.id.tvTaskStatus);
             tvDescription = itemView.findViewById(R.id.tvTaskDescription);
+            checkCompleted = itemView.findViewById(R.id.checkTaskCompleted);
+            priorityDot = itemView.findViewById(R.id.tvTaskPriority);
         }
 
         void bind(
                 Task task,
                 Map<Integer, String> subjectNames,
+                Map<Integer, Integer> subjectColorIndexes,
                 OnTaskClickListener taskClickListener,
-                OnTaskStatusClickListener statusClickListener
+                OnTaskStatusClickListener statusClickListener,
+                OnTaskCompletionListener completionListener
         ) {
             android.content.Context context = itemView.getContext();
             tvTitle.setText(task.getTitle());
@@ -107,7 +139,15 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
             String subjectName = subjectNames.get(task.getSubjectId());
             tvCourse.setText(subjectName == null
                     ? context.getString(R.string.task_course_missing)
-                    : context.getString(R.string.task_course_summary, subjectName));
+                    : subjectName);
+            int courseIndex = subjectColorIndexes.containsKey(task.getSubjectId())
+                    ? subjectColorIndexes.get(task.getSubjectId())
+                    : 0;
+            int courseColor = context.getColor(CourseColorUtils.colorResource(courseIndex));
+            tvCourse.setTextColor(courseColor);
+            tvCourse.setBackgroundTintList(ColorStateList.valueOf(
+                    context.getColor(CourseColorUtils.surfaceResource(courseIndex))
+            ));
 
             String dueDate = TaskDateUtils.toDisplayDate(
                     task.getDueDate(),
@@ -117,37 +157,33 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
                 tvDueDate.setText(R.string.task_due_date_missing);
                 tvDueDate.setTextColor(context.getColor(R.color.text_secondary));
             } else if (Task.STATUS_COMPLETED.equals(task.getStatus())) {
-                tvDueDate.setText(context.getString(R.string.task_due_date_summary, dueDate));
+                tvDueDate.setText(dueDate);
                 tvDueDate.setTextColor(context.getColor(R.color.text_secondary));
             } else if (TaskDateUtils.isBeforeToday(task.getDueDate())) {
-                tvDueDate.setText(context.getString(R.string.task_overdue_due_date, dueDate));
+                tvDueDate.setText(
+                        TaskDateUtils.relativeDateLabel(context, task.getDueDate(), dueDate)
+                );
                 tvDueDate.setTextColor(context.getColor(R.color.danger));
             } else {
-                tvDueDate.setText(context.getString(R.string.task_due_date_summary, dueDate));
+                tvDueDate.setText(TaskDateUtils.relativeDateLabel(context, task.getDueDate(), dueDate));
                 tvDueDate.setTextColor(context.getColor(R.color.text_secondary));
             }
 
-            String[] priorityLabels = context.getResources()
-                    .getStringArray(R.array.task_priority_labels);
-            int priorityPosition = positionPriorite(task.getPriority());
-            tvPriority.setText(priorityLabels[priorityPosition]);
+            int priorityPosition = TaskUiUtils.priorityPosition(task.getPriority());
             int priorityTextColor = priorityPosition == 2
                     ? R.color.danger
                     : priorityPosition == 1
-                    ? R.color.deadline_accent
-                    : R.color.text_secondary;
-            tvPriority.setTextColor(context.getColor(priorityTextColor));
-            tvPriority.setBackgroundTintList(ColorStateList.valueOf(
-                    context.getColor(priorityPosition == 2
-                            ? R.color.danger_surface
-                            : priorityPosition == 1
-                            ? R.color.deadline_panel
-                            : R.color.surface_subtle)
+                    ? R.color.warning
+                    : R.color.success;
+            priorityDot.setBackgroundTintList(ColorStateList.valueOf(context.getColor(priorityTextColor)));
+            priorityDot.setContentDescription(context.getString(
+                    R.string.task_priority_accessibility,
+                    context.getResources().getStringArray(R.array.task_priority_labels)[priorityPosition]
             ));
 
             String[] statusLabels = context.getResources()
                     .getStringArray(R.array.task_status_labels);
-            int statusPosition = positionStatut(task.getStatus());
+            int statusPosition = TaskUiUtils.statusPosition(task.getStatus());
             tvStatus.setText(statusLabels[statusPosition]);
             tvStatus.setTextColor(context.getColor(statusPosition == 2
                     ? R.color.success
@@ -170,32 +206,36 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
             if (hasDescription) {
                 tvDescription.setText(description);
             }
+            boolean completed = Task.STATUS_COMPLETED.equals(task.getStatus());
+            checkCompleted.setOnCheckedChangeListener(null);
+            checkCompleted.setChecked(completed);
+            checkCompleted.setContentDescription(context.getString(
+                    completed ? R.string.task_mark_incomplete : R.string.task_mark_completed
+            ));
+            tvTitle.setPaintFlags(completed
+                    ? tvTitle.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+                    : tvTitle.getPaintFlags() & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+            tvTitle.animate().cancel();
+            tvTitle.setAlpha(1f);
+            itemView.setAlpha(completed ? 0.72f : 1f);
 
             itemView.setContentDescription(context.getString(
                     R.string.task_item_accessibility, task.getTitle()));
             itemView.setOnClickListener(v -> taskClickListener.onTaskClick(task));
             tvStatus.setOnClickListener(v -> statusClickListener.onTaskStatusClick(task));
+            checkCompleted.setOnCheckedChangeListener((button, checked) -> {
+                if (checked != completed) {
+                    tvTitle.setPaintFlags(checked
+                            ? tvTitle.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+                            : tvTitle.getPaintFlags()
+                            & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+                    tvTitle.setAlpha(0f);
+                    tvTitle.animate().alpha(1f).setDuration(180).start();
+                    completionListener.onTaskCompletionClick(task);
+                }
+            });
         }
 
-        private int positionPriorite(String priority) {
-            if (Task.PRIORITY_LOW.equals(priority)) {
-                return 0;
-            }
-            if (Task.PRIORITY_HIGH.equals(priority)) {
-                return 2;
-            }
-            return 1;
-        }
-
-        private int positionStatut(String status) {
-            if (Task.STATUS_IN_PROGRESS.equals(status)) {
-                return 1;
-            }
-            if (Task.STATUS_COMPLETED.equals(status)) {
-                return 2;
-            }
-            return 0;
-        }
     }
 }
 

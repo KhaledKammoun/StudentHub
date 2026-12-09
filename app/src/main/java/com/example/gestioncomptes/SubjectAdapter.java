@@ -11,6 +11,9 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class SubjectAdapter extends ListAdapter<Subject, SubjectAdapter.SubjectViewHolder> {
 
     public interface OnSubjectClickListener {
@@ -32,15 +35,22 @@ public class SubjectAdapter extends ListAdapter<Subject, SubjectAdapter.SubjectV
                     return TextUtils.equals(oldItem.getName(), newItem.getName())
                             && TextUtils.equals(oldItem.getCode(), newItem.getCode())
                             && TextUtils.equals(oldItem.getTeacher(), newItem.getTeacher())
-                            && TextUtils.equals(oldItem.getDescription(), newItem.getDescription());
+                            && TextUtils.equals(oldItem.getDescription(), newItem.getDescription())
+                            && oldItem.getColorIndex() == newItem.getColorIndex();
                 }
             };
 
     private final OnSubjectClickListener listener;
+    private Map<Integer, Integer> activeTaskCounts = new HashMap<>();
 
     public SubjectAdapter(OnSubjectClickListener listener) {
         super(SUBJECT_DIFF_CALLBACK);
         this.listener = listener;
+    }
+
+    public void setActiveTaskCounts(Map<Integer, Integer> taskCounts) {
+        activeTaskCounts = new HashMap<>(taskCounts);
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     @NonNull
@@ -54,13 +64,24 @@ public class SubjectAdapter extends ListAdapter<Subject, SubjectAdapter.SubjectV
     @Override
     public void onBindViewHolder(@NonNull SubjectViewHolder holder, int position) {
         Subject subject = getItem(position);
+        android.content.Context context = holder.itemView.getContext();
         holder.tvName.setText(subject.getName());
         holder.tvCode.setText(subject.getCode());
+        int color = context.getColor(CourseColorUtils.colorResource(subject.getColorIndex()));
+        holder.colorStrip.setBackgroundColor(color);
+        holder.tvCode.setTextColor(color);
+        holder.tvCode.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                context.getColor(CourseColorUtils.surfaceResource(subject.getColorIndex()))
+        ));
         String teacher = subject.getTeacher();
         holder.tvTeacher.setText(teacher == null || teacher.trim().isEmpty()
-                ? holder.itemView.getContext().getString(R.string.teacher_not_set)
+                ? context.getString(R.string.teacher_not_set)
                 : teacher);
-        holder.itemView.setContentDescription(holder.itemView.getContext().getString(
+        int taskCount = activeTaskCounts.containsKey(subject.getId())
+                ? activeTaskCounts.get(subject.getId())
+                : 0;
+        holder.tvTasksCount.setText(context.getString(R.string.subject_task_count, taskCount));
+        holder.itemView.setContentDescription(context.getString(
                 R.string.subject_item_accessibility, subject.getName(), subject.getCode()));
         holder.itemView.setOnClickListener(v -> listener.onSubjectClick(subject));
     }
@@ -70,12 +91,16 @@ public class SubjectAdapter extends ListAdapter<Subject, SubjectAdapter.SubjectV
         private final TextView tvName;
         private final TextView tvCode;
         private final TextView tvTeacher;
+        private final TextView tvTasksCount;
+        private final View colorStrip;
 
         SubjectViewHolder(@NonNull View itemView) {
             super(itemView);
             tvName = itemView.findViewById(R.id.tvSubjectName);
             tvCode = itemView.findViewById(R.id.tvSubjectCode);
             tvTeacher = itemView.findViewById(R.id.tvSubjectTeacher);
+            tvTasksCount = itemView.findViewById(R.id.tvSubjectTasksCount);
+            colorStrip = itemView.findViewById(R.id.viewSubjectColorStrip);
         }
     }
 }

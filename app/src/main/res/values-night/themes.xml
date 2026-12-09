@@ -1,10 +1,26 @@
 <resources>
     <style name="Base.Theme.StudentHub" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorSecondary">@color/primary_dark</item>
+        <item name="colorOnPrimary">@color/surface</item>
+        <item name="colorSecondary">@color/primary</item>
+        <item name="colorOnSecondary">@color/surface</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:colorBackground">@color/screen_background</item>
         <item name="android:colorAccent">@color/primary</item>
         <item name="android:statusBarColor">@color/screen_background</item>
         <item name="android:navigationBarColor">@color/screen_background</item>
+        <item name="android:windowAnimationStyle">@style/Animation.StudentHub.Activity</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:textViewStyle">@style/Widget.StudentHub.TextView</item>
+        <item name="android:editTextStyle">@style/Widget.StudentHub.EditText</item>
+        <item name="android:buttonStyle">@style/Widget.StudentHub.Button</item>
+        <item name="materialCardViewStyle">@style/Widget.StudentHub.Card</item>
+        <item name="materialButtonStyle">@style/Widget.StudentHub.Button</item>
+        <item name="chipStyle">@style/Widget.StudentHub.Chip.Filter</item>
+        <item name="textInputStyle">@style/Widget.StudentHub.TextInputLayout</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.StudentHub.Button.Cancel</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.StudentHub.Button.Danger</item>
     </style>
 </resources>

@@ -6,6 +6,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 import java.util.regex.Pattern;
 
 public final class TaskDateUtils {
@@ -48,6 +49,35 @@ public final class TaskDateUtils {
                 .format(calendar.getTime());
     }
 
+    public static long daysUntil(String value) {
+        Calendar dueDate = toCalendar(value);
+        if (dueDate == null) {
+            return Long.MAX_VALUE;
+        }
+        Calendar today = Calendar.getInstance();
+        clearTime(dueDate);
+        clearTime(today);
+        return dayNumber(dueDate) - dayNumber(today);
+    }
+
+    public static String relativeDateLabel(
+            android.content.Context context,
+            String value,
+            String displayDate
+    ) {
+        long days = daysUntil(value);
+        if (days < 0) {
+            return context.getString(R.string.task_relative_overdue) + " · " + displayDate;
+        }
+        if (days == 0) {
+            return context.getString(R.string.task_relative_today) + " · " + displayDate;
+        }
+        if (days == 1) {
+            return context.getString(R.string.task_relative_tomorrow) + " · " + displayDate;
+        }
+        return context.getString(R.string.task_relative_days, days) + " · " + displayDate;
+    }
+
     public static Calendar toCalendar(String value) {
         if (value == null || !STORAGE_DATE_PATTERN.matcher(value).matches()) {
             return null;
@@ -71,5 +101,16 @@ public final class TaskDateUtils {
         calendar.set(Calendar.MINUTE, 0);
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
+    }
+
+    private static long dayNumber(Calendar calendar) {
+        Calendar utcDate = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.ROOT);
+        utcDate.clear();
+        utcDate.set(
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        );
+        return utcDate.getTimeInMillis() / (24 * 60 * 60 * 1000L);
     }
 }

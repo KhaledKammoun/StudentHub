@@ -6,7 +6,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class BottomNavHelper {
 
-    public static void setup(Activity activity, int selectedItemId, int userId) {
+    public static void setup(Activity activity, int selectedItemId) {
         BottomNavigationView bottomNav = activity.findViewById(R.id.bottomNavigationView);
         if (bottomNav == null) {
             return;
@@ -31,17 +31,7 @@ public class BottomNavHelper {
             }
 
             if (intent != null) {
-                intent.putExtra("userId", userId);
-                String email = activity.getIntent().getStringExtra("email");
-                String prenom = activity.getIntent().getStringExtra("prenom");
-                if (email != null) {
-                    intent.putExtra("email", email);
-                }
-                if (prenom != null) {
-                    intent.putExtra("prenom", prenom);
-                }
                 activity.startActivity(intent);
-                activity.overridePendingTransition(0, 0);
                 activity.finish();
             }
             return true;

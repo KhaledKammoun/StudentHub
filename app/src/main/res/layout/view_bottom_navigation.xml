@@ -9,4 +9,4 @@
     app:itemTextColor="@color/text_primary"
     app:labelVisibilityMode="labeled"
     app:menu="@menu/bottom_nav_menu"
-    app:elevation="8dp" />
+    app:elevation="@dimen/elevation_none" />

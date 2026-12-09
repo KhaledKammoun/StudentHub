@@ -4,7 +4,7 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -68,8 +68,8 @@ public class ArchivedTaskAdapter extends ListAdapter<Task, ArchivedTaskAdapter.V
         private final TextView tvTitle;
         private final TextView tvCourse;
         private final TextView tvDueDate;
-        private final Button btnRestaurer;
-        private final Button btnSupprimerDefinitif;
+        private final ImageButton btnRestaurer;
+        private final ImageButton btnSupprimerDefinitif;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);

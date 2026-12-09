@@ -25,7 +25,26 @@ public class TopBarHelper {
         }
 
         if (btnBack != null) {
-            btnBack.setVisibility(View.GONE);
+            btnBack.setVisibility(View.INVISIBLE);
+        }
+    }
+
+    public static void setupDetail(
+            Activity activity,
+            String title,
+            View.OnClickListener onEditClick,
+            View.OnClickListener onArchiveClick
+    ) {
+        setup(activity, title);
+        ImageButton edit = activity.findViewById(R.id.btnTopBarEdit);
+        ImageButton archive = activity.findViewById(R.id.btnTopBarArchive);
+        if (edit != null && onEditClick != null) {
+            edit.setVisibility(View.VISIBLE);
+            edit.setOnClickListener(onEditClick);
+        }
+        if (archive != null && onArchiveClick != null) {
+            archive.setVisibility(View.VISIBLE);
+            archive.setOnClickListener(onArchiveClick);
         }
     }
 

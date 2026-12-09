@@ -1,43 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardEmptyState"
-    style="@style/Widget.StudentHub.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_gravity="center">
+    android:layout_gravity="center"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/space_16">
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/ivEmptyStateIcon"
+        android:layout_width="@dimen/icon_size_medium"
+        android:layout_height="@dimen/icon_size_medium"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_task"
+        app:tint="@color/primary" />
+
+    <TextView
+        android:id="@+id/tvEmptyTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:ellipsize="end"
         android:gravity="center"
-        android:orientation="vertical"
-        android:padding="@dimen/card_padding">
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.StudentHub.Section"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_size_title_medium" />
 
-        <TextView
-            android:id="@+id/tvEmptyTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/text_size_title_small"
-            android:textStyle="bold" />
+    <TextView
+        android:id="@+id/tvEmptyDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_8"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.StudentHub.Caption"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/text_size_caption" />
 
-        <TextView
-            android:id="@+id/tvEmptyDetail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_4"
-            android:gravity="center"
-            android:textColor="@color/text_secondary"
-            android:textSize="@dimen/text_size_body_medium" />
-
-        <Button
-            android:id="@+id/btnEmptyAction"
-            style="@style/Widget.StudentHub.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/touch_target_min"
-            android:layout_marginTop="@dimen/space_8"
-            android:visibility="gone" />
-    </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnEmptyAction"
+        style="@style/Widget.StudentHub.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/button_height"
+        android:layout_marginTop="@dimen/space_16"
+        android:text="@string/add_action_short"
+        android:visibility="gone" />
+</LinearLayout>

@@ -2,7 +2,10 @@ package com.example.gestioncomptes;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
@@ -21,6 +24,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
     private TextView tvPriority;
     private TextView tvStatus;
     private TextView tvDescription;
+    private ActivityResultLauncher<Intent> editTaskLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,7 +32,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_task_details);
         WindowInsetsHelper.apply(this);
 
-        userId = getIntent().getIntExtra("userId", -1);
+        userId = SessionManager.getUserId(this);
         taskId = getIntent().getIntExtra("taskId", -1);
         if (userId <= 0) {
             Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
@@ -41,7 +45,25 @@ public class TaskDetailsActivity extends AppCompatActivity {
             return;
         }
 
-        dbHelper = new DatabaseHelper(this);
+        dbHelper = DatabaseHelper.getInstance(this);
+        editTaskLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    Intent data = result.getData();
+                    if (result.getResultCode() == RESULT_OK
+                            && data != null
+                            && FeedbackHelper.UNDO_TASK_ARCHIVE.equals(
+                            data.getStringExtra(FeedbackHelper.EXTRA_UNDO_TYPE))) {
+                        setResult(RESULT_OK, data);
+                        finish();
+                    } else {
+                        FeedbackHelper.showResult(
+                                this, result.getResultCode(), data, dbHelper, userId,
+                                this::afficherTache
+                        );
+                    }
+                }
+        );
         tvTitle = findViewById(R.id.tvTaskDetailTitle);
         tvCourse = findViewById(R.id.tvTaskDetailCourse);
         tvDueDate = findViewById(R.id.tvTaskDetailDueDate);
@@ -49,9 +71,12 @@ public class TaskDetailsActivity extends AppCompatActivity {
         tvStatus = findViewById(R.id.tvTaskDetailStatus);
         tvDescription = findViewById(R.id.tvTaskDetailDescription);
 
-        TopBarHelper.setup(this, getString(R.string.titre_details_tache));
-        findViewById(R.id.btnModifierTacheDetails).setOnClickListener(v -> modifier());
-        findViewById(R.id.btnSupprimerTacheDetails).setOnClickListener(v -> confirmerSuppression());
+        TopBarHelper.setupDetail(
+                this,
+                getString(R.string.titre_details_tache),
+                v -> modifier(),
+                v -> confirmerSuppression()
+        );
     }
 
     @Override
@@ -71,6 +96,9 @@ public class TaskDetailsActivity extends AppCompatActivity {
         }
 
         tvTitle.setText(task.getTitle());
+        findViewById(R.id.btnTopBarEdit).setContentDescription(
+                getString(R.string.task_edit_accessibility, task.getTitle())
+        );
         Subject subject = task.getSubjectId() > 0
                 ? dbHelper.getMatiereParId(task.getSubjectId(), userId)
                 : null;
@@ -92,9 +120,9 @@ public class TaskDetailsActivity extends AppCompatActivity {
         }
 
         String[] priorityLabels = getResources().getStringArray(R.array.task_priority_labels);
-        tvPriority.setText(priorityLabels[positionPriorite(task.getPriority())]);
+        tvPriority.setText(priorityLabels[TaskUiUtils.priorityPosition(task.getPriority())]);
         String[] statusLabels = getResources().getStringArray(R.array.task_status_labels);
-        tvStatus.setText(statusLabels[positionStatut(task.getStatus())]);
+        tvStatus.setText(statusLabels[TaskUiUtils.statusPosition(task.getStatus())]);
 
         String description = task.getDescription();
         boolean hasDescription = description != null && !description.trim().isEmpty();
@@ -106,49 +134,35 @@ public class TaskDetailsActivity extends AppCompatActivity {
                 : getColor(R.color.text_secondary));
     }
 
-    private int positionPriorite(String priority) {
-        if (Task.PRIORITY_LOW.equals(priority)) {
-            return 0;
-        }
-        if (Task.PRIORITY_HIGH.equals(priority)) {
-            return 2;
-        }
-        return 1;
-    }
-
-    private int positionStatut(String status) {
-        if (Task.STATUS_IN_PROGRESS.equals(status)) {
-            return 1;
-        }
-        if (Task.STATUS_COMPLETED.equals(status)) {
-            return 2;
-        }
-        return 0;
-    }
-
     private void modifier() {
         Intent intent = new Intent(this, AddTaskActivity.class);
-        intent.putExtra("userId", userId);
         intent.putExtra("taskId", taskId);
-        startActivity(intent);
+        editTaskLauncher.launch(intent);
     }
 
     private void confirmerSuppression() {
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.confirm_archiver_tache_titre)
                 .setMessage(R.string.confirm_archiver_tache_msg)
                 .setNegativeButton(R.string.btn_annuler, null)
-                .setPositiveButton(R.string.btn_supprimer, (dialog, which) -> supprimer())
-                .show();
+                .setPositiveButton(R.string.btn_archiver, (alert, which) -> archiver())
+                .create();
+        dialog.setOnShowListener(ignored ->
+                dialog.getButton(DialogInterface.BUTTON_POSITIVE).setTextColor(getColor(R.color.primary)));
+        dialog.show();
     }
 
-    private void supprimer() {
+    private void archiver() {
         if (!dbHelper.archiverTache(taskId, userId)) {
-            Toast.makeText(this, R.string.err_tache_enregistrement, Toast.LENGTH_SHORT).show();
+            FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
             return;
         }
 
-        Toast.makeText(this, R.string.msg_tache_archivee, Toast.LENGTH_SHORT).show();
+        Intent result = new Intent()
+                .putExtra(FeedbackHelper.EXTRA_MESSAGE, getString(R.string.msg_tache_archivee))
+                .putExtra(FeedbackHelper.EXTRA_UNDO_TYPE, FeedbackHelper.UNDO_TASK_ARCHIVE)
+                .putExtra(FeedbackHelper.EXTRA_ITEM_ID, taskId);
+        setResult(RESULT_OK, result);
         finish();
     }
 }

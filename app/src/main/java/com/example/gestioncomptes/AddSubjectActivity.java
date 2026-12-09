@@ -2,32 +2,28 @@ package com.example.gestioncomptes;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import android.graphics.Color;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.textfield.TextInputLayout;
 
 public class AddSubjectActivity extends AppCompatActivity {
 
     private EditText etNomMatiere, etCodeMatiere, etEnseignant, etDescription;
     private Button btnEnregistrer;
     private TextView tvAnnuler;
-    private MaterialCardView cardTop, cardNom, cardCode;
-    private TextView tvMessageTop, tvErrNom, tvErrCode;
-
-    private static final int ROUGE = Color.parseColor("#B42318");
-    private static final int BG_ROUGE = Color.parseColor("#FEF3F2");
-    private static final int BLEU = Color.parseColor("#3659D9");
-    private static final int BG_BLEU = Color.parseColor("#F8FAFC");
+    private TextInputLayout fieldNom, fieldCode, fieldEnseignant, fieldDescription;
 
     private DatabaseHelper dbHelper;
     private int userId;
     private int subjectId = -1;
+    private int courseColorIndex;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,28 +31,48 @@ public class AddSubjectActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_subject);
         WindowInsetsHelper.apply(this);
 
-        dbHelper = new DatabaseHelper(this);
+        dbHelper = DatabaseHelper.getInstance(this);
 
-        etNomMatiere = findViewById(R.id.etNomMatiere);
-        etCodeMatiere = findViewById(R.id.etCodeMatiere);
-        etEnseignant = findViewById(R.id.etEnseignant);
-        etDescription = findViewById(R.id.etDescription);
+        fieldNom = findViewById(R.id.fieldNomMatiere);
+        fieldCode = findViewById(R.id.fieldCodeMatiere);
+        fieldEnseignant = findViewById(R.id.fieldEnseignant);
+        fieldDescription = findViewById(R.id.fieldDescription);
+        etNomMatiere = fieldNom.getEditText();
+        etCodeMatiere = fieldCode.getEditText();
+        etEnseignant = fieldEnseignant.getEditText();
+        etDescription = fieldDescription.getEditText();
         btnEnregistrer = findViewById(R.id.btnEnregistrerMatiere);
         tvAnnuler = findViewById(R.id.tvAnnuler);
-        cardTop = findViewById(R.id.cardTop);
-        tvMessageTop = findViewById(R.id.tvMessageTop);
-        cardNom = findViewById(R.id.cardNom);
-        cardCode = findViewById(R.id.cardCode);
-        tvErrNom = findViewById(R.id.tvErrNom);
-        tvErrCode = findViewById(R.id.tvErrCode);
+        configureField(fieldNom, R.string.label_nom_matiere, R.string.hint_nom_matiere);
+        configureField(fieldCode, R.string.label_code_matiere, R.string.hint_code_matiere);
+        configureField(fieldEnseignant, R.string.label_enseignant, R.string.hint_enseignant);
+        configureField(fieldDescription, R.string.label_description, R.string.hint_description);
+        etNomMatiere.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        etCodeMatiere.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        etEnseignant.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        etDescription.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        etDescription.setSingleLine(false);
+        etDescription.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        etDescription.setMinHeight(getResources().getDimensionPixelSize(R.dimen.input_height_compact));
         TopBarHelper.setup(this, getString(R.string.titre_ajouter_matiere));
 
-        userId = getIntent().getIntExtra("userId", -1);
+        userId = SessionManager.getUserId(this);
         if (userId <= 0) {
             Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
+        courseColorIndex = dbHelper.getMatieresParUser(userId).size()
+                % CourseColorUtils.PALETTE_SIZE;
+        LinearLayout colorPicker = findViewById(R.id.courseColorPicker);
+        CourseColorPicker.populate(this, colorPicker, courseColorIndex, selected ->
+                courseColorIndex = selected);
 
         subjectId = getIntent().getIntExtra("subjectId", -1);
 
@@ -74,6 +90,9 @@ public class AddSubjectActivity extends AppCompatActivity {
             etCodeMatiere.setText(s.getCode());
             etEnseignant.setText(s.getTeacher());
             etDescription.setText(s.getDescription());
+            courseColorIndex = s.getColorIndex();
+            CourseColorPicker.populate(this, colorPicker, courseColorIndex, selected ->
+                    courseColorIndex = selected);
         }
 
         btnEnregistrer.setOnClickListener(new View.OnClickListener() {
@@ -91,6 +110,13 @@ public class AddSubjectActivity extends AppCompatActivity {
         });
     }
 
+    private void configureField(TextInputLayout field, int label, int hint) {
+        field.setHint(label);
+        field.setPlaceholderText(getString(hint));
+        field.getEditText().setHint(null);
+        InputStyleHelper.bind(field);
+    }
+
     private void enregistrer() {
         resetChamps();
 
@@ -102,16 +128,15 @@ public class AddSubjectActivity extends AppCompatActivity {
         boolean aErreur = false;
 
         if (nom.isEmpty()) {
-            erreurChamp(cardNom, tvErrNom, getString(R.string.err_nom_matiere));
+            InputStyleHelper.showError(fieldNom, getString(R.string.err_nom_matiere));
             aErreur = true;
         }
         if (code.isEmpty()) {
-            erreurChamp(cardCode, tvErrCode, getString(R.string.err_code_matiere));
+            InputStyleHelper.showError(fieldCode, getString(R.string.err_code_matiere));
             aErreur = true;
         }
 
         if (aErreur) {
-            afficherTop(getString(R.string.err_champs_vides));
             return;
         }
 
@@ -124,17 +149,20 @@ public class AddSubjectActivity extends AppCompatActivity {
         int messageSucces;
 
         if (subjectId == -1) {
-            Subject nouvelle = new Subject(nom, code, enseignant, desc, userId);
+            Subject nouvelle = new Subject(-1, nom, code, enseignant, desc, userId, 0, courseColorIndex);
             succes = dbHelper.insererMatiere(nouvelle);
             messageSucces = R.string.msg_matiere_ajoutee;
         } else {
-            Subject modifiee = new Subject(subjectId, nom, code, enseignant, desc, userId);
+            Subject modifiee = new Subject(
+                    subjectId, nom, code, enseignant, desc, userId, 0, courseColorIndex
+            );
             succes = dbHelper.modifierMatiere(modifiee);
             messageSucces = R.string.msg_matiere_modifiee;
         }
 
         if (succes) {
-            Toast.makeText(this, messageSucces, Toast.LENGTH_SHORT).show();
+            Intent result = new Intent().putExtra(FeedbackHelper.EXTRA_MESSAGE, getString(messageSucces));
+            setResult(RESULT_OK, result);
             finish();
         } else {
             afficherTop(getString(R.string.err_enregistrement));
@@ -142,26 +170,11 @@ public class AddSubjectActivity extends AppCompatActivity {
     }
 
     private void resetChamps() {
-        cardNom.setStrokeColor(BLEU);
-        cardNom.setCardBackgroundColor(BG_BLEU);
-        tvErrNom.setVisibility(View.GONE);
-
-        cardCode.setStrokeColor(BLEU);
-        cardCode.setCardBackgroundColor(BG_BLEU);
-        tvErrCode.setVisibility(View.GONE);
-
-        cardTop.setVisibility(View.GONE);
-    }
-
-    private void erreurChamp(MaterialCardView card, TextView tvErr, String msg) {
-        card.setStrokeColor(ROUGE);
-        card.setCardBackgroundColor(BG_ROUGE);
-        tvErr.setText("⚠ " + msg);
-        tvErr.setVisibility(View.VISIBLE);
+        InputStyleHelper.clearError(fieldNom);
+        InputStyleHelper.clearError(fieldCode);
     }
 
     private void afficherTop(String message) {
-        tvMessageTop.setText("✗ " + message);
-        cardTop.setVisibility(View.VISIBLE);
+        FeedbackHelper.show(this, message);
     }
 }

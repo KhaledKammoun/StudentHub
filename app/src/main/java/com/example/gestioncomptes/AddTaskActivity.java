@@ -1,11 +1,16 @@
 package com.example.gestioncomptes;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -14,6 +19,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -23,12 +30,14 @@ public class AddTaskActivity extends AppCompatActivity {
 
     private DatabaseHelper dbHelper;
     private EditText etTitre, etDescription;
-    private Spinner spinnerMatiere, spinnerPriorite, spinnerStatut;
-    private TextView tvDateTache;
+    private Spinner spinnerMatiere;
+    private MaterialButtonToggleGroup groupPriority, groupTaskStatus;
+    private TextView tvDateTache, tvErrDateTache, tvErrMatiereTache;
+    private TextInputLayout fieldTitle, fieldDescription;
     private MaterialCardView cardDateTache, cardMatiereTache;
     private View cardAucuneMatiereTache;
     private Button btnEnregistrer;
-    private Button btnSupprimer;
+    private ActivityResultLauncher<Intent> addSubjectLauncher;
     private final ArrayList<Integer> subjectIds = new ArrayList<>();
     private int userId;
     private int taskId = -1;
@@ -40,7 +49,7 @@ public class AddTaskActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_task);
         WindowInsetsHelper.apply(this);
 
-        userId = getIntent().getIntExtra("userId", -1);
+        userId = SessionManager.getUserId(this);
         taskId = getIntent().getIntExtra("taskId", -1);
         if (userId <= 0) {
             Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
@@ -48,37 +57,98 @@ public class AddTaskActivity extends AppCompatActivity {
             return;
         }
 
-        dbHelper = new DatabaseHelper(this);
-        etTitre = findViewById(R.id.etTitreTache);
-        etDescription = findViewById(R.id.etDescriptionTache);
+        dbHelper = DatabaseHelper.getInstance(this);
+        addSubjectLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> FeedbackHelper.showResult(
+                        this, result.getResultCode(), result.getData(), dbHelper, userId,
+                        () -> chargerMatieres(getSelectedSubjectId())
+                )
+        );
+        fieldTitle = findViewById(R.id.fieldTitreTache);
+        fieldDescription = findViewById(R.id.fieldDescriptionTache);
+        etTitre = fieldTitle.getEditText();
+        etDescription = fieldDescription.getEditText();
         spinnerMatiere = findViewById(R.id.spinnerMatiereTache);
-        spinnerPriorite = findViewById(R.id.spinnerPrioriteTache);
-        spinnerStatut = findViewById(R.id.spinnerStatutTache);
+        groupPriority = findViewById(R.id.groupPriority);
+        groupTaskStatus = findViewById(R.id.groupTaskStatus);
         tvDateTache = findViewById(R.id.tvDateTache);
+        tvErrDateTache = findViewById(R.id.tvErrDateTache);
+        tvErrMatiereTache = findViewById(R.id.tvErrMatiereTache);
         cardDateTache = findViewById(R.id.cardDateTache);
         cardMatiereTache = findViewById(R.id.cardMatiereTache);
         cardAucuneMatiereTache = findViewById(R.id.cardAucuneMatiereTache);
-        btnSupprimer = findViewById(R.id.btnSupprimerTache);
+        configureField(fieldTitle, R.string.label_titre_tache, R.string.hint_titre_tache);
+        configureField(fieldDescription, R.string.label_description_tache, R.string.hint_description_tache);
+        etTitre.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        etDescription.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        etDescription.setSingleLine(false);
+        etDescription.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        etDescription.setMinHeight(getResources().getDimensionPixelSize(R.dimen.input_height_multiline));
+        InputStyleHelper.bind(cardDateTache, cardDateTache, tvErrDateTache);
+        InputStyleHelper.bind(cardMatiereTache, spinnerMatiere, tvErrMatiereTache);
         btnEnregistrer = findViewById(R.id.btnEnregistrerTache);
+
+        etTitre.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (s.length() > 0) {
+                    InputStyleHelper.clearError(fieldTitle);
+                }
+            }
+        });
 
         TopBarHelper.setup(this, getString(R.string.titre_ajouter_tache));
         if (taskId != -1) {
             TopBarHelper.setTitle(this, getString(R.string.titre_modifier_tache));
         }
-        findViewById(R.id.btnAjouterMatiereTache).setOnClickListener(v -> ouvrirAjoutMatiere());
+        EmptyStateHelper.bind(
+                cardAucuneMatiereTache,
+                R.drawable.ic_course,
+                R.string.aucune_matiere,
+                R.string.aucune_matiere_pour_tache,
+                R.string.btn_ajouter_matiere_tache,
+                this::ouvrirAjoutMatiere
+        );
         cardDateTache.setOnClickListener(v -> choisirDate());
-        configurerSpinner(spinnerPriorite, R.array.task_priority_labels);
-        configurerSpinner(spinnerStatut, R.array.task_status_labels);
-        spinnerPriorite.setSelection(1);
-        spinnerStatut.setSelection(0);
+        groupPriority.check(R.id.btnPriorityMedium);
+        groupTaskStatus.check(R.id.btnStatusTodo);
+        spinnerMatiere.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                tvErrMatiereTache.setVisibility(View.GONE);
+                cardMatiereTache.setStrokeWidth(0);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
         chargerMatieres(-1);
         if (taskId != -1 && !chargerTacheExistante()) {
             return;
         }
 
         btnEnregistrer.setOnClickListener(v -> enregistrerTache());
-        btnSupprimer.setOnClickListener(v -> confirmerSuppression());
         findViewById(R.id.tvAnnulerTache).setOnClickListener(v -> finish());
+    }
+
+    private void configureField(TextInputLayout field, int label, int hint) {
+        field.setHint(label);
+        field.setPlaceholderText(getString(hint));
+        field.getEditText().setHint(null);
+        InputStyleHelper.bind(field);
     }
 
     @Override
@@ -111,7 +181,10 @@ public class AddTaskActivity extends AppCompatActivity {
         cardMatiereTache.setVisibility(hasSubjects ? View.VISIBLE : View.GONE);
         cardAucuneMatiereTache.setVisibility(hasSubjects ? View.GONE : View.VISIBLE);
         btnEnregistrer.setEnabled(hasSubjects);
-        btnEnregistrer.setAlpha(hasSubjects ? 1f : 0.5f);
+        if (!hasSubjects) {
+            tvErrMatiereTache.setVisibility(View.GONE);
+            cardMatiereTache.setStrokeWidth(0);
+        }
 
         for (int i = 0; i < subjectIds.size(); i++) {
             if (subjectIds.get(i) == selectedSubjectId) {
@@ -126,16 +199,6 @@ public class AddTaskActivity extends AppCompatActivity {
         return position >= 0 && position < subjectIds.size() ? subjectIds.get(position) : -1;
     }
 
-    private void configurerSpinner(Spinner spinner, int optionsResource) {
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this,
-                optionsResource,
-                android.R.layout.simple_spinner_item
-        );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-    }
-
     private boolean chargerTacheExistante() {
         Task task = dbHelper.getTacheParId(taskId, userId);
         if (task == null) {
@@ -147,40 +210,48 @@ public class AddTaskActivity extends AppCompatActivity {
         etTitre.setText(task.getTitle());
         etDescription.setText(task.getDescription());
         afficherDate(task.getDueDate());
-        spinnerPriorite.setSelection(positionPriorite(task.getPriority()));
-        spinnerStatut.setSelection(positionStatut(task.getStatus()));
+        groupPriority.check(idPriorite(task.getPriority()));
+        groupTaskStatus.check(idStatut(task.getStatus()));
         chargerMatieres(task.getSubjectId());
-        btnSupprimer.setVisibility(View.VISIBLE);
         return true;
     }
 
     private void enregistrerTache() {
         String title = etTitre.getText().toString().trim();
         if (title.isEmpty()) {
-            etTitre.setError(getString(R.string.err_titre_tache));
+            InputStyleHelper.showError(fieldTitle, getString(R.string.err_titre_tache));
             etTitre.requestFocus();
             return;
         }
+        InputStyleHelper.clearError(fieldTitle);
 
         int subjectId = getSelectedSubjectId();
         if (subjectId <= 0) {
-            Toast.makeText(this, R.string.err_matiere_tache, Toast.LENGTH_SHORT).show();
+            tvErrMatiereTache.setText(R.string.err_matiere_tache);
+            tvErrMatiereTache.setVisibility(View.VISIBLE);
+            cardMatiereTache.setStrokeWidth(getResources().getDimensionPixelSize(R.dimen.input_focus_stroke_width));
+            cardMatiereTache.setStrokeColor(getColor(R.color.danger));
+            spinnerMatiere.requestFocus();
             return;
         }
         if (!TaskDateUtils.isValidStorageDate(dueDate)) {
+            tvErrDateTache.setText(R.string.err_date_limite_tache);
+            tvErrDateTache.setVisibility(View.VISIBLE);
+            cardDateTache.setStrokeWidth(getResources().getDimensionPixelSize(R.dimen.input_focus_stroke_width));
             cardDateTache.setStrokeColor(getColor(R.color.danger));
-            Toast.makeText(this, R.string.err_date_limite_tache, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String priority = spinnerPriorite.getSelectedItemPosition() == 0
+        int selectedPriority = groupPriority.getCheckedButtonId();
+        String priority = selectedPriority == R.id.btnPriorityLow
                 ? Task.PRIORITY_LOW
-                : spinnerPriorite.getSelectedItemPosition() == 2
+                : selectedPriority == R.id.btnPriorityHigh
                 ? Task.PRIORITY_HIGH
                 : Task.PRIORITY_MEDIUM;
-        String status = spinnerStatut.getSelectedItemPosition() == 1
+        int selectedStatus = groupTaskStatus.getCheckedButtonId();
+        String status = selectedStatus == R.id.btnStatusInProgress
                 ? Task.STATUS_IN_PROGRESS
-                : spinnerStatut.getSelectedItemPosition() == 2
+                : selectedStatus == R.id.btnStatusCompleted
                 ? Task.STATUS_COMPLETED
                 : Task.STATUS_TODO;
         Task task = new Task(
@@ -198,36 +269,38 @@ public class AddTaskActivity extends AppCompatActivity {
                 ? dbHelper.insererTache(task)
                 : dbHelper.modifierTache(task);
         if (!success) {
-            Toast.makeText(this, R.string.err_tache_enregistrement, Toast.LENGTH_SHORT).show();
+            FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
             return;
         }
 
-        Toast.makeText(
-                this,
-                taskId == -1 ? R.string.msg_tache_ajoutee : R.string.msg_tache_modifiee,
-                Toast.LENGTH_SHORT
-        ).show();
+        Intent result = new Intent().putExtra(
+                FeedbackHelper.EXTRA_MESSAGE,
+                getString(taskId == -1 ? R.string.msg_tache_ajoutee : R.string.msg_tache_modifiee)
+        );
+        setResult(RESULT_OK, result);
         finish();
     }
 
-    private int positionPriorite(String priority) {
-        if (Task.PRIORITY_LOW.equals(priority)) {
-            return 0;
+    private int idPriorite(String priority) {
+        switch (TaskUiUtils.priorityPosition(priority)) {
+            case 0:
+                return R.id.btnPriorityLow;
+            case 2:
+                return R.id.btnPriorityHigh;
+            default:
+                return R.id.btnPriorityMedium;
         }
-        if (Task.PRIORITY_HIGH.equals(priority)) {
-            return 2;
-        }
-        return 1;
     }
 
-    private int positionStatut(String status) {
-        if (Task.STATUS_IN_PROGRESS.equals(status)) {
-            return 1;
+    private int idStatut(String status) {
+        switch (TaskUiUtils.statusPosition(status)) {
+            case 1:
+                return R.id.btnStatusInProgress;
+            case 2:
+                return R.id.btnStatusCompleted;
+            default:
+                return R.id.btnStatusTodo;
         }
-        if (Task.STATUS_COMPLETED.equals(status)) {
-            return 2;
-        }
-        return 0;
     }
 
     private void choisirDate() {
@@ -242,7 +315,8 @@ public class AddTaskActivity extends AppCompatActivity {
                     dueDate = TaskDateUtils.fromDatePicker(year, month, day);
                     tvDateTache.setText(TaskDateUtils.toDisplayDate(dueDate, Locale.getDefault()));
                     tvDateTache.setTextColor(getColor(R.color.text_primary));
-                    cardDateTache.setStrokeColor(getColor(R.color.outline));
+                    tvErrDateTache.setVisibility(View.GONE);
+                    cardDateTache.setStrokeWidth(0);
                 },
                 calendar.get(Calendar.YEAR),
                 calendar.get(Calendar.MONTH),
@@ -261,31 +335,13 @@ public class AddTaskActivity extends AppCompatActivity {
             tvDateTache.setText(TaskDateUtils.toDisplayDate(dueDate, Locale.getDefault()));
             tvDateTache.setTextColor(getColor(R.color.text_primary));
         }
-        cardDateTache.setStrokeColor(getColor(R.color.outline));
+        tvErrDateTache.setVisibility(View.GONE);
+        cardDateTache.setStrokeWidth(0);
     }
 
     private void ouvrirAjoutMatiere() {
-        android.content.Intent intent = new android.content.Intent(this, AddSubjectActivity.class);
-        intent.putExtra("userId", userId);
-        startActivity(intent);
+        Intent intent = new Intent(this, AddSubjectActivity.class);
+        addSubjectLauncher.launch(intent);
     }
 
-    private void confirmerSuppression() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.confirm_supprimer_tache_titre)
-                .setMessage(R.string.confirm_supprimer_tache_msg)
-                .setNegativeButton(R.string.btn_annuler, null)
-                .setPositiveButton(R.string.btn_supprimer, (dialog, which) -> supprimerTache())
-                .show();
-    }
-
-    private void supprimerTache() {
-        if (!dbHelper.supprimerTache(taskId, userId)) {
-            Toast.makeText(this, R.string.err_tache_enregistrement, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        Toast.makeText(this, R.string.msg_tache_supprimee, Toast.LENGTH_SHORT).show();
-        finish();
-    }
 }

@@ -10,7 +10,8 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="@dimen/size_zero"
+        android:layout_weight="1"
         android:fillViewport="true">
 
         <LinearLayout
@@ -25,7 +26,7 @@
                 style="@style/Widget.StudentHub.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12">
+                android:layout_marginTop="@dimen/space_16">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -33,72 +34,24 @@
                     android:orientation="vertical"
                     android:padding="@dimen/card_padding">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/space_4"
-                        android:text="@string/label_titre_tache"
-                        android:textColor="@color/text_primary"
-                        android:textSize="@dimen/text_size_body_medium"
-                        android:textStyle="bold" />
+                    <include
+                        android:id="@+id/fieldTitreTache"
+                        layout="@layout/view_form_field"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
 
-                    <com.google.android.material.card.MaterialCardView
-                        style="@style/Widget.StudentHub.Card"
+                    <include
+                        android:id="@+id/fieldDescriptionTache"
+                        layout="@layout/view_form_field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:cardBackgroundColor="@color/surface_subtle">
-
-                        <EditText
-                            android:id="@+id/etTitreTache"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@android:color/transparent"
-                            android:hint="@string/hint_titre_tache"
-                            android:imeOptions="actionNext"
-                            android:inputType="textCapSentences"
-                            android:minHeight="@dimen/touch_target_min"
-                            android:padding="@dimen/space_12"
-                            android:textColor="@color/text_primary"
-                            android:textColorHint="@color/text_secondary"
-                            android:textSize="@dimen/text_size_body_large" />
-                    </com.google.android.material.card.MaterialCardView>
+                        android:layout_marginTop="@dimen/space_16" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_16"
-                        android:layout_marginBottom="@dimen/space_4"
-                        android:text="@string/label_description_tache"
-                        android:textColor="@color/text_primary"
-                        android:textSize="@dimen/text_size_body_medium"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.card.MaterialCardView
-                        style="@style/Widget.StudentHub.Card"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:cardBackgroundColor="@color/surface_subtle">
-
-                        <EditText
-                            android:id="@+id/etDescriptionTache"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@android:color/transparent"
-                            android:gravity="top|start"
-                            android:hint="@string/hint_description_tache"
-                            android:inputType="textCapSentences|textMultiLine"
-                            android:minHeight="100dp"
-                            android:padding="@dimen/space_12"
-                            android:textColor="@color/text_primary"
-                            android:textColorHint="@color/text_secondary"
-                            android:textSize="@dimen/text_size_body_large" />
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_16"
-                        android:layout_marginBottom="@dimen/space_4"
+                        android:layout_marginBottom="@dimen/space_8"
                         android:text="@string/label_matiere_associee"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/text_size_body_medium"
@@ -106,7 +59,7 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardMatiereTache"
-                        style="@style/Widget.StudentHub.Card"
+                        style="@style/Widget.StudentHub.InputCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:cardBackgroundColor="@color/surface_subtle">
@@ -119,43 +72,28 @@
                             android:paddingEnd="@dimen/space_8" />
                     </com.google.android.material.card.MaterialCardView>
 
-                    <com.google.android.material.card.MaterialCardView
+                    <TextView
+                        android:id="@+id/tvErrMatiereTache"
+                        style="@style/Widget.StudentHub.ErrorText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="@dimen/space_8"
+                        android:paddingTop="@dimen/space_8"
+                        android:visibility="gone" />
+
+                    <include
                         android:id="@+id/cardAucuneMatiereTache"
-                        style="@style/Widget.StudentHub.Card"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_8"
                         android:visibility="gone"
-                        app:cardBackgroundColor="@color/surface_subtle">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="@dimen/space_12">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/aucune_matiere_pour_tache"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="@dimen/text_size_body_medium" />
-
-                            <Button
-                                android:id="@+id/btnAjouterMatiereTache"
-                                style="@style/Widget.StudentHub.Button.Text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="@dimen/touch_target_min"
-                                android:layout_gravity="end"
-                                android:text="@string/btn_ajouter_matiere_tache" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
+                        layout="@layout/view_empty_state" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_16"
-                        android:layout_marginBottom="@dimen/space_4"
+                        android:layout_marginBottom="@dimen/space_8"
                         android:text="@string/label_date_limite_tache"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/text_size_body_medium"
@@ -163,7 +101,7 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardDateTache"
-                        style="@style/Widget.StudentHub.Card"
+                        style="@style/Widget.StudentHub.InputCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:clickable="true"
@@ -176,21 +114,21 @@
                             android:layout_height="@dimen/touch_target_min"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="@dimen/space_12"
-                            android:paddingEnd="@dimen/space_12">
+                            android:paddingStart="@dimen/space_16"
+                            android:paddingEnd="@dimen/space_16">
 
                             <ImageView
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
+                                android:layout_width="@dimen/icon_size_medium"
+                                android:layout_height="@dimen/icon_size_medium"
                                 android:contentDescription="@null"
                                 android:src="@drawable/ic_calendar"
                                 app:tint="@color/primary" />
 
                             <TextView
                                 android:id="@+id/tvDateTache"
-                                android:layout_width="0dp"
+                                android:layout_width="@dimen/size_zero"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/space_12"
+                                android:layout_marginStart="@dimen/space_16"
                                 android:layout_weight="1"
                                 android:text="@string/hint_date_limite_tache"
                                 android:textColor="@color/text_secondary"
@@ -199,82 +137,142 @@
                     </com.google.android.material.card.MaterialCardView>
 
                     <TextView
+                        android:id="@+id/tvErrDateTache"
+                        style="@style/Widget.StudentHub.ErrorText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="@dimen/space_8"
+                        android:paddingTop="@dimen/space_8"
+                        android:visibility="gone" />
+
+                    <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_16"
-                        android:layout_marginBottom="@dimen/space_4"
+                        android:layout_marginBottom="@dimen/space_8"
                         android:text="@string/label_priorite_tache"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/text_size_body_medium"
                         android:textStyle="bold" />
 
-                    <com.google.android.material.card.MaterialCardView
-                        style="@style/Widget.StudentHub.Card"
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/groupPriority"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:cardBackgroundColor="@color/surface_subtle">
+                        app:checkedButton="@id/btnPriorityMedium"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
 
-                        <Spinner
-                            android:id="@+id/spinnerPrioriteTache"
-                            android:layout_width="match_parent"
-                            android:layout_height="@dimen/touch_target_min"
-                            android:paddingStart="@dimen/space_8"
-                            android:paddingEnd="@dimen/space_8" />
-                    </com.google.android.material.card.MaterialCardView>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPriorityLow"
+                            style="@style/Widget.StudentHub.Button.Segment"
+                            android:layout_width="@dimen/size_zero"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_weight="1"
+                            android:text="@string/priority_low_label" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPriorityMedium"
+                            style="@style/Widget.StudentHub.Button.Segment"
+                            android:layout_width="@dimen/size_zero"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_weight="1"
+                            android:text="@string/priority_medium_label" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPriorityHigh"
+                            style="@style/Widget.StudentHub.Button.Segment"
+                            android:layout_width="@dimen/size_zero"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_weight="1"
+                            android:text="@string/priority_high_label" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_16"
-                        android:layout_marginBottom="@dimen/space_4"
+                        android:layout_marginBottom="@dimen/space_8"
                         android:text="@string/label_statut_tache"
                         android:textColor="@color/text_primary"
                         android:textSize="@dimen/text_size_body_medium"
                         android:textStyle="bold" />
 
-                    <com.google.android.material.card.MaterialCardView
-                        style="@style/Widget.StudentHub.Card"
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/groupTaskStatus"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:cardBackgroundColor="@color/surface_subtle">
+                        app:checkedButton="@id/btnStatusTodo"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
 
-                        <Spinner
-                            android:id="@+id/spinnerStatutTache"
-                            android:layout_width="match_parent"
-                            android:layout_height="@dimen/touch_target_min"
-                            android:paddingStart="@dimen/space_8"
-                            android:paddingEnd="@dimen/space_8" />
-                    </com.google.android.material.card.MaterialCardView>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnStatusTodo"
+                            style="@style/Widget.StudentHub.Button.Segment"
+                            android:layout_width="@dimen/size_zero"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_weight="1"
+                            android:text="@string/task_status_todo_label" />
 
-                    <Button
-                        android:id="@+id/btnEnregistrerTache"
-                        style="@style/Widget.StudentHub.Button"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/button_height"
-                        android:layout_marginTop="@dimen/space_24"
-                        android:text="@string/btn_enregistrer" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnStatusInProgress"
+                            style="@style/Widget.StudentHub.Button.Segment"
+                            android:layout_width="@dimen/size_zero"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_weight="1"
+                            android:text="@string/task_status_in_progress_label" />
 
-                    <Button
-                        android:id="@+id/btnSupprimerTache"
-                        style="@style/Widget.StudentHub.Button.Text"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/touch_target_min"
-                        android:layout_marginTop="@dimen/space_8"
-                        android:text="@string/btn_supprimer"
-                        android:textColor="@color/danger"
-                        android:visibility="gone" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnStatusCompleted"
+                            style="@style/Widget.StudentHub.Button.Segment"
+                            android:layout_width="@dimen/size_zero"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_weight="1"
+                            android:text="@string/task_status_completed_label" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
 
-                    <TextView
-                        android:id="@+id/tvAnnulerTache"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/touch_target_min"
-                        android:gravity="center"
-                        android:text="@string/btn_annuler"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="@dimen/text_size_body_medium"
-                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/formBottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/card_stroke_width"
+            android:background="@color/outline" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/screen_padding_horizontal"
+            android:paddingTop="@dimen/space_8"
+            android:paddingEnd="@dimen/screen_padding_horizontal"
+            android:paddingBottom="@dimen/space_8">
+
+            <Button
+                android:id="@+id/btnEnregistrerTache"
+                style="@style/Widget.StudentHub.Button"
+                android:layout_width="@dimen/size_zero"
+                android:layout_height="@dimen/button_height"
+                android:layout_weight="1"
+                android:text="@string/btn_enregistrer" />
+
+            <Button
+                android:id="@+id/tvAnnulerTache"
+                style="@style/Widget.StudentHub.Button.Cancel"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/button_height"
+                android:layout_marginStart="@dimen/space_8"
+                android:text="@string/btn_annuler" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

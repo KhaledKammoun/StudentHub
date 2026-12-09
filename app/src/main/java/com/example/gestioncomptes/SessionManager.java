@@ -35,6 +35,11 @@ public class SessionManager {
         return prefs.getString(KEY_PRENOM, null);
     }
 
+    public static String getNom(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return prefs.getString(KEY_NOM, null);
+    }
+
     public static void clearSession(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         prefs.edit().clear().apply();
