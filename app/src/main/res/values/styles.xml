@@ -142,16 +142,32 @@
         <item name="cornerSize">@dimen/component_corner_radius</item>
     </style>
 
-    <style name="Widget.StudentHub.TextInputLayout" parent="Widget.Material3.TextInputLayout.FilledBox">
+    <style name="Widget.StudentHub.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/surface_subtle</item>
         <item name="boxStrokeColor">@color/text_input_stroke</item>
-        <item name="boxStrokeWidth">@dimen/size_zero</item>
+        <item name="boxStrokeWidth">@dimen/card_stroke_width</item>
         <item name="boxStrokeWidthFocused">@dimen/input_focus_stroke_width</item>
         <item name="boxCornerRadiusTopStart">@dimen/component_corner_radius</item>
         <item name="boxCornerRadiusTopEnd">@dimen/component_corner_radius</item>
         <item name="boxCornerRadiusBottomStart">@dimen/component_corner_radius</item>
         <item name="boxCornerRadiusBottomEnd">@dimen/component_corner_radius</item>
-        <item name="hintTextColor">@color/text_secondary</item>
+        <item name="hintTextColor">@color/text_input_hint</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="errorTextAppearance">@style/TextAppearance.StudentHub.Error</item>
+    </style>
+
+    <style name="Widget.StudentHub.TextInputLayout.Dropdown"
+        parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">@color/surface_subtle</item>
+        <item name="boxStrokeColor">@color/text_input_stroke</item>
+        <item name="boxStrokeWidth">@dimen/card_stroke_width</item>
+        <item name="boxStrokeWidthFocused">@dimen/input_focus_stroke_width</item>
+        <item name="boxCornerRadiusTopStart">@dimen/component_corner_radius</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/component_corner_radius</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/component_corner_radius</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/component_corner_radius</item>
+        <item name="hintTextColor">@color/text_input_hint</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
         <item name="errorTextAppearance">@style/TextAppearance.StudentHub.Error</item>
     </style>
 
@@ -159,7 +175,7 @@
         <item name="android:textColor">@color/danger</item>
     </style>
 
-    <style name="Widget.StudentHub.TextInputEditText" parent="Widget.Material3.TextInputEditText.FilledBox">
+    <style name="Widget.StudentHub.TextInputEditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">@dimen/text_size_body_medium</item>

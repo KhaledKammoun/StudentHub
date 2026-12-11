@@ -14,9 +14,6 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
@@ -82,7 +79,7 @@ public class SubjectDetailsActivity extends AppCompatActivity {
         recyclerSubjectTasks = findViewById(R.id.recyclerSubjectTasks);
         taskAdapter = new TaskAdapter(
                 this::ouvrirTache,
-                this::choisirStatut
+                this::toggleTaskCompletion
         );
         recyclerSubjectTasks.setLayoutManager(new LinearLayoutManager(this));
         recyclerSubjectTasks.setAdapter(taskAdapter);
@@ -168,80 +165,28 @@ public class SubjectDetailsActivity extends AppCompatActivity {
         taskDetailsLauncher.launch(intent);
     }
 
-    private void choisirStatut(Task task) {
-        BottomSheetDialog dialog = new BottomSheetDialog(this);
-        android.widget.LinearLayout content = new android.widget.LinearLayout(this);
-        content.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int padding = getResources().getDimensionPixelSize(R.dimen.screen_padding_horizontal);
-        content.setPadding(padding, padding, padding, padding);
-
-        TextView title = new TextView(this);
-        title.setText(R.string.label_statut_tache);
-        title.setTextColor(getColor(R.color.text_primary));
-        title.setTextSize(20);
-        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
-        content.addView(title);
-
-        ChipGroup group = new ChipGroup(this);
-        group.setSingleSelection(true);
-        group.setSelectionRequired(true);
-        group.setChipSpacingHorizontal(getResources().getDimensionPixelSize(R.dimen.space_8));
-        group.setChipSpacingVertical(getResources().getDimensionPixelSize(R.dimen.space_8));
-        android.widget.LinearLayout.LayoutParams groupParams =
-                new android.widget.LinearLayout.LayoutParams(
-                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-        groupParams.topMargin = getResources().getDimensionPixelSize(R.dimen.space_16);
-        content.addView(group, groupParams);
-
-        String[] statuses = {
-                Task.STATUS_TODO,
-                Task.STATUS_IN_PROGRESS,
-                Task.STATUS_COMPLETED
-        };
-        int[] labels = {
-                R.string.task_status_todo_label,
-                R.string.task_status_in_progress_label,
-                R.string.task_status_completed_label
-        };
-        for (int i = 0; i < statuses.length; i++) {
-            final String nextStatus = statuses[i];
-            Chip chip = new Chip(this);
-            chip.setId(View.generateViewId());
-            chip.setText(labels[i]);
-            chip.setCheckable(true);
-            chip.setChipBackgroundColorResource(R.color.filter_chip_background);
-            chip.setTextColor(getColorStateList(R.color.filter_chip_text));
-            chip.setOnClickListener(v -> {
-                String previousStatus = task.getStatus();
-                if (!previousStatus.equals(nextStatus)) {
-                    if (dbHelper.modifierStatutTache(task.getId(), userId, nextStatus)) {
-                        afficherMatiere();
-                        FeedbackHelper.showUndo(
-                                this,
-                                getString(R.string.msg_task_status_updated),
-                                view -> {
-                                    if (dbHelper.modifierStatutTache(
-                                            task.getId(), userId, previousStatus)) {
-                                        afficherMatiere();
-                                    } else {
-                                        FeedbackHelper.show(
-                                                this, getString(R.string.err_tache_enregistrement));
-                                    }
-                                }
-                        );
-                    } else {
-                        FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
-                    }
-                }
-                dialog.dismiss();
-            });
-            group.addView(chip);
+    private void toggleTaskCompletion(Task task, boolean isChecked) {
+        String nextStatus = isChecked ? Task.STATUS_COMPLETED : Task.STATUS_TODO;
+        String previousStatus = task.getStatus();
+        if (previousStatus.equals(nextStatus)) {
+            return;
         }
-        group.check(group.getChildAt(TaskUiUtils.statusPosition(task.getStatus())).getId());
-        dialog.setContentView(content);
-        dialog.show();
+        if (!dbHelper.modifierStatutTache(task.getId(), userId, nextStatus)) {
+            FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+            recyclerSubjectTasks.post(this::afficherMatiere);
+            return;
+        }
+        recyclerSubjectTasks.post(this::afficherMatiere);
+        if (isChecked) {
+            FeedbackHelper.showUndo(this, getString(R.string.task_complete_undo), view -> {
+                if (dbHelper.modifierStatutTache(task.getId(), userId, previousStatus)) {
+                    recyclerSubjectTasks.post(this::afficherMatiere);
+                } else {
+                    FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+                    recyclerSubjectTasks.post(this::afficherMatiere);
+                }
+            });
+        }
     }
 
     private void confirmerSuppression() {

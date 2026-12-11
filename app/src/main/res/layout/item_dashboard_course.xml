@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/cardDashboardCourse"
     style="@style/Widget.StudentHub.Card"
     android:layout_width="@dimen/dashboard_course_card_width"
     android:layout_height="@dimen/dashboard_course_card_height"
-    android:layout_marginEnd="@dimen/card_gap"
+    android:layout_marginEnd="@dimen/space_8"
     android:clickable="true"
     android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     app:rippleColor="@color/primary_light_bg">
 
     <LinearLayout
@@ -15,38 +15,28 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:padding="@dimen/card_padding">
-
-        <TextView
-            android:id="@+id/tvDashboardCourseCode"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_task_chip"
-            android:paddingStart="@dimen/space_8"
-            android:paddingTop="@dimen/space_8"
-            android:paddingEnd="@dimen/space_8"
-            android:paddingBottom="@dimen/space_8"
-            android:textSize="@dimen/text_size_caption"
-            android:textStyle="bold" />
+        android:paddingStart="@dimen/space_16"
+        android:paddingTop="@dimen/space_8"
+        android:paddingEnd="@dimen/space_16"
+        android:paddingBottom="@dimen/space_8">
 
         <TextView
             android:id="@+id/tvDashboardCourseName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_16"
             android:ellipsize="end"
-            android:maxLines="2"
-            android:textAppearance="@style/TextAppearance.StudentHub.Section"
+            android:maxLines="1"
             android:textColor="@color/text_primary"
-            android:textSize="@dimen/text_size_title_medium"
+            android:textSize="@dimen/text_size_body_medium"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvDashboardCoursePending"
+            android:id="@+id/tvDashboardCourseCode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_8"
-            android:textAppearance="@style/TextAppearance.StudentHub.Caption"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/text_secondary"
             android:textSize="@dimen/text_size_caption" />
     </LinearLayout>

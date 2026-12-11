@@ -98,6 +98,20 @@ public class TaskOwnershipInstrumentedTest {
             ));
             assertFalse(database.supprimerTache(storedTask.getId(), otherUserId));
 
+            assertTrue(database.modifierStatutTache(
+                    storedTask.getId(),
+                    ownerId,
+                    Task.STATUS_COMPLETED
+            ));
+            Task completedTask = database.getTacheParId(storedTask.getId(), ownerId);
+            assertNotNull(completedTask);
+            assertEquals(Task.STATUS_COMPLETED, completedTask.getStatus());
+
+            assertTrue(database.modifierStatutTache(
+                    storedTask.getId(),
+                    ownerId,
+                    Task.STATUS_TODO
+            ));
             Task ownerTask = database.getTacheParId(storedTask.getId(), ownerId);
             assertNotNull(ownerTask);
             assertEquals(title, ownerTask.getTitle());

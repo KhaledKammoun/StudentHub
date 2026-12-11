@@ -99,17 +99,6 @@
                     android:indeterminateTint="@color/surface"
                     android:visibility="gone" />
             </FrameLayout>
-
-            <TextView
-                android:id="@+id/tvTestAccount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_16"
-                android:textAlignment="center"
-                android:textAppearance="@style/TextAppearance.StudentHub.Caption"
-                android:textColor="@color/text_secondary"
-                android:textSize="@dimen/text_size_caption"
-                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 

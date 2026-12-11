@@ -1,8 +1,11 @@
 package com.example.gestioncomptes;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -20,28 +23,22 @@ import com.google.android.material.card.MaterialCardView;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.TimeZone;
 
 public class HomeActivity extends AppCompatActivity {
-
-    private static final long MILLIS_PER_DAY = 24 * 60 * 60 * 1000L;
 
     private TextView tvGreeting;
     private TextView tvTodayDate;
     private TextView btnProfileMenu;
-    private TextView tvWeeklyTasks;
     private TextView tvWeeklyProgress;
-    private TextView tvWeeklyOverdue;
-    private TextView tvWeeklyEmpty;
-    private ProgressBar progressWeekly;
     private LinearLayout layoutUpcomingTasks;
     private LinearLayout layoutCoursesCarousel;
     private FrameLayout emptyUpcomingContainer;
     private FrameLayout emptyCoursesContainer;
+    private View cardWeeklyProgress;
+    private View coursesScroll;
     private DatabaseHelper dbHelper;
     private String emailUtilisateur;
     private String prenomUtilisateur;
@@ -62,15 +59,13 @@ public class HomeActivity extends AppCompatActivity {
         tvGreeting = findViewById(R.id.tvGreeting);
         tvTodayDate = findViewById(R.id.tvTodayDate);
         btnProfileMenu = findViewById(R.id.btnProfileMenu);
-        tvWeeklyTasks = findViewById(R.id.tvWeeklyTasks);
         tvWeeklyProgress = findViewById(R.id.tvWeeklyProgress);
-        tvWeeklyOverdue = findViewById(R.id.tvWeeklyOverdue);
-        tvWeeklyEmpty = findViewById(R.id.tvWeeklyEmpty);
-        progressWeekly = findViewById(R.id.progressWeekly);
+        cardWeeklyProgress = findViewById(R.id.cardWeeklyProgress);
         layoutUpcomingTasks = findViewById(R.id.layoutUpcomingTasks);
         layoutCoursesCarousel = findViewById(R.id.layoutCoursesCarousel);
         emptyUpcomingContainer = findViewById(R.id.emptyUpcomingContainer);
         emptyCoursesContainer = findViewById(R.id.emptyCoursesContainer);
+        coursesScroll = findViewById(R.id.coursesScroll);
 
         currentUserId = SessionManager.getUserId(this);
         prenomUtilisateur = SessionManager.getPrenom(this);
@@ -91,12 +86,10 @@ public class HomeActivity extends AppCompatActivity {
         configureHeader();
         btnProfileMenu.setOnClickListener(v -> showProfileMenu());
 
-        findViewById(R.id.btnCoursesAdd).setOnClickListener(v -> ouvrirAjoutMatiere());
         findViewById(R.id.btnCoursesSeeAll).setOnClickListener(v -> {
             Intent intent = new Intent(this, SubjectsActivity.class);
             startActivity(intent);
         });
-        findViewById(R.id.btnTasksAdd).setOnClickListener(v -> ouvrirAjoutTache());
         findViewById(R.id.btnTasksSeeAll).setOnClickListener(v -> {
             Intent intent = new Intent(this, TaskActivity.class);
             startActivity(intent);
@@ -163,6 +156,10 @@ public class HomeActivity extends AppCompatActivity {
         popup.getMenu().findItem(R.id.menu_profile_email)
                 .setTitle(emailUtilisateur == null ? "" : emailUtilisateur);
         popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.menu_language) {
+                afficherChoixLangue();
+                return true;
+            }
             if (item.getItemId() == R.id.menu_logout) {
                 SessionManager.clearSession(this);
                 startActivity(new Intent(this, LoginActivity.class));
@@ -172,6 +169,32 @@ public class HomeActivity extends AppCompatActivity {
             return false;
         });
         popup.show();
+    }
+
+    private void afficherChoixLangue() {
+        String[] languages = new String[]{
+                getString(R.string.lang_french),
+                getString(R.string.lang_english)
+        };
+        LocaleListCompat currentLocales =
+                AppCompatDelegate.getApplicationLocales();
+        int currentSelection = 0;
+        if (!currentLocales.isEmpty() && currentLocales.get(0) != null
+                && "en".equalsIgnoreCase(currentLocales.get(0).getLanguage())) {
+            currentSelection = 1;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.title_choose_language)
+                .setSingleChoiceItems(languages, currentSelection, (dialog, which) -> {
+                    String languageTag = (which == 1) ? "en" : "fr";
+                    AppCompatDelegate.setApplicationLocales(
+                            LocaleListCompat.forLanguageTags(languageTag)
+                    );
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.btn_annuler, null)
+                .show();
     }
 
     private void ouvrirAjoutMatiere() {
@@ -188,85 +211,40 @@ public class HomeActivity extends AppCompatActivity {
         ArrayList<Subject> subjects = dbHelper.getMatieresParUser(currentUserId);
         ArrayList<Task> tasks = dbHelper.getTachesParUser(currentUserId);
         Map<Integer, Subject> subjectsById = new HashMap<>();
-        Map<Integer, Integer> pendingTasksBySubject = new HashMap<>();
         for (Subject subject : subjects) {
             subjectsById.put(subject.getId(), subject);
         }
-        for (Task task : tasks) {
-            if (!isCompleted(task) && task.getSubjectId() > 0) {
-                int subjectId = task.getSubjectId();
-                int count = pendingTasksBySubject.containsKey(subjectId)
-                        ? pendingTasksBySubject.get(subjectId)
-                        : 0;
-                pendingTasksBySubject.put(subjectId, count + 1);
-            }
-        }
 
-        updateWeeklyProgress(tasks);
-        Map<Integer, Integer> subjectColorIndexes =
-                renderCourses(subjects, pendingTasksBySubject);
-        renderUpcomingTasks(tasks, subjectsById, subjectColorIndexes);
+        updateProgress(tasks);
+        renderCourses(subjects);
+        renderUpcomingTasks(tasks, subjectsById);
     }
 
-    private void updateWeeklyProgress(ArrayList<Task> tasks) {
-        Calendar start = Calendar.getInstance(Locale.FRENCH);
-        start.setFirstDayOfWeek(Calendar.MONDAY);
-        start.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        clearTime(start);
-        Calendar end = (Calendar) start.clone();
-        end.add(Calendar.DAY_OF_MONTH, 6);
-
-        String weekStart = formatStorageDate(start);
-        String weekEnd = formatStorageDate(end);
-        String today = formatStorageDate(Calendar.getInstance());
-        int total = 0;
+    private void updateProgress(ArrayList<Task> tasks) {
         int completed = 0;
-        int overdue = 0;
-
         for (Task task : tasks) {
-            String dueDate = task.getDueDate();
-            if (!TaskDateUtils.isValidStorageDate(dueDate)) {
-                continue;
-            }
-            boolean isDone = isCompleted(task);
-            if (dueDate.compareTo(weekStart) >= 0 && dueDate.compareTo(weekEnd) <= 0) {
-                total++;
-                if (isDone) {
-                    completed++;
-                }
-            }
-            if (!isDone && dueDate.compareTo(today) < 0) {
-                overdue++;
+            if (isCompleted(task)) {
+                completed++;
             }
         }
-
-        int toDo = total - completed;
-        tvWeeklyTasks.setText(getResources().getQuantityString(
-                R.plurals.dashboard_weekly_tasks, toDo, toDo
-        ));
-        tvWeeklyProgress.setText(getResources().getQuantityString(
-                R.plurals.dashboard_progress, total, completed, total
-        ));
-        progressWeekly.setProgress(total == 0 ? 0 : Math.round(completed * 100f / total));
-        tvWeeklyEmpty.setVisibility(total == 0 ? View.VISIBLE : View.GONE);
-        if (overdue > 0) {
-            tvWeeklyOverdue.setText(getString(R.string.dashboard_overdue, overdue));
-            tvWeeklyOverdue.setVisibility(View.VISIBLE);
-        } else {
-            tvWeeklyOverdue.setVisibility(View.GONE);
+        int total = tasks.size();
+        cardWeeklyProgress.setVisibility(total == 0 ? View.GONE : View.VISIBLE);
+        if (total > 0) {
+            tvWeeklyProgress.setText(getString(R.string.dashboard_progress_total, completed, total));
+            ProgressBar progress = findViewById(R.id.progressWeekly);
+            progress.setProgress(Math.round(completed * 100f / total));
         }
     }
 
-    private Map<Integer, Integer> renderCourses(
-            ArrayList<Subject> subjects,
-            Map<Integer, Integer> pendingTasksBySubject
-    ) {
+    private void renderCourses(ArrayList<Subject> subjects) {
         layoutCoursesCarousel.removeAllViews();
         emptyCoursesContainer.removeAllViews();
-        Map<Integer, Integer> subjectColorIndexes = new HashMap<>();
+        findViewById(R.id.btnCoursesSeeAll).setVisibility(
+                subjects.isEmpty() ? View.GONE : View.VISIBLE
+        );
 
         if (subjects.isEmpty()) {
-            layoutCoursesCarousel.setVisibility(View.GONE);
+            coursesScroll.setVisibility(View.GONE);
             emptyCoursesContainer.setVisibility(View.VISIBLE);
             addEmptyState(
                     emptyCoursesContainer,
@@ -276,37 +254,24 @@ public class HomeActivity extends AppCompatActivity {
                     R.string.dashboard_add_course,
                     this::ouvrirAjoutMatiere
             );
-            return subjectColorIndexes;
+            return;
         }
 
-        layoutCoursesCarousel.setVisibility(View.VISIBLE);
+        coursesScroll.setVisibility(View.VISIBLE);
         emptyCoursesContainer.setVisibility(View.GONE);
         LayoutInflater inflater = LayoutInflater.from(this);
-        for (int i = 0; i < subjects.size(); i++) {
-            Subject subject = subjects.get(i);
+        for (Subject subject : subjects) {
             int colorIndex = subject.getColorIndex();
-            subjectColorIndexes.put(subject.getId(), colorIndex);
             int color = getColor(CourseColorUtils.colorResource(colorIndex));
-            int surfaceColor = getColor(CourseColorUtils.surfaceResource(colorIndex));
 
             View cardView = inflater.inflate(
                     R.layout.item_dashboard_course, layoutCoursesCarousel, false
             );
             MaterialCardView card = (MaterialCardView) cardView;
-            card.setCardBackgroundColor(surfaceColor);
             TextView code = card.findViewById(R.id.tvDashboardCourseCode);
             code.setText(subject.getCode());
             code.setTextColor(color);
-            code.setBackgroundTintList(ColorStateList.valueOf(getColor(R.color.surface)));
             ((TextView) card.findViewById(R.id.tvDashboardCourseName)).setText(subject.getName());
-
-            int pendingCount = pendingTasksBySubject.containsKey(subject.getId())
-                    ? pendingTasksBySubject.get(subject.getId())
-                    : 0;
-            TextView pending = card.findViewById(R.id.tvDashboardCoursePending);
-            pending.setText(getResources().getQuantityString(
-                    R.plurals.dashboard_pending_tasks, pendingCount, pendingCount
-            ));
 
             card.setOnClickListener(v -> {
                 Intent intent = new Intent(this, SubjectDetailsActivity.class);
@@ -315,26 +280,36 @@ public class HomeActivity extends AppCompatActivity {
             });
             layoutCoursesCarousel.addView(card);
         }
-        return subjectColorIndexes;
     }
 
     private void renderUpcomingTasks(
             ArrayList<Task> tasks,
-            Map<Integer, Subject> subjectsById,
-            Map<Integer, Integer> subjectColorIndexes
+            Map<Integer, Subject> subjectsById
     ) {
         layoutUpcomingTasks.removeAllViews();
         emptyUpcomingContainer.removeAllViews();
-        ArrayList<Task> datedTasks = new ArrayList<>();
+        ArrayList<Task> unfinishedTasks = new ArrayList<>();
         for (Task task : tasks) {
-            if (!isCompleted(task) && TaskDateUtils.isValidStorageDate(task.getDueDate())) {
-                datedTasks.add(task);
+            if (!isCompleted(task)) {
+                unfinishedTasks.add(task);
             }
         }
-        datedTasks.sort((first, second) -> first.getDueDate().compareTo(second.getDueDate()));
+        unfinishedTasks.sort((first, second) -> {
+            boolean firstHasDate = TaskDateUtils.isValidStorageDate(first.getDueDate());
+            boolean secondHasDate = TaskDateUtils.isValidStorageDate(second.getDueDate());
+            if (firstHasDate != secondHasDate) {
+                return firstHasDate ? -1 : 1;
+            }
+            if (firstHasDate) {
+                return first.getDueDate().compareTo(second.getDueDate());
+            }
+            return first.getTitle().compareToIgnoreCase(second.getTitle());
+        });
+        findViewById(R.id.btnTasksSeeAll).setVisibility(
+                unfinishedTasks.isEmpty() ? View.GONE : View.VISIBLE
+        );
 
-        if (datedTasks.isEmpty()) {
-            layoutUpcomingTasks.setVisibility(View.GONE);
+        if (unfinishedTasks.isEmpty()) {
             emptyUpcomingContainer.setVisibility(View.VISIBLE);
             addEmptyState(
                     emptyUpcomingContainer,
@@ -347,33 +322,38 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
 
-        layoutUpcomingTasks.setVisibility(View.VISIBLE);
         emptyUpcomingContainer.setVisibility(View.GONE);
         LayoutInflater inflater = LayoutInflater.from(this);
-        int count = Math.min(3, datedTasks.size());
+        int count = Math.min(3, unfinishedTasks.size());
         for (int i = 0; i < count; i++) {
-            Task task = datedTasks.get(i);
+            Task task = unfinishedTasks.get(i);
             View cardView = inflater.inflate(
-                    R.layout.item_dashboard_deadline, layoutUpcomingTasks, false
+                    R.layout.item_dashboard_task, layoutUpcomingTasks, false
             );
-            TextView date = cardView.findViewById(R.id.tvDeadlineDate);
-            long daysUntil = daysUntil(task.getDueDate());
-            setDeadlineLabel(date, daysUntil);
-            ((TextView) cardView.findViewById(R.id.tvDeadlineTitle)).setText(task.getTitle());
+            ((TextView) cardView.findViewById(R.id.tvDashboardTaskTitle)).setText(task.getTitle());
 
             Subject subject = subjectsById.get(task.getSubjectId());
-            TextView course = cardView.findViewById(R.id.tvDeadlineCourse);
-            course.setText(subject == null
-                    ? getString(R.string.task_course_missing)
-                    : subject.getName());
-            View dot = cardView.findViewById(R.id.viewDeadlineCourseDot);
-            int subjectColorIndex = subjectColorIndexes.containsKey(task.getSubjectId())
-                    ? subjectColorIndexes.get(task.getSubjectId())
-                    : 0;
-            dot.setBackgroundTintList(ColorStateList.valueOf(
-                    getColor(CourseColorUtils.colorResource(subjectColorIndex))
-            ));
-            setPriorityBadge(cardView.findViewById(R.id.tvDeadlinePriority), task.getPriority());
+            TextView course = cardView.findViewById(R.id.tvDashboardTaskCourse);
+            View dot = cardView.findViewById(R.id.viewDashboardTaskDot);
+            if (subject == null) {
+                course.setVisibility(View.GONE);
+                dot.setVisibility(View.GONE);
+            } else {
+                course.setText(subject.getName());
+                dot.setBackgroundTintList(ColorStateList.valueOf(
+                        getColor(CourseColorUtils.colorResource(subject.getColorIndex()))
+                ));
+            }
+            TextView date = cardView.findViewById(R.id.tvDashboardTaskDate);
+            if (TaskDateUtils.isValidStorageDate(task.getDueDate())) {
+                long daysUntil = TaskDateUtils.daysUntil(task.getDueDate());
+                date.setText(relativeDate(daysUntil));
+                date.setTextColor(getColor(
+                        daysUntil < 0 ? R.color.danger : R.color.text_secondary
+                ));
+            } else {
+                date.setText(R.string.task_due_date_missing);
+            }
 
             cardView.setOnClickListener(v -> {
                 Intent intent = new Intent(this, TaskDetailsActivity.class);
@@ -384,50 +364,17 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-    private void setDeadlineLabel(TextView view, long daysUntil) {
-        int color;
-        int background;
+    private String relativeDate(long daysUntil) {
         if (daysUntil < 0) {
-            view.setText(R.string.dashboard_deadline_overdue);
-            color = R.color.danger;
-            background = R.color.danger_surface;
-        } else if (daysUntil == 0) {
-            view.setText(R.string.dashboard_deadline_today);
-            color = R.color.warning;
-            background = R.color.warning_surface;
-        } else if (daysUntil == 1) {
-            view.setText(R.string.dashboard_deadline_tomorrow);
-            color = R.color.primary;
-            background = R.color.primary_container;
-        } else {
-            view.setText(getString(R.string.dashboard_deadline_in_days, daysUntil));
-            color = R.color.text_secondary;
-            background = R.color.surface_subtle;
+            return getString(R.string.dashboard_deadline_overdue);
         }
-        view.setTextColor(getColor(color));
-        view.setBackgroundTintList(ColorStateList.valueOf(getColor(background)));
-    }
-
-    private void setPriorityBadge(TextView view, String priority) {
-        int label;
-        int foreground;
-        int background;
-        if (Task.PRIORITY_HIGH.equals(priority)) {
-            label = R.string.priority_high_label;
-            foreground = R.color.danger;
-            background = R.color.danger_surface;
-        } else if (Task.PRIORITY_LOW.equals(priority)) {
-            label = R.string.priority_low_label;
-            foreground = R.color.success;
-            background = R.color.success_surface;
-        } else {
-            label = R.string.priority_medium_label;
-            foreground = R.color.warning;
-            background = R.color.warning_surface;
+        if (daysUntil == 0) {
+            return getString(R.string.dashboard_deadline_today);
         }
-        view.setText(label);
-        view.setTextColor(getColor(foreground));
-        view.setBackgroundTintList(ColorStateList.valueOf(getColor(background)));
+        if (daysUntil == 1) {
+            return getString(R.string.dashboard_deadline_tomorrow);
+        }
+        return getString(R.string.dashboard_deadline_in_days, daysUntil);
     }
 
     private void addEmptyState(
@@ -438,37 +385,11 @@ public class HomeActivity extends AppCompatActivity {
             int actionTitle,
             Runnable action
     ) {
-        View empty = LayoutInflater.from(this).inflate(R.layout.view_empty_state, container, false);
+        View empty = LayoutInflater.from(this).inflate(
+                R.layout.view_dashboard_empty_state, container, false
+        );
         EmptyStateHelper.bind(empty, icon, title, detail, actionTitle, action);
         container.addView(empty);
-    }
-
-    private long daysUntil(String dueDate) {
-        Calendar due = TaskDateUtils.toCalendar(dueDate);
-        Calendar today = Calendar.getInstance();
-        return dayNumber(due) - dayNumber(today);
-    }
-
-    private long dayNumber(Calendar calendar) {
-        GregorianCalendar utcDate = new GregorianCalendar(TimeZone.getTimeZone("UTC"), Locale.ROOT);
-        utcDate.clear();
-        utcDate.set(
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)
-        );
-        return utcDate.getTimeInMillis() / MILLIS_PER_DAY;
-    }
-
-    private String formatStorageDate(Calendar calendar) {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(calendar.getTime());
-    }
-
-    private void clearTime(Calendar calendar) {
-        calendar.set(Calendar.HOUR_OF_DAY, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
     }
 
     private boolean isCompleted(Task task) {

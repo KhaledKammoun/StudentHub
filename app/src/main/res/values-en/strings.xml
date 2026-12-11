@@ -4,21 +4,21 @@
 
     <string name="titre_connexion">Login</string>
     <string name="sous_titre_connexion">Log in to get back to your courses.</string>
-    <string name="label_email">Email address:</string>
+    <string name="label_email">Email address *</string>
     <string name="hint_email">example@email.com</string>
-    <string name="label_mdp">Password:</string>
+    <string name="label_mdp">Password *</string>
     <string name="hint_mdp">Your password</string>
     <string name="btn_connexion">Log in</string>
     <string name="lien_creer_compte">No account yet? Create one</string>
 
     <string name="titre_inscription">Create an account</string>
     <string name="sous_titre_inscription">Create an account to save your courses.</string>
-    <string name="label_nom">Last name:</string>
+    <string name="label_nom">Last name *</string>
     <string name="hint_nom">Your last name</string>
-    <string name="label_prenom">First name:</string>
+    <string name="label_prenom">First name *</string>
     <string name="hint_prenom">Your first name</string>
     <string name="hint_email_inscription">example@email.com</string>
-    <string name="label_conf_mdp">Confirm password:</string>
+    <string name="label_conf_mdp">Confirm password *</string>
     <string name="hint_conf_mdp">Retype your password</string>
     <string name="btn_inscription">Sign up</string>
     <string name="lien_deja_compte">I already have an account</string>
@@ -85,8 +85,10 @@
     <string name="dashboard_deadline_tomorrow">Tomorrow</string>
     <string name="dashboard_deadline_in_days">In %1$d days</string>
     <string name="dashboard_deadline_overdue">Overdue</string>
-    <string name="dashboard_empty_deadlines_title">No upcoming deadlines</string>
-    <string name="dashboard_empty_deadlines_detail">Add a task with a due date to see it here.</string>
+    <string name="dashboard_progress_total">%1$d of %2$d completed</string>
+    <string name="dashboard_see_all">See all</string>
+    <string name="dashboard_empty_deadlines_title">No tasks to do</string>
+    <string name="dashboard_empty_deadlines_detail">Add a task to see upcoming deadlines here.</string>
     <string name="dashboard_empty_courses_detail">Add your courses to organize tasks by subject.</string>
     <string name="dashboard_add_task">Add a task</string>
     <string name="dashboard_add_course">Add a course</string>
@@ -102,12 +104,16 @@
     <string name="titre_modifier_matiere">Edit course</string>
     <string name="titre_details_matiere">Course details</string>
     <string name="label_nom_matiere">Course name</string>
+    <string name="form_subject_name_required">Course name *</string>
     <string name="hint_nom_matiere">Ex: Mobile Development</string>
     <string name="label_code_matiere">Code</string>
+    <string name="form_subject_code_required">Code *</string>
     <string name="hint_code_matiere">Ex: DEV-MOB</string>
     <string name="label_enseignant">Teacher (optional)</string>
+    <string name="form_subject_teacher_optional">Teacher (optional)</string>
     <string name="hint_enseignant">Ex: Mrs. Rim Walha</string>
     <string name="label_description">Description (optional)</string>
+    <string name="form_description_optional">Description (optional)</string>
     <string name="hint_description">Additional information</string>
     <string name="btn_ajouter_matiere">Add a course</string>
     <string name="btn_enregistrer">Save</string>
@@ -129,6 +135,7 @@
     <string name="subject_item_accessibility">%1$s, code %2$s. Open details.</string>
     <string name="label_course_color">Course color</string>
     <string name="course_color_accessibility">%1$s color</string>
+    <string name="course_color_selected">%1$s, selected</string>
     <string-array name="course_palette_names">
         <item>Indigo</item>
         <item>Blue</item>
@@ -154,10 +161,13 @@
     <string name="btn_ajouter_tache">Add a task</string>
     <string name="aucune_tache_detail">Add a task to get started.</string>
     <string name="label_titre_tache">Task title</string>
+    <string name="form_task_title_required">Title *</string>
     <string name="hint_titre_tache">Ex: Review chapter 1</string>
     <string name="label_description_tache">Description (optional)</string>
+    <string name="form_task_description_optional">Description (optional)</string>
     <string name="hint_description_tache">Additional information</string>
     <string name="label_matiere_associee">Associated course</string>
+    <string name="form_task_subject_optional">Course (optional)</string>
     <string name="aucune_matiere_associee">No course</string>
     <string name="err_tache_introuvable">This task could not be found.</string>
     <string name="err_titre_tache">Please enter the task title.</string>
@@ -169,7 +179,7 @@
     <string name="confirm_supprimer_tache_msg">This action cannot be undone.</string>
     <string name="task_edit_accessibility">Edit task %1$s</string>
     <string name="task_course_summary">Course: %1$s</string>
-    <string name="task_course_missing">No associated course</string>
+    <string name="task_course_missing">No course</string>
     <string name="task_due_date_summary">Due: %1$s</string>
     <string name="task_due_date_missing">No due date</string>
     <string name="task_overdue_due_date">Overdue · %1$s</string>
@@ -190,6 +200,10 @@
     <string name="task_count_todo">%d to do</string>
     <string name="task_count_in_progress">%d in progress</string>
     <string name="task_count_completed">%d completed</string>
+    <string name="menu_language">Language: English</string>
+    <string name="lang_french">Français</string>
+    <string name="lang_english">English</string>
+    <string name="title_choose_language">Choose Language</string>
     <string name="task_filter_no_results">No tasks with this status</string>
     <string name="task_filter_no_results_detail">Try another filter or show all tasks.</string>
     <string name="task_filter_clear">Show all tasks</string>
@@ -202,6 +216,7 @@
         <item quantity="other">%d tasks saved</item>
     </plurals>
     <string name="label_date_limite_tache">Due date</string>
+    <string name="form_task_due_date_required">Due date *</string>
     <string name="hint_date_limite_tache">Choose a date</string>
     <string name="title_date_picker_tache">Choose due date</string>
     <string name="err_date_limite_tache">Choose a valid due date.</string>
@@ -210,6 +225,8 @@
     <string name="label_statut_tache">Status</string>
     <string name="aucune_matiere_pour_tache">Add a course before creating a task.</string>
     <string name="btn_ajouter_matiere_tache">Add a course</string>
+    <string name="task_no_subject_choice">No course</string>
+    <string name="required_fields_note">* required</string>
     <string name="priority_low_label">Low</string>
     <string name="priority_medium_label">Medium</string>
     <string name="priority_high_label">High</string>
@@ -274,7 +291,7 @@
     <string name="task_relative_days">In %1$d days</string>
     <string name="btn_add_task_accessibility">Add a task</string>
     <string name="task_archive_undo">Task archived.</string>
-    <string name="task_complete_undo">Task completed.</string>
+    <string name="task_complete_undo">Task completed</string>
     <string name="task_completion_undo">Undo</string>
     <string name="add_action_short">Add</string>
     <string name="archive_action_accessibility">Archive</string>

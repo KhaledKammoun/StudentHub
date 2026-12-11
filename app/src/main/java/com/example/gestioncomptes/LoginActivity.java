@@ -3,7 +3,6 @@ package com.example.gestioncomptes;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
 import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.util.Log;
@@ -62,18 +61,6 @@ public class LoginActivity extends AppCompatActivity {
         InputStyleHelper.bind(fieldEmail);
         InputStyleHelper.bind(fieldMdp);
         TopBarHelper.setupTopLevel(this, getString(R.string.titre_connexion));
-        boolean debugBuild =
-                (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        TextView testAccount = findViewById(R.id.tvTestAccount);
-        int testAccountResource = getResources().getIdentifier(
-                "compte_test", "string", getPackageName()
-        );
-        if (debugBuild && testAccountResource != 0) {
-            testAccount.setText(testAccountResource);
-            testAccount.setVisibility(View.VISIBLE);
-        } else {
-            testAccount.setVisibility(View.GONE);
-        }
 
         etEmail.addTextChangedListener(new android.text.TextWatcher() {
             @Override

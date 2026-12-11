@@ -20,7 +20,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
@@ -85,7 +84,6 @@ public class TaskActivity extends AppCompatActivity {
 
         adapter = new TaskAdapter(
                 this::ouvrirDetails,
-                this::choisirStatut,
                 this::toggleTaskCompletion
         );
         recyclerTasks.setLayoutManager(new LinearLayoutManager(this));
@@ -253,79 +251,16 @@ public class TaskActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private void choisirStatut(Task task) {
-        BottomSheetDialog dialog = new BottomSheetDialog(this);
-        FilterChipGroup group = new FilterChipGroup(this);
-
-        android.widget.LinearLayout content = new android.widget.LinearLayout(this);
-        content.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int padding = getResources().getDimensionPixelSize(R.dimen.screen_padding_horizontal);
-        content.setPadding(padding, padding, padding, padding);
-        TextView title = new TextView(this);
-        title.setText(R.string.label_statut_tache);
-        title.setTextColor(getColor(R.color.text_primary));
-        title.setTextSize(20);
-        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
-        content.addView(title);
-        android.widget.LinearLayout.LayoutParams groupParams = new android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        groupParams.topMargin = getResources().getDimensionPixelSize(R.dimen.space_16);
-        content.addView(group, groupParams);
-
-        String[] statuses = {
-                Task.STATUS_TODO,
-                Task.STATUS_IN_PROGRESS,
-                Task.STATUS_COMPLETED
-        };
-        int[] labels = {
-                R.string.task_status_todo_label,
-                R.string.task_status_in_progress_label,
-                R.string.task_status_completed_label
-        };
-        for (int i = 0; i < statuses.length; i++) {
-            Chip chip = new Chip(this);
-            chip.setId(View.generateViewId());
-            chip.setText(labels[i]);
-            chip.setCheckable(true);
-            chip.setChipBackgroundColorResource(R.color.filter_chip_background);
-            chip.setTextColor(getColorStateList(R.color.filter_chip_text));
-            chip.setOnClickListener(v -> {
-                setTaskStatus(
-                        task,
-                        statuses[group.indexOfChild(chip)],
-                        getString(R.string.msg_task_status_updated)
-                );
-                dialog.dismiss();
-            });
-            group.addView(chip);
-        }
-        int selectedPosition = TaskUiUtils.statusPosition(task.getStatus());
-        group.check(group.getChildAt(selectedPosition).getId());
-        com.google.android.material.button.MaterialButton cancel =
-                new com.google.android.material.button.MaterialButton(
-                        this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        cancel.setText(R.string.btn_annuler);
-        cancel.setOnClickListener(v -> dialog.dismiss());
-        content.addView(cancel, new android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
-                getResources().getDimensionPixelSize(R.dimen.button_height)
-        ));
-        dialog.setContentView(content);
-        dialog.show();
-    }
-
-    private void toggleTaskCompletion(Task task) {
-        String newStatus = Task.STATUS_COMPLETED.equals(task.getStatus())
-                ? Task.STATUS_TODO
-                : Task.STATUS_COMPLETED;
+    private void toggleTaskCompletion(Task task, boolean isChecked) {
+        String newStatus = isChecked ? Task.STATUS_COMPLETED : Task.STATUS_TODO;
+        boolean hasActiveFilter = chipGroupTaskFilters.getCheckedChipId() != R.id.chipTaskFilterAll
+                || selectedSubjectFilterId != -1;
         setTaskStatus(
                 task,
                 newStatus,
-                Task.STATUS_COMPLETED.equals(newStatus)
+                isChecked && hasActiveFilter
                         ? getString(R.string.task_complete_undo)
-                        : getString(R.string.msg_task_status_updated)
+                        : null
         );
     }
 
@@ -336,15 +271,17 @@ public class TaskActivity extends AppCompatActivity {
         }
         if (!dbHelper.modifierStatutTache(task.getId(), userId, status)) {
             FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+            recyclerTasks.post(this::chargerTaches);
             return;
         }
-        chargerTaches();
+        recyclerTasks.post(this::chargerTaches);
         if (undoMessage != null) {
             FeedbackHelper.showUndo(this, undoMessage, view -> {
                 if (dbHelper.modifierStatutTache(task.getId(), userId, previousStatus)) {
-                    chargerTaches();
+                    recyclerTasks.post(this::chargerTaches);
                 } else {
                     FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+                    recyclerTasks.post(this::chargerTaches);
                 }
             });
         }

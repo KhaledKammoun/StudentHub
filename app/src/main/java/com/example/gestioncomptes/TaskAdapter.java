@@ -5,13 +5,14 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CheckBox;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.checkbox.MaterialCheckBox;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -23,12 +24,8 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
         void onTaskClick(Task task);
     }
 
-    public interface OnTaskStatusClickListener {
-        void onTaskStatusClick(Task task);
-    }
-
     public interface OnTaskCompletionListener {
-        void onTaskCompletionClick(Task task);
+        void onTaskCompletionClick(Task task, boolean isChecked);
     }
 
     private static final DiffUtil.ItemCallback<Task> TASK_DIFF_CALLBACK =
@@ -51,26 +48,16 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
             };
 
     private final OnTaskClickListener taskClickListener;
-    private final OnTaskStatusClickListener statusClickListener;
     private final OnTaskCompletionListener completionListener;
     private Map<Integer, String> subjectNames = new HashMap<>();
     private Map<Integer, Integer> subjectColorIndexes = new HashMap<>();
 
     public TaskAdapter(
             OnTaskClickListener taskClickListener,
-            OnTaskStatusClickListener statusClickListener
-    ) {
-        this(taskClickListener, statusClickListener, task -> { });
-    }
-
-    public TaskAdapter(
-            OnTaskClickListener taskClickListener,
-            OnTaskStatusClickListener statusClickListener,
             OnTaskCompletionListener completionListener
     ) {
         super(TASK_DIFF_CALLBACK);
         this.taskClickListener = taskClickListener;
-        this.statusClickListener = statusClickListener;
         this.completionListener = completionListener;
     }
 
@@ -99,7 +86,6 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
                 subjectNames,
                 subjectColorIndexes,
                 taskClickListener,
-                statusClickListener,
                 completionListener
         );
     }
@@ -111,7 +97,7 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
         private final TextView tvDueDate;
         private final TextView tvStatus;
         private final TextView tvDescription;
-        private final CheckBox checkCompleted;
+        private final MaterialCheckBox checkCompleted;
         private final View priorityDot;
 
         TaskViewHolder(@NonNull View itemView) {
@@ -130,7 +116,6 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
                 Map<Integer, String> subjectNames,
                 Map<Integer, Integer> subjectColorIndexes,
                 OnTaskClickListener taskClickListener,
-                OnTaskStatusClickListener statusClickListener,
                 OnTaskCompletionListener completionListener
         ) {
             android.content.Context context = itemView.getContext();
@@ -222,7 +207,6 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
             itemView.setContentDescription(context.getString(
                     R.string.task_item_accessibility, task.getTitle()));
             itemView.setOnClickListener(v -> taskClickListener.onTaskClick(task));
-            tvStatus.setOnClickListener(v -> statusClickListener.onTaskStatusClick(task));
             checkCompleted.setOnCheckedChangeListener((button, checked) -> {
                 if (checked != completed) {
                     tvTitle.setPaintFlags(checked
@@ -231,7 +215,7 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
                             & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
                     tvTitle.setAlpha(0f);
                     tvTitle.animate().alpha(1f).setDuration(180).start();
-                    completionListener.onTaskCompletionClick(task);
+                    completionListener.onTaskCompletionClick(task, checked);
                 }
             });
         }

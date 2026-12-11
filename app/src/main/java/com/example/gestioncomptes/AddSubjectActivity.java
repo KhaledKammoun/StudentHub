@@ -4,6 +4,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -43,10 +45,14 @@ public class AddSubjectActivity extends AppCompatActivity {
         etDescription = fieldDescription.getEditText();
         btnEnregistrer = findViewById(R.id.btnEnregistrerMatiere);
         tvAnnuler = findViewById(R.id.tvAnnuler);
-        configureField(fieldNom, R.string.label_nom_matiere, R.string.hint_nom_matiere);
-        configureField(fieldCode, R.string.label_code_matiere, R.string.hint_code_matiere);
-        configureField(fieldEnseignant, R.string.label_enseignant, R.string.hint_enseignant);
-        configureField(fieldDescription, R.string.label_description, R.string.hint_description);
+        configureField(fieldNom, R.string.form_subject_name_required, R.string.hint_nom_matiere);
+        configureField(fieldCode, R.string.form_subject_code_required, R.string.hint_code_matiere);
+        configureField(fieldEnseignant, R.string.form_subject_teacher_optional,
+                R.string.hint_enseignant);
+        configureField(fieldDescription, R.string.form_description_optional,
+                R.string.hint_description);
+        clearErrorWhenEdited(etNomMatiere, fieldNom);
+        clearErrorWhenEdited(etCodeMatiere, fieldCode);
         etNomMatiere.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         etCodeMatiere.setInputType(android.text.InputType.TYPE_CLASS_TEXT
@@ -115,6 +121,23 @@ public class AddSubjectActivity extends AppCompatActivity {
         field.setPlaceholderText(getString(hint));
         field.getEditText().setHint(null);
         InputStyleHelper.bind(field);
+    }
+
+    private void clearErrorWhenEdited(EditText input, TextInputLayout field) {
+        input.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                InputStyleHelper.clearError(field);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
     }
 
     private void enregistrer() {

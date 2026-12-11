@@ -94,4 +94,40 @@ public class ArchiveRestoreInstrumentedTest {
             context.deleteDatabase(databaseName);
         }
     }
+
+    @Test
+    public void taskWithoutSubjectCanBeCreatedAndEdited() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        String databaseName = "unassigned_task_test_" + System.nanoTime() + ".db";
+        DatabaseHelper db = new DatabaseHelper(context, databaseName);
+        int userId = 102;
+
+        try {
+            Task task = new Task(
+                    "Unassigned task",
+                    "",
+                    "2099-12-31",
+                    Task.PRIORITY_MEDIUM,
+                    Task.STATUS_TODO,
+                    -1,
+                    userId
+            );
+            assertTrue(db.insererTache(task));
+
+            ArrayList<Task> tasks = db.getTachesParUser(userId);
+            assertEquals(1, tasks.size());
+            assertEquals(-1, tasks.get(0).getSubjectId());
+
+            Task savedTask = tasks.get(0);
+            savedTask.setTitle("Edited unassigned task");
+            assertTrue(db.modifierTache(savedTask));
+            Task editedTask = db.getTacheParId(savedTask.getId(), userId);
+            assertNotNull(editedTask);
+            assertEquals("Edited unassigned task", editedTask.getTitle());
+            assertEquals(-1, editedTask.getSubjectId());
+        } finally {
+            db.close();
+            context.deleteDatabase(databaseName);
+        }
+    }
 }

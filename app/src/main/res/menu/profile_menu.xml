@@ -5,6 +5,9 @@
         android:enabled="false"
         android:title="" />
     <item
+        android:id="@+id/menu_language"
+        android:title="@string/menu_language" />
+    <item
         android:id="@+id/menu_logout"
         android:title="@string/btn_deconnexion" />
 </menu>
