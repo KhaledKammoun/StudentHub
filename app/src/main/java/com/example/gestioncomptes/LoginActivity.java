@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.util.Log;
-import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -123,7 +122,7 @@ public class LoginActivity extends AppCompatActivity {
         if (email.isEmpty()) {
             showFieldError(fieldEmail, getString(R.string.err_email_requis));
             hasError = true;
-        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+        } else if (!FormValidation.isValidEmail(email)) {
             showFieldError(fieldEmail, getString(R.string.err_email_invalide));
             hasError = true;
         }
@@ -142,11 +141,9 @@ public class LoginActivity extends AppCompatActivity {
             boolean databaseError = false;
             DatabaseHelper dbHelper = DatabaseHelper.getInstance(getApplicationContext());
             try {
-                user = dbHelper.chercherParEmail(email);
-                if (user != null && PasswordHasher.verify(password, user.getPassword())) {
+                user = AuthenticationService.authenticate(dbHelper, email, password);
+                if (user != null) {
                     userId = dbHelper.getUserIdByEmail(user.getEmail());
-                } else {
-                    user = null;
                 }
             } catch (GeneralSecurityException | SQLiteException exception) {
                 Log.e("LoginActivity", "Authentication request failed", exception);

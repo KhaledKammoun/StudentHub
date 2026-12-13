@@ -10,7 +10,6 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.InputType;
 import android.util.Log;
-import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -139,35 +138,35 @@ public class RegisterActivity extends AppCompatActivity {
         String confirmation = etConfMdp.getText().toString();
         boolean hasError = false;
 
-        if (nom.isEmpty()) {
+        if (!FormValidation.isRequired(nom)) {
             showFieldError(fieldNom, getString(R.string.err_nom_requis));
             hasError = true;
-        } else if (nom.length() < 2) {
+        } else if (!FormValidation.hasMinimumLength(nom, 2)) {
             showFieldError(fieldNom, getString(R.string.err_nom_court));
             hasError = true;
         }
-        if (prenom.isEmpty()) {
+        if (!FormValidation.isRequired(prenom)) {
             showFieldError(fieldPrenom, getString(R.string.err_prenom_requis));
             hasError = true;
-        } else if (prenom.length() < 2) {
+        } else if (!FormValidation.hasMinimumLength(prenom, 2)) {
             showFieldError(fieldPrenom, getString(R.string.err_prenom_court));
             hasError = true;
         }
-        if (email.isEmpty()) {
+        if (!FormValidation.isRequired(email)) {
             showFieldError(fieldEmail, getString(R.string.err_email_requis));
             hasError = true;
-        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+        } else if (!FormValidation.isValidEmail(email)) {
             showFieldError(fieldEmail, getString(R.string.err_email_invalide));
             hasError = true;
         }
-        if (password.length() < 6) {
+        if (!FormValidation.hasMinimumLength(password, 6)) {
             showFieldError(fieldMdp, getString(R.string.err_mdp_court));
             hasError = true;
         }
-        if (confirmation.isEmpty()) {
+        if (!FormValidation.isRequired(confirmation)) {
             showFieldError(fieldConfMdp, getString(R.string.err_conf_mdp_requis));
             hasError = true;
-        } else if (!password.equals(confirmation)) {
+        } else if (!FormValidation.passwordsMatch(password, confirmation)) {
             showFieldError(fieldConfMdp, getString(R.string.err_mdp_different));
             hasError = true;
         }

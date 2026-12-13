@@ -148,11 +148,11 @@ public class AddSubjectActivity extends AppCompatActivity {
 
         boolean aErreur = false;
 
-        if (nom.isEmpty()) {
+        if (!FormValidation.isRequired(nom)) {
             InputStyleHelper.showError(fieldNom, getString(R.string.err_nom_matiere));
             aErreur = true;
         }
-        if (code.isEmpty()) {
+        if (!FormValidation.isRequired(code)) {
             InputStyleHelper.showError(fieldCode, getString(R.string.err_google_classroom_code));
             aErreur = true;
         }

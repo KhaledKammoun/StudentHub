@@ -1,33 +1,35 @@
 # StudentHub
 
-StudentHub is an Android app for organizing university courses and academic tasks.
+[![Android CI](https://github.com/KhaledKammoun/StudentHub/actions/workflows/android-ci.yml/badge.svg?branch=main)](https://github.com/KhaledKammoun/StudentHub/actions/workflows/android-ci.yml)
 
-## Team
+StudentHub est une application Android qui aide les étudiants à suivre leurs
+matières et leurs tâches.
 
-- Khaled Kammoun
+## Fonctions principales
+
+- Ajouter, modifier et supprimer des matières et des tâches.
+- Suivre les dates limites, les priorités et l'avancement des tâches.
+- Utiliser l'application en français ou en anglais.
 
 ## Technologies
 
-- Java
-- Android SDK
-- SQLite
+Java, Android SDK et SQLite.
 
-## Features
+## Lancer le projet
 
-- Create, view, update, and delete courses and tasks.
-- Track task deadlines, priorities, and completion status.
-- View tasks by upcoming deadline and update their status from the task list.
-- Filter tasks by status, sort by deadline or priority, and open task details.
-- French and English interface resources.
+Ouvrir le projet dans Android Studio, attendre la synchronisation Gradle, puis
+lancer l'application sur un émulateur ou un téléphone Android.
 
-## Run the app
+## Lancer les tests
 
-Open the project in Android Studio, let Gradle sync, then run the `app` configuration on an emulator or Android device.
+Les tests unitaires peuvent être lancés sans émulateur :
 
-Run local unit tests with `.\gradlew.bat :app:testDebugUnitTest`.
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+```
 
-Run the SQLite ownership and schema-migration instrumentation tests with an
-Android emulator or device connected over ADB:
+Pour les tests de la base de données, démarrer un émulateur ou connecter un
+téléphone avec le débogage USB, puis lancer :
 
 ```powershell
 .\gradlew.bat :app:connectedDebugAndroidTest
