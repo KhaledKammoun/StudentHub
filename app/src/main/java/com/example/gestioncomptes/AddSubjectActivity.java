@@ -46,7 +46,8 @@ public class AddSubjectActivity extends AppCompatActivity {
         btnEnregistrer = findViewById(R.id.btnEnregistrerMatiere);
         tvAnnuler = findViewById(R.id.tvAnnuler);
         configureField(fieldNom, R.string.form_subject_name_required, R.string.hint_nom_matiere);
-        configureField(fieldCode, R.string.form_subject_code_required, R.string.hint_code_matiere);
+        configureField(fieldCode, R.string.form_google_classroom_code_required,
+                R.string.hint_google_classroom_code);
         configureField(fieldEnseignant, R.string.form_subject_teacher_optional,
                 R.string.hint_enseignant);
         configureField(fieldDescription, R.string.form_description_optional,
@@ -55,8 +56,7 @@ public class AddSubjectActivity extends AppCompatActivity {
         clearErrorWhenEdited(etCodeMatiere, fieldCode);
         etNomMatiere.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        etCodeMatiere.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        etCodeMatiere.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
         etEnseignant.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS);
@@ -155,7 +155,7 @@ public class AddSubjectActivity extends AppCompatActivity {
             aErreur = true;
         }
         if (code.isEmpty()) {
-            InputStyleHelper.showError(fieldCode, getString(R.string.err_code_matiere));
+            InputStyleHelper.showError(fieldCode, getString(R.string.err_google_classroom_code));
             aErreur = true;
         }
 

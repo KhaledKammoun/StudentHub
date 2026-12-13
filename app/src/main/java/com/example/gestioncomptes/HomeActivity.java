@@ -269,7 +269,7 @@ public class HomeActivity extends AppCompatActivity {
             );
             MaterialCardView card = (MaterialCardView) cardView;
             TextView code = card.findViewById(R.id.tvDashboardCourseCode);
-            code.setText(subject.getCode());
+            code.setText(getString(R.string.google_classroom_code_compact, subject.getCode()));
             code.setTextColor(color);
             ((TextView) card.findViewById(R.id.tvDashboardCourseName)).setText(subject.getName());
 

@@ -73,7 +73,8 @@ public class ArchivedSubjectAdapter extends ListAdapter<Subject, ArchivedSubject
 
         void bind(Subject subject, OnArchivedSubjectActionListener listener) {
             tvName.setText(subject.getName());
-            tvCode.setText(subject.getCode());
+            tvCode.setText(itemView.getContext().getString(
+                    R.string.google_classroom_code_compact, subject.getCode()));
             String teacher = subject.getTeacher();
             tvTeacher.setText(teacher == null || teacher.trim().isEmpty()
                     ? itemView.getContext().getString(R.string.teacher_not_set)

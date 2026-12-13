@@ -106,9 +106,12 @@
     <string name="label_nom_matiere">Course name</string>
     <string name="form_subject_name_required">Course name *</string>
     <string name="hint_nom_matiere">Ex: Mobile Development</string>
-    <string name="label_code_matiere">Code</string>
-    <string name="form_subject_code_required">Code *</string>
-    <string name="hint_code_matiere">Ex: DEV-MOB</string>
+    <string name="label_google_classroom_code">Google Classroom code</string>
+    <string name="form_google_classroom_code_required">Google Classroom code *</string>
+    <string name="hint_google_classroom_code">Ex: abc1234</string>
+    <string name="google_classroom_code_display">Google Classroom code: %1$s</string>
+    <string name="google_classroom_code_compact">GC: %1$s</string>
+    <string name="task_subject_google_classroom_code">%1$s (GC: %2$s)</string>
     <string name="label_enseignant">Teacher (optional)</string>
     <string name="form_subject_teacher_optional">Teacher (optional)</string>
     <string name="hint_enseignant">Ex: Mrs. Rim Walha</string>
@@ -124,7 +127,7 @@
     <string name="msg_matiere_modifiee">Course updated successfully.</string>
     <string name="msg_matiere_supprimee">Course deleted.</string>
     <string name="err_nom_matiere">Please enter the course name.</string>
-    <string name="err_code_matiere">Please enter the course code.</string>
+    <string name="err_google_classroom_code">Please enter the Google Classroom code.</string>
     <string name="err_matiere_introuvable">This course could not be found.</string>
     <string name="confirm_supprimer_titre">Delete this course?</string>
     <string name="confirm_supprimer_msg">This action cannot be undone.</string>
@@ -132,7 +135,7 @@
     <string name="err_enregistrement">Something went wrong. Please try again.</string>
     <string name="teacher_not_set">Teacher not provided</string>
     <string name="description_not_set">No description</string>
-    <string name="subject_item_accessibility">%1$s, code %2$s. Open details.</string>
+    <string name="subject_item_accessibility">%1$s, Google Classroom code %2$s. Open details.</string>
     <string name="label_course_color">Course color</string>
     <string name="course_color_accessibility">%1$s color</string>
     <string name="course_color_selected">%1$s, selected</string>

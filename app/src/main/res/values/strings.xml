@@ -106,9 +106,12 @@
     <string name="label_nom_matiere">Nom de la matière</string>
     <string name="form_subject_name_required">Nom de la matière *</string>
     <string name="hint_nom_matiere">Ex : Développement Mobile</string>
-    <string name="label_code_matiere">Code</string>
-    <string name="form_subject_code_required">Code *</string>
-    <string name="hint_code_matiere">Ex : DEV-MOB</string>
+    <string name="label_google_classroom_code">Code Google Classroom</string>
+    <string name="form_google_classroom_code_required">Code Google Classroom *</string>
+    <string name="hint_google_classroom_code">Ex : abc1234</string>
+    <string name="google_classroom_code_display">Code Google Classroom : %1$s</string>
+    <string name="google_classroom_code_compact">GC : %1$s</string>
+    <string name="task_subject_google_classroom_code">%1$s (GC : %2$s)</string>
     <string name="label_enseignant">Enseignant (facultatif)</string>
     <string name="form_subject_teacher_optional">Enseignant (facultatif)</string>
     <string name="hint_enseignant">Ex : Mme Rim Walha</string>
@@ -124,7 +127,7 @@
     <string name="msg_matiere_modifiee">Matière modifiée avec succès.</string>
     <string name="msg_matiere_supprimee">Matière supprimée.</string>
     <string name="err_nom_matiere">Veuillez saisir le nom de la matière.</string>
-    <string name="err_code_matiere">Veuillez saisir le code de la matière.</string>
+    <string name="err_google_classroom_code">Veuillez saisir le code Google Classroom.</string>
     <string name="err_matiere_introuvable">Cette matière est introuvable.</string>
     <string name="confirm_supprimer_titre">Supprimer cette matière ?</string>
     <string name="confirm_supprimer_msg">Cette action est définitive.</string>
@@ -132,7 +135,7 @@
     <string name="err_enregistrement">Une erreur est survenue. Réessayez.</string>
     <string name="teacher_not_set">Enseignant non renseigné</string>
     <string name="description_not_set">Aucune description</string>
-    <string name="subject_item_accessibility">%1$s, code %2$s. Ouvrir les détails.</string>
+    <string name="subject_item_accessibility">%1$s, code Google Classroom %2$s. Ouvrir les détails.</string>
     <string name="label_course_color">Couleur de la matière</string>
     <string name="course_color_accessibility">Couleur %1$s</string>
     <string name="course_color_selected">%1$s, sélectionnée</string>

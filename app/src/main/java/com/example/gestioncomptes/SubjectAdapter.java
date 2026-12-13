@@ -66,7 +66,8 @@ public class SubjectAdapter extends ListAdapter<Subject, SubjectAdapter.SubjectV
         Subject subject = getItem(position);
         android.content.Context context = holder.itemView.getContext();
         holder.tvName.setText(subject.getName());
-        holder.tvCode.setText(subject.getCode());
+        holder.tvCode.setText(context.getString(
+                R.string.google_classroom_code_compact, subject.getCode()));
         int color = context.getColor(CourseColorUtils.colorResource(subject.getColorIndex()));
         holder.colorStrip.setBackgroundColor(color);
         holder.tvCode.setTextColor(color);

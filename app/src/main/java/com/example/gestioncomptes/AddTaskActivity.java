@@ -172,7 +172,10 @@ public class AddTaskActivity extends AppCompatActivity {
         subjectIds.add(-1);
 
         for (Subject subject : subjects) {
-            labels.add(subject.getName() + " (" + subject.getCode() + ")");
+            labels.add(getString(
+                    R.string.task_subject_google_classroom_code,
+                    subject.getName(),
+                    subject.getCode()));
             subjectIds.add(subject.getId());
         }
 

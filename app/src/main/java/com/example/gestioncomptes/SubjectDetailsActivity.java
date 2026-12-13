@@ -108,7 +108,7 @@ public class SubjectDetailsActivity extends AppCompatActivity {
             return;
         }
         tvName.setText(subject.getName());
-        tvCode.setText(subject.getCode());
+        tvCode.setText(getString(R.string.google_classroom_code_display, subject.getCode()));
         String teacher = subject.getTeacher();
         tvTeacher.setText(teacher == null || teacher.trim().isEmpty()
                 ? getString(R.string.teacher_not_set)
