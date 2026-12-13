@@ -320,6 +320,56 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return resultat != -1;
     }
 
+    public boolean modifierUtilisateur(int userId, String nom, String prenom, String email) {
+        if (userId <= 0) {
+            return false;
+        }
+
+        ContentValues values = new ContentValues();
+        values.put(COL_NOM, nom);
+        values.put(COL_PRENOM, prenom);
+        values.put(COL_EMAIL, normalizeEmail(email));
+        int lignes = getWritableDatabase().update(
+                TABLE_USERS,
+                values,
+                COL_ID + " = ?",
+                new String[]{String.valueOf(userId)}
+        );
+        return lignes > 0;
+    }
+
+    public boolean supprimerUtilisateur(int userId) {
+        if (userId <= 0) {
+            return false;
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete(
+                    TABLE_TASKS,
+                    COL_TASK_USER_ID + " = ?",
+                    new String[]{String.valueOf(userId)}
+            );
+            db.delete(
+                    TABLE_SUBJECTS,
+                    COL_SUBJECT_USER_ID + " = ?",
+                    new String[]{String.valueOf(userId)}
+            );
+            int lignes = db.delete(
+                    TABLE_USERS,
+                    COL_ID + " = ?",
+                    new String[]{String.valueOf(userId)}
+            );
+            if (lignes > 0) {
+                db.setTransactionSuccessful();
+            }
+            return lignes > 0;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public User chercherParEmail(String email) {
         SQLiteDatabase db = this.getReadableDatabase();
         String requete = "SELECT * FROM " + TABLE_USERS + " WHERE LOWER("

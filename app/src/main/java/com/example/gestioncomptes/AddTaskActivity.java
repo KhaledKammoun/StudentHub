@@ -228,7 +228,7 @@ public class AddTaskActivity extends AppCompatActivity {
 
     private void enregistrerTache() {
         String title = etTitre.getText().toString().trim();
-        if (title.isEmpty()) {
+        if (!FormValidation.isRequired(title)) {
             InputStyleHelper.showError(fieldTitle, getString(R.string.err_titre_tache));
             etTitre.requestFocus();
             return;

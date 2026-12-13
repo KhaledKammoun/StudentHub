@@ -78,7 +78,10 @@ public class DatabaseMigrationInstrumentedTest {
 
             upgradedDatabase = new DatabaseHelper(context, databaseName);
             SQLiteDatabase migratedDatabase = upgradedDatabase.getReadableDatabase();
+            assertEquals(8, migratedDatabase.getVersion());
             assertEquals(2, countRows(migratedDatabase, DatabaseHelper.TABLE_USERS));
+            assertEquals(1, upgradedDatabase.getUserIdByEmail("admin@test.com"));
+            assertEquals(2, upgradedDatabase.getUserIdByEmail("student@test.com"));
             assertMigratedUser(
                     migratedDatabase, "admin@test.com", "Admin", "Test", "admin-pass");
             assertMigratedUser(
