@@ -52,6 +52,9 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!SessionManager.requireValidSession(this)) {
+            return;
+        }
         setContentView(R.layout.activity_home);
         WindowInsetsHelper.apply(this);
 
@@ -71,12 +74,6 @@ public class HomeActivity extends AppCompatActivity {
         prenomUtilisateur = SessionManager.getPrenom(this);
         nomUtilisateur = SessionManager.getNom(this);
         emailUtilisateur = SessionManager.getEmail(this);
-
-        if (currentUserId <= 0) {
-            startActivity(new Intent(this, LoginActivity.class));
-            finish();
-            return;
-        }
 
         SessionManager.saveSession(
                 this, currentUserId, emailUtilisateur, prenomUtilisateur, nomUtilisateur
@@ -161,9 +158,7 @@ public class HomeActivity extends AppCompatActivity {
                 return true;
             }
             if (item.getItemId() == R.id.menu_logout) {
-                SessionManager.clearSession(this);
-                startActivity(new Intent(this, LoginActivity.class));
-                finish();
+                SessionManager.logout(this);
                 return true;
             }
             return false;

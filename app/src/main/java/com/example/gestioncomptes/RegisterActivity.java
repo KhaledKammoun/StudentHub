@@ -19,6 +19,7 @@ import android.widget.TextView;
 
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.security.GeneralSecurityException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -133,7 +134,7 @@ public class RegisterActivity extends AppCompatActivity {
 
         String nom = etNom.getText().toString().trim();
         String prenom = etPrenom.getText().toString().trim();
-        String email = etEmail.getText().toString().trim();
+        String email = DatabaseHelper.normalizeEmail(etEmail.getText().toString());
         String password = etMdp.getText().toString();
         String confirmation = etConfMdp.getText().toString();
         boolean hasError = false;
@@ -181,10 +182,13 @@ public class RegisterActivity extends AppCompatActivity {
             try {
                 if (dbHelper.chercherParEmail(email) != null) {
                     result = 1;
-                } else if (!dbHelper.insererUtilisateur(nom, prenom, email, password)) {
-                    result = 2;
+                } else {
+                    String passwordHash = PasswordHasher.hash(password);
+                    if (!dbHelper.insererUtilisateurHache(nom, prenom, email, passwordHash)) {
+                        result = 2;
+                    }
                 }
-            } catch (SQLiteException exception) {
+            } catch (GeneralSecurityException | SQLiteException exception) {
                 Log.e("RegisterActivity", "Account creation request failed", exception);
                 result = 2;
             }

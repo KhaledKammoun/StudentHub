@@ -29,16 +29,14 @@ public class TaskDetailsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!SessionManager.requireValidSession(this)) {
+            return;
+        }
         setContentView(R.layout.activity_task_details);
         WindowInsetsHelper.apply(this);
 
         userId = SessionManager.getUserId(this);
         taskId = getIntent().getIntExtra("taskId", -1);
-        if (userId <= 0) {
-            Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
         if (taskId <= 0) {
             Toast.makeText(this, R.string.err_tache_introuvable, Toast.LENGTH_SHORT).show();
             finish();

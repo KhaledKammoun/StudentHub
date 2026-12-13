@@ -30,6 +30,9 @@ public class AddSubjectActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!SessionManager.requireValidSession(this)) {
+            return;
+        }
         setContentView(R.layout.activity_add_subject);
         WindowInsetsHelper.apply(this);
 
@@ -69,11 +72,6 @@ public class AddSubjectActivity extends AppCompatActivity {
         TopBarHelper.setup(this, getString(R.string.titre_ajouter_matiere));
 
         userId = SessionManager.getUserId(this);
-        if (userId <= 0) {
-            Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
         courseColorIndex = dbHelper.getMatieresParUser(userId).size()
                 % CourseColorUtils.PALETTE_SIZE;
         LinearLayout colorPicker = findViewById(R.id.courseColorPicker);

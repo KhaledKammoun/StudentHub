@@ -49,15 +49,13 @@ public class TaskActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!SessionManager.requireValidSession(this)) {
+            return;
+        }
         setContentView(R.layout.activity_tasks);
         WindowInsetsHelper.apply(this);
 
         userId = SessionManager.getUserId(this);
-        if (userId <= 0) {
-            Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
 
         dbHelper = DatabaseHelper.getInstance(this);
         taskDetailsLauncher = registerForActivityResult(

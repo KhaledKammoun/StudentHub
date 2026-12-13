@@ -39,16 +39,14 @@ public class SubjectDetailsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!SessionManager.requireValidSession(this)) {
+            return;
+        }
         setContentView(R.layout.activity_subject_details);
         WindowInsetsHelper.apply(this);
 
         userId = SessionManager.getUserId(this);
         subjectId = getIntent().getIntExtra("subjectId", -1);
-        if (userId <= 0) {
-            Toast.makeText(this, R.string.err_session_utilisateur, Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
         if (subjectId <= 0) {
             Toast.makeText(this, R.string.err_matiere_introuvable, Toast.LENGTH_SHORT).show();
             finish();

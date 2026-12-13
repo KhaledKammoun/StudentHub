@@ -12,9 +12,11 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.security.GeneralSecurityException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -33,14 +35,20 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try {
+            if (SessionManager.isSessionValid(this)) {
+                startActivity(new Intent(this, HomeActivity.class));
+                finish();
+                return;
+            }
+        } catch (SQLiteException exception) {
+            Log.e("LoginActivity", "Could not validate the saved session", exception);
+            Toast.makeText(this, R.string.err_auth_indisponible, Toast.LENGTH_SHORT).show();
+        }
+        SessionManager.clearSession(this);
+
         setContentView(R.layout.activity_login);
         WindowInsetsHelper.apply(this);
-
-        if (SessionManager.getUserId(this) > 0) {
-            startActivity(new Intent(this, HomeActivity.class));
-            finish();
-            return;
-        }
 
         fieldEmail = findViewById(R.id.fieldEmail);
         fieldMdp = findViewById(R.id.fieldMdp);
@@ -108,8 +116,8 @@ public class LoginActivity extends AppCompatActivity {
         clearFieldError(fieldEmail);
         clearFieldError(fieldMdp);
 
-        String email = etEmail.getText().toString().trim();
-        String password = etMdp.getText().toString().trim();
+        String email = DatabaseHelper.normalizeEmail(etEmail.getText().toString());
+        String password = etMdp.getText().toString();
         boolean hasError = false;
 
         if (email.isEmpty()) {
@@ -135,12 +143,12 @@ public class LoginActivity extends AppCompatActivity {
             DatabaseHelper dbHelper = DatabaseHelper.getInstance(getApplicationContext());
             try {
                 user = dbHelper.chercherParEmail(email);
-                if (user != null && password.equals(user.getPassword())) {
+                if (user != null && PasswordHasher.verify(password, user.getPassword())) {
                     userId = dbHelper.getUserIdByEmail(user.getEmail());
                 } else {
                     user = null;
                 }
-            } catch (SQLiteException exception) {
+            } catch (GeneralSecurityException | SQLiteException exception) {
                 Log.e("LoginActivity", "Authentication request failed", exception);
                 databaseError = true;
             }

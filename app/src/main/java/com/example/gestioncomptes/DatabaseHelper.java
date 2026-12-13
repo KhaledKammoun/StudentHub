@@ -7,12 +7,13 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "studenthub.db";
-    private static final int DATABASE_VERSION = 7;
+    private static final int DATABASE_VERSION = 8;
     private static volatile DatabaseHelper instance;
     private final Context appContext;
 
@@ -93,7 +94,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             values.put(COL_NOM, seedAccount[0]);
             values.put(COL_PRENOM, seedAccount[1]);
             values.put(COL_EMAIL, seedAccount[2]);
-            values.put(COL_PASSWORD, seedAccount[3]);
+            values.put(COL_PASSWORD, hashPasswordOrThrow(seedAccount[3]));
             db.insert(TABLE_USERS, null, values);
         }
 
@@ -128,6 +129,73 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         if (oldVersion < 7) {
             addCourseAndTaskArchiveFields(db);
+        }
+        if (oldVersion < 8) {
+            migrateUserPasswords(db);
+        }
+    }
+
+    private void migrateUserPasswords(SQLiteDatabase db) {
+        if (!tableExists(db, TABLE_USERS)) {
+            return;
+        }
+
+        ArrayList<StoredPassword> passwords = new ArrayList<>();
+        Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{COL_ID, COL_PASSWORD},
+                null,
+                null,
+                null,
+                null,
+                null
+        );
+        try {
+            while (cursor.moveToNext()) {
+                passwords.add(new StoredPassword(
+                        cursor.getInt(0),
+                        cursor.getString(1)
+                ));
+            }
+        } finally {
+            cursor.close();
+        }
+
+        for (StoredPassword storedPassword : passwords) {
+            if (PasswordHasher.isEncodedHash(storedPassword.password)) {
+                continue;
+            }
+
+            ContentValues values = new ContentValues();
+            values.put(COL_PASSWORD, hashPasswordOrThrow(storedPassword.password));
+            int updatedRows = db.update(
+                    TABLE_USERS,
+                    values,
+                    COL_ID + " = ?",
+                    new String[]{String.valueOf(storedPassword.userId)}
+            );
+            if (updatedRows != 1) {
+                throw new IllegalStateException(
+                        "Could not migrate password for user " + storedPassword.userId);
+            }
+        }
+    }
+
+    private String hashPasswordOrThrow(String password) {
+        try {
+            return PasswordHasher.hash(password);
+        } catch (GeneralSecurityException exception) {
+            throw new IllegalStateException("Password hashing is unavailable.", exception);
+        }
+    }
+
+    private static final class StoredPassword {
+        private final int userId;
+        private final String password;
+
+        private StoredPassword(int userId, String password) {
+            this.userId = userId;
+            this.password = password;
         }
     }
 
@@ -232,13 +300,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    public boolean insererUtilisateur(String nom, String prenom, String email, String password) {
+    public boolean insererUtilisateurHache(
+            String nom,
+            String prenom,
+            String email,
+            String passwordHash
+    ) {
+        if (!PasswordHasher.isEncodedHash(passwordHash)) {
+            throw new IllegalArgumentException("Expected an encoded password hash.");
+        }
+
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_NOM, nom);
         values.put(COL_PRENOM, prenom);
         values.put(COL_EMAIL, normalizeEmail(email));
-        values.put(COL_PASSWORD, password);
+        values.put(COL_PASSWORD, passwordHash);
         long resultat = db.insert(TABLE_USERS, null, values);
         return resultat != -1;
     }
@@ -275,7 +352,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return userId;
     }
 
-    private String normalizeEmail(String email) {
+    public boolean userExists(int userId) {
+        if (userId <= 0) {
+            return false;
+        }
+
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{COL_ID},
+                COL_ID + " = ?",
+                new String[]{String.valueOf(userId)},
+                null,
+                null,
+                null
+        );
+        try {
+            return cursor.moveToFirst();
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public static String normalizeEmail(String email) {
         return email.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
