@@ -8,6 +8,10 @@
         android:id="@+id/menu_language"
         android:title="@string/menu_language" />
     <item
+        android:id="@+id/menu_deadline_reminders"
+        android:checkable="true"
+        android:title="@string/reminder_setting_title" />
+    <item
         android:id="@+id/menu_logout"
         android:title="@string/btn_deconnexion" />
 </menu>

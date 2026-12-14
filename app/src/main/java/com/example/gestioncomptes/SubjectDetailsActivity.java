@@ -10,11 +10,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,6 +38,16 @@ public class SubjectDetailsActivity extends AppCompatActivity {
     private TaskAdapter taskAdapter;
     private ActivityResultLauncher<Intent> editSubjectLauncher;
     private ActivityResultLauncher<Intent> taskDetailsLauncher;
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private final Runnable timerRefresh = new Runnable() {
+        @Override
+        public void run() {
+            if (dbHelper != null && !isFinishing() && !isDestroyed()) {
+                refreshTimerDisplays();
+                timerHandler.postDelayed(this, 1000L);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,7 +90,8 @@ public class SubjectDetailsActivity extends AppCompatActivity {
         recyclerSubjectTasks = findViewById(R.id.recyclerSubjectTasks);
         taskAdapter = new TaskAdapter(
                 this::ouvrirTache,
-                this::toggleTaskCompletion
+                this::toggleTaskCompletion,
+                this::toggleTaskTimer
         );
         recyclerSubjectTasks.setLayoutManager(new LinearLayoutManager(this));
         recyclerSubjectTasks.setAdapter(taskAdapter);
@@ -95,7 +109,15 @@ public class SubjectDetailsActivity extends AppCompatActivity {
         super.onResume();
         if (dbHelper != null) {
             afficherMatiere();
+            timerHandler.removeCallbacks(timerRefresh);
+            timerHandler.post(timerRefresh);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        timerHandler.removeCallbacks(timerRefresh);
+        super.onPause();
     }
 
     private void afficherMatiere() {
@@ -135,6 +157,7 @@ public class SubjectDetailsActivity extends AppCompatActivity {
         subjectColors.put(subjectId, colorIndex);
         taskAdapter.setSubjectNames(subjectNames);
         taskAdapter.setSubjectColorIndexes(subjectColors);
+        setTimerStates(subjectTasks);
         taskAdapter.submitList(subjectTasks);
         boolean isEmpty = subjectTasks.isEmpty();
         emptyStateTasks.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
@@ -151,6 +174,24 @@ public class SubjectDetailsActivity extends AppCompatActivity {
         recyclerSubjectTasks.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
     }
 
+    private void refreshTimerDisplays() {
+        if (taskAdapter != null) {
+            setTimerStates(taskAdapter.getCurrentList());
+        }
+    }
+
+    private void setTimerStates(java.util.List<Task> tasks) {
+        Map<Integer, TaskTimerState> states = new HashMap<>();
+        long nowMillis = System.currentTimeMillis();
+        for (Task task : tasks) {
+            states.put(
+                    task.getId(),
+                    dbHelper.getTaskTimerState(task.getId(), userId, nowMillis)
+            );
+        }
+        taskAdapter.setTimerStates(states);
+    }
+
     private void modifier() {
         Intent intent = new Intent(this, AddSubjectActivity.class);
         intent.putExtra("subjectId", subjectId);
@@ -164,12 +205,8 @@ public class SubjectDetailsActivity extends AppCompatActivity {
     }
 
     private void toggleTaskCompletion(Task task, boolean isChecked) {
-        String nextStatus = isChecked ? Task.STATUS_COMPLETED : Task.STATUS_TODO;
-        String previousStatus = task.getStatus();
-        if (previousStatus.equals(nextStatus)) {
-            return;
-        }
-        if (!dbHelper.modifierStatutTache(task.getId(), userId, nextStatus)) {
+        if (!dbHelper.setTaskCompleted(
+                task.getId(), userId, isChecked, System.currentTimeMillis())) {
             FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
             recyclerSubjectTasks.post(this::afficherMatiere);
             return;
@@ -177,7 +214,8 @@ public class SubjectDetailsActivity extends AppCompatActivity {
         recyclerSubjectTasks.post(this::afficherMatiere);
         if (isChecked) {
             FeedbackHelper.showUndo(this, getString(R.string.task_complete_undo), view -> {
-                if (dbHelper.modifierStatutTache(task.getId(), userId, previousStatus)) {
+                if (dbHelper.setTaskCompleted(
+                        task.getId(), userId, false, System.currentTimeMillis())) {
                     recyclerSubjectTasks.post(this::afficherMatiere);
                 } else {
                     FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
@@ -185,6 +223,36 @@ public class SubjectDetailsActivity extends AppCompatActivity {
                 }
             });
         }
+    }
+
+    private void toggleTaskTimer(Task task) {
+        TaskTimerState state = dbHelper.getTaskTimerState(
+                task.getId(), userId, System.currentTimeMillis());
+        if (state.isRunning()) {
+            if (!dbHelper.pauseTaskTimer(
+                    task.getId(), userId, System.currentTimeMillis())) {
+                FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+            }
+        } else {
+            RunningTaskInfo previousRunning = dbHelper.getRunningTaskInfo(userId);
+            DatabaseHelper.TimerStartResult result = dbHelper.startTaskTimer(
+                    task.getId(), userId, System.currentTimeMillis());
+            if (result == DatabaseHelper.TimerStartResult.FAILED) {
+                FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+                return;
+            }
+            if (result == DatabaseHelper.TimerStartResult.PAUSED_PREVIOUS
+                    && previousRunning != null) {
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        getString(
+                                R.string.task_timer_paused_previous,
+                                previousRunning.getTask().getTitle()),
+                        Snackbar.LENGTH_LONG
+                ).show();
+            }
+        }
+        afficherMatiere();
     }
 
     private void confirmerSuppression() {

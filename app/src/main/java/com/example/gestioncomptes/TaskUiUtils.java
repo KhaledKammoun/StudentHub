@@ -35,6 +35,14 @@ public final class TaskUiUtils {
         return Task.STATUS_TODO;
     }
 
+    public static int editableStatusPosition(String status) {
+        return Task.STATUS_COMPLETED.equals(status) ? 1 : 0;
+    }
+
+    public static String editableStatusForPosition(int position) {
+        return position == 1 ? Task.STATUS_COMPLETED : Task.STATUS_TODO;
+    }
+
     public static String priorityForPosition(int position) {
         if (position == 0) {
             return Task.PRIORITY_LOW;

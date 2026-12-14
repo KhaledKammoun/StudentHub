@@ -9,6 +9,9 @@ matières et leurs tâches.
 
 - Ajouter, modifier et supprimer des matières et des tâches.
 - Suivre les dates limites, les priorités et l'avancement des tâches.
+- Chronométrer le temps consacré à une tâche.
+- Consulter le temps travaillé cette semaine, par matière.
+- Recevoir des rappels quotidiens pour les tâches à rendre aujourd'hui ou demain.
 - Utiliser l'application en français ou en anglais.
 
 ## Technologies

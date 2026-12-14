@@ -37,6 +37,8 @@ public class AddTaskActivity extends AppCompatActivity {
     private int selectedSubjectId = -1;
     private int selectedPriorityPosition = 1;
     private int selectedStatusPosition;
+    private String originalStatus = Task.STATUS_TODO;
+    private boolean statusSelectionChanged;
     private String dueDate;
 
     @Override
@@ -152,14 +154,16 @@ public class AddTaskActivity extends AppCompatActivity {
         dropdownPriority.setOnItemClickListener((parent, view, position, id) ->
                 selectedPriorityPosition = position);
 
-        String[] statuses = getResources().getStringArray(R.array.task_status_labels);
+        String[] statuses = getResources().getStringArray(R.array.task_editable_status_labels);
         ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_list_item_1, statuses);
         dropdownStatus.setAdapter(statusAdapter);
-        selectedStatusPosition = TaskUiUtils.statusPosition(Task.STATUS_TODO);
+        selectedStatusPosition = TaskUiUtils.editableStatusPosition(Task.STATUS_TODO);
         dropdownStatus.setText(statuses[selectedStatusPosition], false);
-        dropdownStatus.setOnItemClickListener((parent, view, position, id) ->
-                selectedStatusPosition = position);
+        dropdownStatus.setOnItemClickListener((parent, view, position, id) -> {
+            selectedStatusPosition = position;
+            statusSelectionChanged = true;
+        });
     }
 
     private void chargerMatieres(int selectedSubjectId) {
@@ -211,17 +215,23 @@ public class AddTaskActivity extends AppCompatActivity {
 
         etTitre.setText(task.getTitle());
         etDescription.setText(task.getDescription());
+        originalStatus = task.getStatus();
         afficherDate(task.getDueDate());
         selectedPriorityPosition = TaskUiUtils.priorityPosition(task.getPriority());
         dropdownPriority.setText(
                 getResources().getStringArray(R.array.task_priority_labels)[selectedPriorityPosition],
                 false
         );
-        selectedStatusPosition = TaskUiUtils.statusPosition(task.getStatus());
-        dropdownStatus.setText(
-                getResources().getStringArray(R.array.task_status_labels)[selectedStatusPosition],
-                false
-        );
+        if (Task.STATUS_IN_PROGRESS.equals(task.getStatus())) {
+            findViewById(R.id.fieldTaskStatus).setVisibility(View.GONE);
+        } else {
+            selectedStatusPosition = TaskUiUtils.editableStatusPosition(task.getStatus());
+            dropdownStatus.setText(
+                    getResources().getStringArray(R.array.task_editable_status_labels)
+                            [selectedStatusPosition],
+                    false
+            );
+        }
         chargerMatieres(task.getSubjectId());
         return true;
     }
@@ -249,11 +259,9 @@ public class AddTaskActivity extends AppCompatActivity {
                 : Task.PRIORITY_MEDIUM;
         String status = taskId == -1
                 ? Task.STATUS_TODO
-                : selectedStatusPosition == 1
+                : Task.STATUS_IN_PROGRESS.equals(originalStatus) && !statusSelectionChanged
                 ? Task.STATUS_IN_PROGRESS
-                : selectedStatusPosition == 2
-                ? Task.STATUS_COMPLETED
-                : Task.STATUS_TODO;
+                : TaskUiUtils.editableStatusForPosition(selectedStatusPosition);
         Task task = new Task(
                 taskId,
                 title,

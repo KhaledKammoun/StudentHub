@@ -16,6 +16,14 @@ tester dans l'application.
 | Se connecter avec une adresse inconnue | La connexion échoue. | Oui, test instrumenté |
 | Saisir l'adresse avec une casse différente | Le compte est tout de même retrouvé. | Oui, test instrumenté |
 | Mettre à jour une base en version 7 | Les mots de passe sont hachés et les informations des utilisateurs sont conservées. | Oui, test instrumenté |
+| Mettre à jour une base en version 8 | La table des sessions de travail est créée et les informations des tâches sont conservées. | Oui, test instrumenté |
+| Démarrer, mettre en pause et terminer une tâche | Le statut et le temps enregistré sont corrects ; le temps est conservé après une pause. | Oui, test instrumenté |
+| Démarrer le chronomètre d'une autre tâche | Le chronomètre précédent est mis en pause et un seul reste actif. | Oui, test instrumenté |
+| Calculer et afficher le temps écoulé | Les durées s'affichent en minutes, puis en heures si nécessaire. | Oui, test unitaire |
+| Consulter le temps travaillé cette semaine | Le total et le temps par matière ne comptent que les sessions de l'utilisateur commencées depuis lundi. | Oui, test instrumenté |
+| Chercher les tâches à rappeler | Seules les tâches non terminées de l'utilisateur, dues aujourd'hui ou demain, sont retenues. | Oui, test instrumenté |
+| Activer les rappels sans autorisation de notification | Les rappels restent désactivés et l'application propose d'ouvrir ses paramètres. | Non, à vérifier sur Android 13+ |
+| Désactiver les rappels | Le travail périodique est annulé et aucun nouveau rappel n'est envoyé. | Non, à vérifier dans l'application |
 | Vérifier le message affiché lors d'une connexion refusée | Le même message est affiché pour un mauvais mot de passe et une adresse inconnue. | Non, à vérifier dans l'application |
 
 Les tests de connexion vérifient le service utilisé par l'écran de connexion.

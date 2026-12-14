@@ -28,6 +28,10 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
         void onTaskCompletionClick(Task task, boolean isChecked);
     }
 
+    public interface OnTaskTimerListener {
+        void onTaskTimerClick(Task task);
+    }
+
     private static final DiffUtil.ItemCallback<Task> TASK_DIFF_CALLBACK =
             new DiffUtil.ItemCallback<Task>() {
                 @Override
@@ -49,16 +53,20 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
 
     private final OnTaskClickListener taskClickListener;
     private final OnTaskCompletionListener completionListener;
+    private final OnTaskTimerListener timerListener;
     private Map<Integer, String> subjectNames = new HashMap<>();
     private Map<Integer, Integer> subjectColorIndexes = new HashMap<>();
+    private Map<Integer, TaskTimerState> timerStates = new HashMap<>();
 
     public TaskAdapter(
             OnTaskClickListener taskClickListener,
-            OnTaskCompletionListener completionListener
+            OnTaskCompletionListener completionListener,
+            OnTaskTimerListener timerListener
     ) {
         super(TASK_DIFF_CALLBACK);
         this.taskClickListener = taskClickListener;
         this.completionListener = completionListener;
+        this.timerListener = timerListener;
     }
 
     public void setSubjectNames(Map<Integer, String> subjectNames) {
@@ -68,6 +76,15 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
 
     public void setSubjectColorIndexes(Map<Integer, Integer> colorIndexes) {
         subjectColorIndexes = new HashMap<>(colorIndexes);
+        notifyItemRangeChanged(0, getItemCount());
+    }
+
+    public void setTimerStates(Map<Integer, TaskTimerState> states) {
+        timerStates = new HashMap<>(states);
+        notifyItemRangeChanged(0, getItemCount());
+    }
+
+    public void refreshTimerDisplays() {
         notifyItemRangeChanged(0, getItemCount());
     }
 
@@ -85,8 +102,10 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
                 getItem(position),
                 subjectNames,
                 subjectColorIndexes,
+                timerStates,
                 taskClickListener,
-                completionListener
+                completionListener,
+                timerListener
         );
     }
 
@@ -98,6 +117,8 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
         private final TextView tvStatus;
         private final TextView tvDescription;
         private final MaterialCheckBox checkCompleted;
+        private final TextView tvTimerBadge;
+        private final android.widget.ImageButton btnTimer;
         private final View priorityDot;
 
         TaskViewHolder(@NonNull View itemView) {
@@ -108,6 +129,8 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
             tvStatus = itemView.findViewById(R.id.tvTaskStatus);
             tvDescription = itemView.findViewById(R.id.tvTaskDescription);
             checkCompleted = itemView.findViewById(R.id.checkTaskCompleted);
+            tvTimerBadge = itemView.findViewById(R.id.tvTaskTimerBadge);
+            btnTimer = itemView.findViewById(R.id.btnTaskTimer);
             priorityDot = itemView.findViewById(R.id.tvTaskPriority);
         }
 
@@ -115,8 +138,10 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
                 Task task,
                 Map<Integer, String> subjectNames,
                 Map<Integer, Integer> subjectColorIndexes,
+                Map<Integer, TaskTimerState> timerStates,
                 OnTaskClickListener taskClickListener,
-                OnTaskCompletionListener completionListener
+                OnTaskCompletionListener completionListener,
+                OnTaskTimerListener timerListener
         ) {
             android.content.Context context = itemView.getContext();
             tvTitle.setText(task.getTitle());
@@ -185,6 +210,27 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
             tvStatus.setContentDescription(context.getString(
                     R.string.task_status_accessibility, statusLabels[statusPosition]));
 
+            TaskTimerState timerState = timerStates.get(task.getId());
+            boolean running = timerState != null && timerState.isRunning() && !completedStatus(task);
+            boolean unfinished = !Task.STATUS_COMPLETED.equals(task.getStatus());
+            tvTimerBadge.setVisibility(running ? View.VISIBLE : View.GONE);
+            if (running) {
+                String elapsed = TaskTimerCalculator.formatDuration(
+                        timerState.getElapsedMillis(System.currentTimeMillis()));
+                tvTimerBadge.setText(context.getString(R.string.task_timer_running_badge, elapsed));
+                tvTimerBadge.setContentDescription(
+                        context.getString(R.string.task_timer_running_accessibility, elapsed));
+            }
+            btnTimer.setVisibility(unfinished ? View.VISIBLE : View.GONE);
+            btnTimer.setImageResource(running ? R.drawable.ic_pause : R.drawable.ic_play_arrow);
+            btnTimer.setContentDescription(context.getString(
+                    running
+                            ? R.string.task_timer_pause_accessibility
+                            : R.string.task_timer_start_accessibility,
+                    task.getTitle()
+            ));
+            btnTimer.setOnClickListener(v -> timerListener.onTaskTimerClick(task));
+
             String description = task.getDescription();
             boolean hasDescription = description != null && !description.trim().isEmpty();
             tvDescription.setVisibility(hasDescription ? View.VISIBLE : View.GONE);
@@ -218,6 +264,10 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
                     completionListener.onTaskCompletionClick(task, checked);
                 }
             });
+        }
+
+        private boolean completedStatus(Task task) {
+            return Task.STATUS_COMPLETED.equals(task.getStatus());
         }
 
     }

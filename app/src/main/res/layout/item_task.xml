@@ -105,6 +105,32 @@
                     android:paddingBottom="@dimen/space_8"
                     android:textSize="@dimen/text_size_caption"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvTaskTimerBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_8"
+                    android:background="@drawable/bg_task_chip"
+                    android:paddingStart="@dimen/space_8"
+                    android:paddingTop="@dimen/space_8"
+                    android:paddingEnd="@dimen/space_8"
+                    android:paddingBottom="@dimen/space_8"
+                    android:textColor="@color/primary"
+                    android:textSize="@dimen/text_size_caption"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <ImageButton
+                    android:id="@+id/btnTaskTimer"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:layout_marginStart="@dimen/space_8"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/task_timer_start"
+                    android:padding="@dimen/space_8"
+                    android:src="@drawable/ic_play_arrow"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <TextView

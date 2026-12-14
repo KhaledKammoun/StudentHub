@@ -9,7 +9,12 @@ import androidx.core.os.LocaleListCompat;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -17,6 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.android.material.card.MaterialCardView;
 
@@ -38,6 +44,13 @@ public class HomeActivity extends AppCompatActivity {
     private FrameLayout emptyUpcomingContainer;
     private FrameLayout emptyCoursesContainer;
     private View cardWeeklyProgress;
+    private View cardRunningTask;
+    private View cardWeeklyWork;
+    private TextView tvRunningTaskTitle;
+    private TextView tvRunningTaskTime;
+    private TextView tvWeeklyWorkTotal;
+    private TextView tvWeeklyWorkEmpty;
+    private LinearLayout layoutWeeklySubjectWork;
     private View coursesScroll;
     private DatabaseHelper dbHelper;
     private String emailUtilisateur;
@@ -48,10 +61,26 @@ public class HomeActivity extends AppCompatActivity {
     private ActivityResultLauncher<Intent> addTaskLauncher;
     private ActivityResultLauncher<Intent> subjectDetailsLauncher;
     private ActivityResultLauncher<Intent> taskDetailsLauncher;
+    private ActivityResultLauncher<String> notificationPermissionLauncher;
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private final Runnable timerRefresh = new Runnable() {
+        @Override
+        public void run() {
+            if (dbHelper != null && !isFinishing() && !isDestroyed()) {
+                renderRunningTask();
+                renderWeeklyWork();
+                timerHandler.postDelayed(this, 1000L);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        notificationPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                this::onReminderPermissionResult
+        );
         if (!SessionManager.requireValidSession(this)) {
             return;
         }
@@ -64,6 +93,13 @@ public class HomeActivity extends AppCompatActivity {
         btnProfileMenu = findViewById(R.id.btnProfileMenu);
         tvWeeklyProgress = findViewById(R.id.tvWeeklyProgress);
         cardWeeklyProgress = findViewById(R.id.cardWeeklyProgress);
+        cardRunningTask = findViewById(R.id.cardRunningTask);
+        cardWeeklyWork = findViewById(R.id.cardWeeklyWork);
+        tvRunningTaskTitle = findViewById(R.id.tvDashboardRunningTaskTitle);
+        tvRunningTaskTime = findViewById(R.id.tvDashboardRunningTaskTime);
+        tvWeeklyWorkTotal = findViewById(R.id.tvWeeklyWorkTotal);
+        tvWeeklyWorkEmpty = findViewById(R.id.tvWeeklyWorkEmpty);
+        layoutWeeklySubjectWork = findViewById(R.id.layoutWeeklySubjectWork);
         layoutUpcomingTasks = findViewById(R.id.layoutUpcomingTasks);
         layoutCoursesCarousel = findViewById(R.id.layoutCoursesCarousel);
         emptyUpcomingContainer = findViewById(R.id.emptyUpcomingContainer);
@@ -143,8 +179,17 @@ public class HomeActivity extends AppCompatActivity {
         super.onResume();
         if (currentUserId > 0) {
             BottomNavHelper.setup(this, R.id.nav_home);
+            DeadlineReminderScheduler.ensureScheduled(this);
             chargerContenuAccueil();
+            timerHandler.removeCallbacks(timerRefresh);
+            timerHandler.post(timerRefresh);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        timerHandler.removeCallbacks(timerRefresh);
+        super.onPause();
     }
 
     private void showProfileMenu() {
@@ -152,9 +197,20 @@ public class HomeActivity extends AppCompatActivity {
         popup.getMenuInflater().inflate(R.menu.profile_menu, popup.getMenu());
         popup.getMenu().findItem(R.id.menu_profile_email)
                 .setTitle(emailUtilisateur == null ? "" : emailUtilisateur);
+        popup.getMenu().findItem(R.id.menu_deadline_reminders)
+                .setChecked(DeadlineReminderSettings.isEnabled(this));
         popup.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.menu_language) {
                 afficherChoixLangue();
+                return true;
+            }
+            if (item.getItemId() == R.id.menu_deadline_reminders) {
+                if (DeadlineReminderSettings.isEnabled(this)) {
+                    DeadlineReminderScheduler.disable(this);
+                    Toast.makeText(this, R.string.reminder_disabled, Toast.LENGTH_SHORT).show();
+                } else {
+                    requestEnableDeadlineReminders();
+                }
                 return true;
             }
             if (item.getItemId() == R.id.menu_logout) {
@@ -164,6 +220,66 @@ public class HomeActivity extends AppCompatActivity {
             return false;
         });
         popup.show();
+    }
+
+    private void requestEnableDeadlineReminders() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.reminder_permission_title)
+                    .setMessage(R.string.reminder_permission_rationale)
+                    .setPositiveButton(R.string.reminder_permission_allow,
+                            (dialog, which) -> notificationPermissionLauncher.launch(
+                                    android.Manifest.permission.POST_NOTIFICATIONS))
+                    .setNegativeButton(R.string.btn_annuler, null)
+                    .show();
+            return;
+        }
+        enableRemindersIfNotificationsAllowed();
+    }
+
+    private void onReminderPermissionResult(boolean granted) {
+        if (granted) {
+            enableRemindersIfNotificationsAllowed();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.reminder_permission_title)
+                .setMessage(R.string.reminder_permission_denied)
+                .setPositiveButton(R.string.reminder_open_settings,
+                        (dialog, which) -> openNotificationSettings())
+                .setNegativeButton(R.string.btn_annuler, null)
+                .show();
+    }
+
+    private void enableRemindersIfNotificationsAllowed() {
+        if (!DeadlineReminderNotification.canPost(this)) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.reminder_permission_title)
+                    .setMessage(R.string.reminder_permission_denied)
+                    .setPositiveButton(R.string.reminder_open_settings,
+                            (dialog, which) -> openNotificationSettings())
+                    .setNegativeButton(R.string.btn_annuler, null)
+                    .show();
+            return;
+        }
+        DeadlineReminderScheduler.enable(this);
+        Toast.makeText(this, R.string.reminder_enabled, Toast.LENGTH_SHORT).show();
+    }
+
+    private void openNotificationSettings() {
+        Intent intent;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        } else {
+            intent = new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", getPackageName(), null)
+            );
+        }
+        startActivity(intent);
     }
 
     private void afficherChoixLangue() {
@@ -211,8 +327,80 @@ public class HomeActivity extends AppCompatActivity {
         }
 
         updateProgress(tasks);
+        renderRunningTask();
+        renderWeeklyWork();
         renderCourses(subjects);
         renderUpcomingTasks(tasks, subjectsById);
+    }
+
+    private void renderRunningTask() {
+        RunningTaskInfo runningTask = dbHelper.getRunningTaskInfo(currentUserId);
+        if (runningTask == null) {
+            cardRunningTask.setVisibility(View.GONE);
+            cardRunningTask.setOnClickListener(null);
+            return;
+        }
+
+        Task task = runningTask.getTask();
+        String elapsed = TaskTimerCalculator.formatDuration(
+                runningTask.getTimerState().getElapsedMillis(System.currentTimeMillis()));
+        cardRunningTask.setVisibility(View.VISIBLE);
+        tvRunningTaskTitle.setText(task.getTitle());
+        tvRunningTaskTime.setText(elapsed);
+        tvRunningTaskTime.setContentDescription(
+                getString(R.string.task_timer_elapsed_accessibility, elapsed));
+        cardRunningTask.setContentDescription(
+                getString(R.string.task_timer_running_accessibility, task.getTitle())
+                        + " " + getString(R.string.task_timer_elapsed_accessibility, elapsed));
+        cardRunningTask.setOnClickListener(v -> {
+            Intent intent = new Intent(this, TaskDetailsActivity.class);
+            intent.putExtra("taskId", task.getId());
+            taskDetailsLauncher.launch(intent);
+        });
+    }
+
+    private void renderWeeklyWork() {
+        WeeklyWorkSummary summary = dbHelper.getWeeklyWorkSummary(currentUserId);
+        cardWeeklyWork.setVisibility(View.VISIBLE);
+        tvWeeklyWorkTotal.setText(
+                TaskTimerCalculator.formatDuration(summary.getTotalWorkedMillis()));
+        layoutWeeklySubjectWork.removeAllViews();
+
+        boolean hasSessions = summary.getSessionCount() > 0;
+        tvWeeklyWorkEmpty.setVisibility(hasSessions ? View.GONE : View.VISIBLE);
+        layoutWeeklySubjectWork.setVisibility(hasSessions ? View.VISIBLE : View.GONE);
+        if (!hasSessions) {
+            return;
+        }
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (WeeklyWorkSummary.SubjectWork subjectWork : summary.getSubjects()) {
+            View row = inflater.inflate(
+                    R.layout.item_weekly_subject_work, layoutWeeklySubjectWork, false
+            );
+            TextView name = row.findViewById(R.id.tvWeeklySubjectName);
+            TextView time = row.findViewById(R.id.tvWeeklySubjectTime);
+            ProgressBar progress = row.findViewById(R.id.progressWeeklySubject);
+            String formattedTime = TaskTimerCalculator.formatDuration(
+                    subjectWork.getWorkedMillis());
+
+            name.setText(subjectWork.getSubjectName());
+            time.setText(formattedTime);
+            time.setContentDescription(getString(
+                    R.string.dashboard_weekly_work_course_accessibility,
+                    subjectWork.getSubjectName(),
+                    formattedTime
+            ));
+            int color = getColor(CourseColorUtils.colorResource(subjectWork.getColorIndex()));
+            progress.setProgressTintList(ColorStateList.valueOf(color));
+            long totalMillis = summary.getTotalWorkedMillis();
+            int progressPercent = totalMillis > 0L
+                    ? Math.max(1, Math.round(
+                            subjectWork.getWorkedMillis() * 100f / totalMillis))
+                    : 0;
+            progress.setProgress(Math.min(100, progressPercent));
+            layoutWeeklySubjectWork.addView(row);
+        }
     }
 
     private void updateProgress(ArrayList<Task> tasks) {
