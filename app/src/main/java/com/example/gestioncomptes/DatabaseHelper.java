@@ -13,7 +13,7 @@ import java.util.ArrayList;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "studenthub.db";
-    private static final int DATABASE_VERSION = 8;
+    private static final int DATABASE_VERSION = 9;
     private static volatile DatabaseHelper instance;
     private final Context appContext;
 
@@ -45,6 +45,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public static final String COL_IS_DELETED = "is_deleted";
     public static final String COL_TASK_ARCHIVED_WITH_SUBJECT = "archived_with_subject";
+
+    public static final String TABLE_WORK_SESSIONS = "work_sessions";
+    public static final String COL_SESSION_ID = "id";
+    public static final String COL_SESSION_TASK_ID = "task_id";
+    public static final String COL_SESSION_USER_ID = "user_id";
+    public static final String COL_SESSION_STARTED_AT = "started_at";
+    public static final String COL_SESSION_ENDED_AT = "ended_at";
+
+    public enum TimerStartResult {
+        STARTED,
+        PAUSED_PREVIOUS,
+        ALREADY_RUNNING,
+        FAILED
+    }
 
     private DatabaseHelper(Context context) {
         this(context, DATABASE_NAME);
@@ -110,6 +124,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + ")";
         db.execSQL(createSubjects);
         createTasksTable(db);
+        createWorkSessionsTable(db);
     }
 
     @Override
@@ -132,6 +147,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         if (oldVersion < 8) {
             migrateUserPasswords(db);
+        }
+        if (oldVersion < 9) {
+            createWorkSessionsTable(db);
+            if (tableExists(db, TABLE_TASKS)) {
+                db.execSQL("UPDATE " + TABLE_TASKS + " SET " + COL_TASK_STATUS + " = '"
+                        + Task.STATUS_TODO + "' WHERE " + COL_TASK_STATUS + " = '"
+                        + Task.STATUS_IN_PROGRESS + "'");
+            }
         }
     }
 
@@ -213,6 +236,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_TASK_ARCHIVED_WITH_SUBJECT + " INTEGER NOT NULL DEFAULT 0"
                 + ")";
         db.execSQL(createTasks);
+    }
+
+    private void createWorkSessionsTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_WORK_SESSIONS + " ("
+                + COL_SESSION_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SESSION_TASK_ID + " INTEGER NOT NULL, "
+                + COL_SESSION_USER_ID + " INTEGER NOT NULL, "
+                + COL_SESSION_STARTED_AT + " INTEGER NOT NULL, "
+                + COL_SESSION_ENDED_AT + " INTEGER"
+                + ")");
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_work_sessions_open_user "
+                + "ON " + TABLE_WORK_SESSIONS + " (" + COL_SESSION_USER_ID + ") "
+                + "WHERE " + COL_SESSION_ENDED_AT + " IS NULL");
     }
 
     private void createSubjectsTable(SQLiteDatabase db) {
@@ -543,6 +579,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 ContentValues taskValues = new ContentValues();
                 taskValues.put(COL_IS_DELETED, 1);
                 taskValues.put(COL_TASK_ARCHIVED_WITH_SUBJECT, 1);
+                ContentValues sessionValues = new ContentValues();
+                sessionValues.put(COL_SESSION_ENDED_AT, System.currentTimeMillis());
+                db.update(
+                        TABLE_WORK_SESSIONS,
+                        sessionValues,
+                        COL_SESSION_USER_ID + " = ? AND " + COL_SESSION_ENDED_AT
+                                + " IS NULL AND " + COL_SESSION_TASK_ID + " IN (SELECT "
+                                + COL_TASK_ID + " FROM " + TABLE_TASKS + " WHERE "
+                                + COL_TASK_SUBJECT_ID + " = ? AND " + COL_TASK_USER_ID
+                                + " = ? AND " + COL_IS_DELETED + " = 0)",
+                        new String[]{
+                                String.valueOf(userId),
+                                String.valueOf(id),
+                                String.valueOf(userId)
+                        }
+                );
                 db.update(
                         TABLE_TASKS,
                         taskValues,
@@ -590,20 +642,42 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public boolean supprimerDefinitivementMatiere(int id, int userId) {
         SQLiteDatabase db = this.getWritableDatabase();
-        db.delete(
-                TABLE_TASKS,
-                COL_TASK_SUBJECT_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
-                new String[]{String.valueOf(id), String.valueOf(userId)}
-        );
-        int lignes = db.delete(
-                TABLE_SUBJECTS,
-                COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ?",
-                new String[]{String.valueOf(id), String.valueOf(userId)}
-        );
-        return lignes > 0;
+        db.beginTransaction();
+        try {
+            db.delete(
+                    TABLE_WORK_SESSIONS,
+                    COL_SESSION_USER_ID + " = ? AND " + COL_SESSION_TASK_ID + " IN (SELECT "
+                            + COL_TASK_ID + " FROM " + TABLE_TASKS + " WHERE "
+                            + COL_TASK_SUBJECT_ID + " = ? AND " + COL_TASK_USER_ID + " = ?)",
+                    new String[]{
+                            String.valueOf(userId),
+                            String.valueOf(id),
+                            String.valueOf(userId)
+                    }
+            );
+            db.delete(
+                    TABLE_TASKS,
+                    COL_TASK_SUBJECT_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
+                    new String[]{String.valueOf(id), String.valueOf(userId)}
+            );
+            int lignes = db.delete(
+                    TABLE_SUBJECTS,
+                    COL_SUBJECT_ID + " = ? AND " + COL_SUBJECT_USER_ID + " = ?",
+                    new String[]{String.valueOf(id), String.valueOf(userId)}
+            );
+            if (lignes > 0) {
+                db.setTransactionSuccessful();
+            }
+            return lignes > 0;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public boolean insererTache(Task task) {
+        if (Task.STATUS_IN_PROGRESS.equals(task.getStatus())) {
+            return false;
+        }
         SQLiteDatabase db = this.getWritableDatabase();
         if (!hasValidTaskSubject(db, task)) {
             return false;
@@ -629,6 +703,38 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         cursor.close();
+        return tasks;
+    }
+
+    public ArrayList<Task> getUnfinishedTasksDueOnDates(
+            int userId,
+            String today,
+            String tomorrow
+    ) {
+        ArrayList<Task> tasks = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_TASKS,
+                null,
+                COL_TASK_USER_ID + " = ? AND " + COL_IS_DELETED + " = 0 AND "
+                        + COL_TASK_STATUS + " != ? AND " + COL_TASK_DUE_DATE + " IN (?, ?)",
+                new String[]{
+                        String.valueOf(userId),
+                        Task.STATUS_COMPLETED,
+                        today,
+                        tomorrow
+                },
+                null,
+                null,
+                COL_TASK_DUE_DATE + " ASC, " + COL_TASK_ID + " ASC"
+        );
+        try {
+            while (cursor.moveToNext()) {
+                tasks.add(taskFromCursor(cursor));
+            }
+        } finally {
+            cursor.close();
+        }
         return tasks;
     }
 
@@ -668,14 +774,50 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (!hasValidTaskSubject(db, task)) {
             return false;
         }
-        ContentValues values = taskToContentValues(task);
-        int lignes = db.update(
-                TABLE_TASKS,
-                values,
-                COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
-                new String[]{String.valueOf(task.getId()), String.valueOf(task.getUserId())}
-        );
-        return lignes > 0;
+        if (!Task.STATUS_TODO.equals(task.getStatus())
+                && !Task.STATUS_IN_PROGRESS.equals(task.getStatus())
+                && !Task.STATUS_COMPLETED.equals(task.getStatus())) {
+            return false;
+        }
+
+        db.beginTransaction();
+        try {
+            String currentStatus = getTaskStatus(db, task.getId(), task.getUserId());
+            if (currentStatus == null
+                    || (Task.STATUS_IN_PROGRESS.equals(task.getStatus())
+                    && !Task.STATUS_IN_PROGRESS.equals(currentStatus))) {
+                return false;
+            }
+
+            long nowMillis = System.currentTimeMillis();
+            if (Task.STATUS_COMPLETED.equals(task.getStatus())) {
+                closeOpenSession(db, task.getId(), task.getUserId(), nowMillis);
+            } else if (Task.STATUS_TODO.equals(task.getStatus())) {
+                long startedAt = getOpenSessionStartedAt(db, task.getId(), task.getUserId());
+                closeOpenSession(db, task.getId(), task.getUserId(), nowMillis);
+                long workedMillis = getCompletedWorkMillis(db, task.getId(), task.getUserId());
+                if (startedAt >= 0L) {
+                    workedMillis += Math.max(0L, nowMillis - startedAt);
+                }
+                task.setStatus(workedMillis > 0L
+                        ? Task.STATUS_IN_PROGRESS
+                        : Task.STATUS_TODO);
+            }
+
+            ContentValues values = taskToContentValues(task);
+            int lignes = db.update(
+                    TABLE_TASKS,
+                    values,
+                    COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
+                    new String[]{String.valueOf(task.getId()), String.valueOf(task.getUserId())}
+            );
+            if (lignes > 0) {
+                db.setTransactionSuccessful();
+            }
+            return lignes > 0;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     private boolean hasValidTaskSubject(SQLiteDatabase db, Task task) {
@@ -704,36 +846,349 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public boolean modifierStatutTache(int taskId, int userId, String status) {
-        if (!Task.STATUS_TODO.equals(status)
-                && !Task.STATUS_IN_PROGRESS.equals(status)
-                && !Task.STATUS_COMPLETED.equals(status)) {
+        if (Task.STATUS_IN_PROGRESS.equals(status)) {
             return false;
         }
+        if (Task.STATUS_COMPLETED.equals(status)) {
+            return setTaskCompleted(taskId, userId, true, System.currentTimeMillis());
+        }
+        if (Task.STATUS_TODO.equals(status)) {
+            return setTaskCompleted(taskId, userId, false, System.currentTimeMillis());
+        }
+        return false;
+    }
 
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put(COL_TASK_STATUS, status);
-        int lignes = db.update(
+    public boolean setTaskCompleted(
+            int taskId,
+            int userId,
+            boolean completed,
+            long nowMillis
+    ) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            String currentStatus = getTaskStatus(db, taskId, userId);
+            if (currentStatus == null) {
+                return false;
+            }
+
+            long startedAt = getOpenSessionStartedAt(db, taskId, userId);
+            closeOpenSession(db, taskId, userId, nowMillis);
+            String nextStatus;
+            if (completed) {
+                nextStatus = Task.STATUS_COMPLETED;
+            } else {
+                long totalWorked = getCompletedWorkMillis(db, taskId, userId);
+                if (startedAt >= 0L) {
+                    totalWorked += Math.max(0L, nowMillis - startedAt);
+                }
+                nextStatus = totalWorked > 0L
+                        ? Task.STATUS_IN_PROGRESS
+                        : Task.STATUS_TODO;
+            }
+
+            ContentValues values = new ContentValues();
+            values.put(COL_TASK_STATUS, nextStatus);
+            int updated = db.update(
+                    TABLE_TASKS,
+                    values,
+                    COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ? AND "
+                            + COL_IS_DELETED + " = 0",
+                    new String[]{String.valueOf(taskId), String.valueOf(userId)}
+            );
+            if (updated > 0) {
+                db.setTransactionSuccessful();
+            }
+            return updated > 0;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public TimerStartResult startTaskTimer(int taskId, int userId, long nowMillis) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            String status = getTaskStatus(db, taskId, userId);
+            if (status == null || Task.STATUS_COMPLETED.equals(status)) {
+                return TimerStartResult.FAILED;
+            }
+
+            OpenSession openSession = getOpenSession(db, userId);
+            if (openSession != null && openSession.taskId == taskId) {
+                db.setTransactionSuccessful();
+                return TimerStartResult.ALREADY_RUNNING;
+            }
+
+            boolean pausedPrevious = openSession != null;
+            if (pausedPrevious) {
+                closeOpenSession(db, openSession.taskId, userId, nowMillis);
+            }
+
+            ContentValues taskValues = new ContentValues();
+            taskValues.put(COL_TASK_STATUS, Task.STATUS_IN_PROGRESS);
+            int updated = db.update(
+                    TABLE_TASKS,
+                    taskValues,
+                    COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ? AND "
+                            + COL_IS_DELETED + " = 0",
+                    new String[]{String.valueOf(taskId), String.valueOf(userId)}
+            );
+            if (updated != 1) {
+                return TimerStartResult.FAILED;
+            }
+
+            ContentValues sessionValues = new ContentValues();
+            sessionValues.put(COL_SESSION_TASK_ID, taskId);
+            sessionValues.put(COL_SESSION_USER_ID, userId);
+            sessionValues.put(COL_SESSION_STARTED_AT, nowMillis);
+            sessionValues.putNull(COL_SESSION_ENDED_AT);
+            if (db.insert(TABLE_WORK_SESSIONS, null, sessionValues) == -1L) {
+                return TimerStartResult.FAILED;
+            }
+            db.setTransactionSuccessful();
+            return pausedPrevious
+                    ? TimerStartResult.PAUSED_PREVIOUS
+                    : TimerStartResult.STARTED;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public boolean pauseTaskTimer(int taskId, int userId, long nowMillis) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            int closed = closeOpenSession(db, taskId, userId, nowMillis);
+            if (closed > 0) {
+                db.setTransactionSuccessful();
+            }
+            return closed > 0;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public TaskTimerState getTaskTimerState(int taskId, int userId, long nowMillis) {
+        SQLiteDatabase db = getReadableDatabase();
+        long completedMillis = getCompletedWorkMillis(db, taskId, userId);
+        long startedAt = getOpenSessionStartedAt(db, taskId, userId);
+        return new TaskTimerState(completedMillis, startedAt);
+    }
+
+    public RunningTaskInfo getRunningTaskInfo(int userId) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT t.*, s." + COL_SESSION_STARTED_AT + " FROM " + TABLE_TASKS + " t "
+                        + "INNER JOIN " + TABLE_WORK_SESSIONS + " s ON t." + COL_TASK_ID
+                        + " = s." + COL_SESSION_TASK_ID + " AND t." + COL_TASK_USER_ID
+                        + " = s." + COL_SESSION_USER_ID + " WHERE s." + COL_SESSION_USER_ID
+                        + " = ? AND s." + COL_SESSION_ENDED_AT + " IS NULL AND t."
+                        + COL_IS_DELETED + " = 0 LIMIT 1",
+                new String[]{String.valueOf(userId)}
+        );
+        try {
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+            Task task = taskFromCursor(cursor);
+            long startedAt = cursor.getLong(cursor.getColumnIndexOrThrow(COL_SESSION_STARTED_AT));
+            TaskTimerState state = new TaskTimerState(
+                    getCompletedWorkMillis(db, task.getId(), userId),
+                    startedAt
+            );
+            return new RunningTaskInfo(task, state);
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public long getTaskTotalWorkedMillis(int taskId, int userId, long nowMillis) {
+        return getTaskTimerState(taskId, userId, nowMillis).getElapsedMillis(nowMillis);
+    }
+
+    public WeeklyWorkSummary getWeeklyWorkSummary(int userId) {
+        return getWeeklyWorkSummary(userId, System.currentTimeMillis());
+    }
+
+    public WeeklyWorkSummary getWeeklyWorkSummary(int userId, long nowMillis) {
+        long weekStartMillis = WeeklyWorkSummary.mondayStartMillis(nowMillis);
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT t." + COL_TASK_SUBJECT_ID + " AS subject_id, sub."
+                        + COL_SUBJECT_NAME + " AS subject_name, sub."
+                        + COL_SUBJECT_COLOR_INDEX + " AS color_index, "
+                        + "SUM(MAX(0, COALESCE(ws." + COL_SESSION_ENDED_AT + ", ?) - ws."
+                        + COL_SESSION_STARTED_AT + ")) AS worked_millis, COUNT(*) AS sessions "
+                        + "FROM " + TABLE_WORK_SESSIONS + " ws "
+                        + "INNER JOIN " + TABLE_TASKS + " t ON t." + COL_TASK_ID
+                        + " = ws." + COL_SESSION_TASK_ID + " AND t." + COL_TASK_USER_ID
+                        + " = ws." + COL_SESSION_USER_ID + " "
+                        + "LEFT JOIN " + TABLE_SUBJECTS + " sub ON sub."
+                        + COL_SUBJECT_ID + " = t." + COL_TASK_SUBJECT_ID + " AND sub."
+                        + COL_SUBJECT_USER_ID + " = ws." + COL_SESSION_USER_ID + " "
+                        + "WHERE ws." + COL_SESSION_USER_ID + " = ? AND ws."
+                        + COL_SESSION_STARTED_AT + " >= ? "
+                        + "GROUP BY t." + COL_TASK_SUBJECT_ID + ", sub."
+                        + COL_SUBJECT_NAME + ", sub." + COL_SUBJECT_COLOR_INDEX + " "
+                        + "ORDER BY worked_millis DESC, sub." + COL_SUBJECT_NAME
+                        + " COLLATE NOCASE ASC",
+                new String[]{
+                        String.valueOf(nowMillis),
+                        String.valueOf(userId),
+                        String.valueOf(weekStartMillis)
+                }
+        );
+        ArrayList<WeeklyWorkSummary.SubjectWork> subjects = new ArrayList<>();
+        long totalWorkedMillis = 0L;
+        int totalSessions = 0;
+        try {
+            int subjectIdIndex = cursor.getColumnIndexOrThrow("subject_id");
+            int subjectNameIndex = cursor.getColumnIndexOrThrow("subject_name");
+            int colorIndex = cursor.getColumnIndexOrThrow("color_index");
+            int workedMillisIndex = cursor.getColumnIndexOrThrow("worked_millis");
+            int sessionsIndex = cursor.getColumnIndexOrThrow("sessions");
+            while (cursor.moveToNext()) {
+                long workedMillis = cursor.getLong(workedMillisIndex);
+                int sessions = cursor.getInt(sessionsIndex);
+                totalWorkedMillis += workedMillis;
+                totalSessions += sessions;
+                if (!cursor.isNull(subjectIdIndex) && !cursor.isNull(subjectNameIndex)) {
+                    subjects.add(new WeeklyWorkSummary.SubjectWork(
+                            cursor.getInt(subjectIdIndex),
+                            cursor.getString(subjectNameIndex),
+                            cursor.isNull(colorIndex) ? 0 : cursor.getInt(colorIndex),
+                            workedMillis,
+                            sessions
+                    ));
+                }
+            }
+        } finally {
+            cursor.close();
+        }
+        return new WeeklyWorkSummary(totalWorkedMillis, totalSessions, subjects);
+    }
+
+    private String getTaskStatus(SQLiteDatabase db, int taskId, int userId) {
+        Cursor cursor = db.query(
                 TABLE_TASKS,
-                values,
-                COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
+                new String[]{COL_TASK_STATUS},
+                COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ? AND "
+                        + COL_IS_DELETED + " = 0",
+                new String[]{String.valueOf(taskId), String.valueOf(userId)},
+                null,
+                null,
+                null
+        );
+        try {
+            return cursor.moveToFirst() ? cursor.getString(0) : null;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private OpenSession getOpenSession(SQLiteDatabase db, int userId) {
+        Cursor cursor = db.query(
+                TABLE_WORK_SESSIONS,
+                new String[]{COL_SESSION_TASK_ID, COL_SESSION_STARTED_AT},
+                COL_SESSION_USER_ID + " = ? AND " + COL_SESSION_ENDED_AT + " IS NULL",
+                new String[]{String.valueOf(userId)},
+                null,
+                null,
+                COL_SESSION_ID + " DESC",
+                "1"
+        );
+        try {
+            return cursor.moveToFirst()
+                    ? new OpenSession(cursor.getInt(0), cursor.getLong(1))
+                    : null;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private long getOpenSessionStartedAt(SQLiteDatabase db, int taskId, int userId) {
+        Cursor cursor = db.query(
+                TABLE_WORK_SESSIONS,
+                new String[]{COL_SESSION_STARTED_AT},
+                COL_SESSION_TASK_ID + " = ? AND " + COL_SESSION_USER_ID + " = ? AND "
+                        + COL_SESSION_ENDED_AT + " IS NULL",
+                new String[]{String.valueOf(taskId), String.valueOf(userId)},
+                null,
+                null,
+                null,
+                "1"
+        );
+        try {
+            return cursor.moveToFirst() ? cursor.getLong(0) : -1L;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private long getCompletedWorkMillis(SQLiteDatabase db, int taskId, int userId) {
+        Cursor cursor = db.rawQuery(
+                "SELECT COALESCE(SUM(MAX(0, " + COL_SESSION_ENDED_AT + " - "
+                        + COL_SESSION_STARTED_AT + ")), 0) FROM " + TABLE_WORK_SESSIONS
+                        + " WHERE " + COL_SESSION_TASK_ID + " = ? AND "
+                        + COL_SESSION_USER_ID + " = ? AND " + COL_SESSION_ENDED_AT
+                        + " IS NOT NULL",
                 new String[]{String.valueOf(taskId), String.valueOf(userId)}
         );
-        return lignes > 0;
+        try {
+            return cursor.moveToFirst() ? cursor.getLong(0) : 0L;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private int closeOpenSession(SQLiteDatabase db, int taskId, int userId, long nowMillis) {
+        ContentValues values = new ContentValues();
+        values.put(COL_SESSION_ENDED_AT, nowMillis);
+        return db.update(
+                TABLE_WORK_SESSIONS,
+                values,
+                COL_SESSION_TASK_ID + " = ? AND " + COL_SESSION_USER_ID + " = ? AND "
+                        + COL_SESSION_ENDED_AT + " IS NULL",
+                new String[]{String.valueOf(taskId), String.valueOf(userId)}
+        );
+    }
+
+    private static final class OpenSession {
+        private final int taskId;
+        private final long startedAtMillis;
+
+        private OpenSession(int taskId, long startedAtMillis) {
+            this.taskId = taskId;
+            this.startedAtMillis = startedAtMillis;
+        }
     }
 
     public boolean archiverTache(int taskId, int userId) {
+        return archiverTache(taskId, userId, System.currentTimeMillis());
+    }
+
+    public boolean archiverTache(int taskId, int userId, long nowMillis) {
         SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put(COL_IS_DELETED, 1);
-        values.put(COL_TASK_ARCHIVED_WITH_SUBJECT, 0);
-        int lignes = db.update(
-                TABLE_TASKS,
-                values,
-                COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
-                new String[]{String.valueOf(taskId), String.valueOf(userId)}
-        );
-        return lignes > 0;
+        db.beginTransaction();
+        try {
+            closeOpenSession(db, taskId, userId, nowMillis);
+            ContentValues values = new ContentValues();
+            values.put(COL_IS_DELETED, 1);
+            values.put(COL_TASK_ARCHIVED_WITH_SUBJECT, 0);
+            int lignes = db.update(
+                    TABLE_TASKS,
+                    values,
+                    COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
+                    new String[]{String.valueOf(taskId), String.valueOf(userId)}
+            );
+            if (lignes > 0) {
+                db.setTransactionSuccessful();
+            }
+            return lignes > 0;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public boolean supprimerTache(int taskId, int userId) {
@@ -782,12 +1237,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public boolean supprimerDefinitivementTache(int taskId, int userId) {
         SQLiteDatabase db = this.getWritableDatabase();
-        int lignes = db.delete(
-                TABLE_TASKS,
-                COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
-                new String[]{String.valueOf(taskId), String.valueOf(userId)}
-        );
-        return lignes > 0;
+        db.beginTransaction();
+        try {
+            String[] taskOwner = new String[]{String.valueOf(taskId), String.valueOf(userId)};
+            db.delete(
+                    TABLE_WORK_SESSIONS,
+                    COL_SESSION_TASK_ID + " = ? AND " + COL_SESSION_USER_ID + " = ?",
+                    taskOwner
+            );
+            int lignes = db.delete(
+                    TABLE_TASKS,
+                    COL_TASK_ID + " = ? AND " + COL_TASK_USER_ID + " = ?",
+                    taskOwner
+            );
+            if (lignes > 0) {
+                db.setTransactionSuccessful();
+            }
+            return lignes > 0;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     private ContentValues taskToContentValues(Task task) {

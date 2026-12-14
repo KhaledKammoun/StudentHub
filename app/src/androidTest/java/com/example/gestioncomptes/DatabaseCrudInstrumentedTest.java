@@ -130,7 +130,7 @@ public class DatabaseCrudInstrumentedTest {
                     "Updated description",
                     "2099-12-30",
                     Task.PRIORITY_HIGH,
-                    Task.STATUS_IN_PROGRESS,
+                    Task.STATUS_COMPLETED,
                     -1,
                     userId
             );
@@ -140,7 +140,7 @@ public class DatabaseCrudInstrumentedTest {
             assertEquals("Updated task", stored.getTitle());
             assertEquals("Updated description", stored.getDescription());
             assertEquals(Task.PRIORITY_HIGH, stored.getPriority());
-            assertEquals(Task.STATUS_IN_PROGRESS, stored.getStatus());
+            assertEquals(Task.STATUS_COMPLETED, stored.getStatus());
 
             assertTrue(database.supprimerDefinitivementTache(created.getId(), userId));
             assertNull(database.getTacheParId(created.getId(), userId));

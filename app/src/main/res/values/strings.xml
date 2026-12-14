@@ -98,6 +98,9 @@
     </plurals>
     <string name="dashboard_no_courses">Aucune matière</string>
     <string name="dashboard_no_tasks">Aucune tâche cette semaine</string>
+    <string name="dashboard_weekly_work_title">Temps de travail cette semaine</string>
+    <string name="dashboard_weekly_work_empty">Aucune session cette semaine.</string>
+    <string name="dashboard_weekly_work_course_accessibility">%1$s : %2$s cette semaine</string>
 
     <!-- Matières (TP6) -->
     <string name="titre_ajouter_matiere">Ajouter une matière</string>
@@ -187,7 +190,7 @@
     <string name="task_due_date_missing">Aucune date limite</string>
     <string name="task_overdue_due_date">En retard · %1$s</string>
     <string name="task_item_accessibility">Tâche %1$s. Ouvrir les détails.</string>
-    <string name="task_status_accessibility">Modifier le statut : %1$s</string>
+    <string name="task_status_accessibility">Statut : %1$s</string>
     <string name="msg_task_status_updated">Statut de la tâche mis à jour.</string>
     <string name="titre_details_tache">Détails de la tâche</string>
     <string name="task_description_not_set">Aucune description</string>
@@ -203,6 +206,18 @@
     <string name="task_count_in_progress">%d en cours</string>
     <string name="task_count_completed">%d terminées</string>
     <string name="menu_language">Langue : Français</string>
+    <string name="reminder_setting_title">Rappels d’échéance</string>
+    <string name="reminder_permission_title">Autoriser les notifications</string>
+    <string name="reminder_permission_rationale">StudentHub peut vous rappeler les tâches à terminer aujourd’hui ou demain.</string>
+    <string name="reminder_permission_allow">Continuer</string>
+    <string name="reminder_permission_denied">Les rappels restent désactivés tant que les notifications ne sont pas autorisées. Vous pouvez modifier ce choix dans les paramètres de l’application.</string>
+    <string name="reminder_open_settings">Ouvrir les paramètres</string>
+    <string name="reminder_enabled">Rappels d’échéance activés.</string>
+    <string name="reminder_disabled">Rappels d’échéance désactivés.</string>
+    <string name="reminder_channel_name">Échéances des tâches</string>
+    <string name="reminder_channel_description">Rappels quotidiens des tâches à terminer aujourd’hui ou demain.</string>
+    <string name="reminder_due_today">À terminer aujourd’hui</string>
+    <string name="reminder_due_tomorrow">À terminer demain</string>
     <string name="lang_french">Français</string>
     <string name="lang_english">English</string>
     <string name="title_choose_language">Choisir la langue</string>
@@ -235,6 +250,16 @@
     <string name="task_status_todo_label">À faire</string>
     <string name="task_status_in_progress_label">En cours</string>
     <string name="task_status_completed_label">Terminée</string>
+    <string name="task_timer_start">Démarrer</string>
+    <string name="task_timer_pause">Pause</string>
+    <string name="task_timer_total">Temps total : %1$s</string>
+    <string name="task_timer_running_badge">En cours · %1$s</string>
+    <string name="task_timer_paused_previous">Le chronomètre de « %1$s » a été mis en pause.</string>
+    <string name="task_timer_start_accessibility">Démarrer le chronomètre de %1$s</string>
+    <string name="task_timer_pause_accessibility">Mettre en pause le chronomètre de %1$s</string>
+    <string name="task_timer_running_accessibility">Chronomètre en cours : %1$s</string>
+    <string name="task_timer_home_title">En cours</string>
+    <string name="task_timer_elapsed_accessibility">Temps écoulé : %1$s</string>
     <string-array name="task_priority_labels">
         <item>@string/priority_low_label</item>
         <item>@string/priority_medium_label</item>
@@ -243,6 +268,10 @@
     <string-array name="task_status_labels">
         <item>@string/task_status_todo_label</item>
         <item>@string/task_status_in_progress_label</item>
+        <item>@string/task_status_completed_label</item>
+    </string-array>
+    <string-array name="task_editable_status_labels">
+        <item>@string/task_status_todo_label</item>
         <item>@string/task_status_completed_label</item>
     </string-array>
 

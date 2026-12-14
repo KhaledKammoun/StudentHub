@@ -12,6 +12,8 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -21,6 +23,7 @@ import android.widget.Toast;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -45,6 +48,16 @@ public class TaskActivity extends AppCompatActivity {
     private boolean sortByPriority;
     private ActivityResultLauncher<Intent> taskDetailsLauncher;
     private ActivityResultLauncher<Intent> taskFormLauncher;
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private final Runnable timerRefresh = new Runnable() {
+        @Override
+        public void run() {
+            if (dbHelper != null && !isFinishing() && !isDestroyed()) {
+                refreshTimerDisplays();
+                timerHandler.postDelayed(this, 1000L);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -82,7 +95,8 @@ public class TaskActivity extends AppCompatActivity {
 
         adapter = new TaskAdapter(
                 this::ouvrirDetails,
-                this::toggleTaskCompletion
+                this::toggleTaskCompletion,
+                this::toggleTaskTimer
         );
         recyclerTasks.setLayoutManager(new LinearLayoutManager(this));
         recyclerTasks.setAdapter(adapter);
@@ -101,7 +115,15 @@ public class TaskActivity extends AppCompatActivity {
         super.onResume();
         if (dbHelper != null) {
             chargerTaches();
+            timerHandler.removeCallbacks(timerRefresh);
+            timerHandler.post(timerRefresh);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        timerHandler.removeCallbacks(timerRefresh);
+        super.onPause();
     }
 
     private void chargerTaches() {
@@ -115,8 +137,25 @@ public class TaskActivity extends AppCompatActivity {
         allTasks = dbHelper.getTachesParUser(userId);
         adapter.setSubjectNames(subjectNames);
         adapter.setSubjectColorIndexes(subjectColorIndexes);
+        refreshTimerDisplays();
         mettreAJourCompteurs();
         appliquerFiltre();
+    }
+
+    private void refreshTimerDisplays() {
+        if (dbHelper == null || adapter == null) {
+            return;
+        }
+        Map<Integer, TaskTimerState> timerStates = new HashMap<>();
+        long nowMillis = System.currentTimeMillis();
+        for (Task task : allTasks) {
+            timerStates.put(
+                    task.getId(),
+                    dbHelper.getTaskTimerState(task.getId(), userId, nowMillis)
+            );
+        }
+        adapter.setTimerStates(timerStates);
+        adapter.refreshTimerDisplays();
     }
 
     private void refreshTasks() {
@@ -250,24 +289,20 @@ public class TaskActivity extends AppCompatActivity {
     }
 
     private void toggleTaskCompletion(Task task, boolean isChecked) {
-        String newStatus = isChecked ? Task.STATUS_COMPLETED : Task.STATUS_TODO;
         boolean hasActiveFilter = chipGroupTaskFilters.getCheckedChipId() != R.id.chipTaskFilterAll
                 || selectedSubjectFilterId != -1;
-        setTaskStatus(
+        setTaskCompleted(
                 task,
-                newStatus,
+                isChecked,
                 isChecked && hasActiveFilter
                         ? getString(R.string.task_complete_undo)
                         : null
         );
     }
 
-    private void setTaskStatus(Task task, String status, String undoMessage) {
-        String previousStatus = task.getStatus();
-        if (previousStatus.equals(status)) {
-            return;
-        }
-        if (!dbHelper.modifierStatutTache(task.getId(), userId, status)) {
+    private void setTaskCompleted(Task task, boolean completed, String undoMessage) {
+        if (!dbHelper.setTaskCompleted(
+                task.getId(), userId, completed, System.currentTimeMillis())) {
             FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
             recyclerTasks.post(this::chargerTaches);
             return;
@@ -275,7 +310,8 @@ public class TaskActivity extends AppCompatActivity {
         recyclerTasks.post(this::chargerTaches);
         if (undoMessage != null) {
             FeedbackHelper.showUndo(this, undoMessage, view -> {
-                if (dbHelper.modifierStatutTache(task.getId(), userId, previousStatus)) {
+                if (dbHelper.setTaskCompleted(
+                        task.getId(), userId, false, System.currentTimeMillis())) {
                     recyclerTasks.post(this::chargerTaches);
                 } else {
                     FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
@@ -283,6 +319,36 @@ public class TaskActivity extends AppCompatActivity {
                 }
             });
         }
+    }
+
+    private void toggleTaskTimer(Task task) {
+        TaskTimerState state = dbHelper.getTaskTimerState(
+                task.getId(), userId, System.currentTimeMillis());
+        if (state.isRunning()) {
+            if (!dbHelper.pauseTaskTimer(
+                    task.getId(), userId, System.currentTimeMillis())) {
+                FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+            }
+        } else {
+            RunningTaskInfo previousRunning = dbHelper.getRunningTaskInfo(userId);
+            DatabaseHelper.TimerStartResult result = dbHelper.startTaskTimer(
+                    task.getId(), userId, System.currentTimeMillis());
+            if (result == DatabaseHelper.TimerStartResult.FAILED) {
+                FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+                return;
+            }
+            if (result == DatabaseHelper.TimerStartResult.PAUSED_PREVIOUS
+                    && previousRunning != null) {
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        getString(
+                                R.string.task_timer_paused_previous,
+                                previousRunning.getTask().getTitle()),
+                        Snackbar.LENGTH_LONG
+                ).show();
+            }
+        }
+        chargerTaches();
     }
 
     private void attachSwipeActions() {
@@ -318,7 +384,7 @@ public class TaskActivity extends AppCompatActivity {
                 }
                 Task task = adapter.getCurrentList().get(position);
                 if (direction == ItemTouchHelper.RIGHT) {
-                    setTaskStatus(task, Task.STATUS_COMPLETED, getString(R.string.task_complete_undo));
+                    setTaskCompleted(task, true, getString(R.string.task_complete_undo));
                 } else {
                     archiverDepuisListe(task);
                 }

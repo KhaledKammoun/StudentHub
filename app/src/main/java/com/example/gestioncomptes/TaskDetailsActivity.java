@@ -8,8 +8,13 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Locale;
 
@@ -24,7 +29,21 @@ public class TaskDetailsActivity extends AppCompatActivity {
     private TextView tvPriority;
     private TextView tvStatus;
     private TextView tvDescription;
+    private TextView tvTimerElapsed;
+    private TextView tvTimerTotal;
+    private MaterialButton btnTimer;
+    private boolean currentTaskCompleted;
     private ActivityResultLauncher<Intent> editTaskLauncher;
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private final Runnable timerRefresh = new Runnable() {
+        @Override
+        public void run() {
+            if (dbHelper != null && !isFinishing() && !isDestroyed()) {
+                refreshTimer();
+                timerHandler.postDelayed(this, 1000L);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,6 +87,10 @@ public class TaskDetailsActivity extends AppCompatActivity {
         tvPriority = findViewById(R.id.tvTaskDetailPriority);
         tvStatus = findViewById(R.id.tvTaskDetailStatus);
         tvDescription = findViewById(R.id.tvTaskDetailDescription);
+        tvTimerElapsed = findViewById(R.id.tvTaskTimerElapsed);
+        tvTimerTotal = findViewById(R.id.tvTaskTimerTotal);
+        btnTimer = findViewById(R.id.btnTaskTimerControl);
+        btnTimer.setOnClickListener(v -> toggleTimer());
 
         TopBarHelper.setupDetail(
                 this,
@@ -82,7 +105,15 @@ public class TaskDetailsActivity extends AppCompatActivity {
         super.onResume();
         if (dbHelper != null) {
             afficherTache();
+            timerHandler.removeCallbacks(timerRefresh);
+            timerHandler.post(timerRefresh);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        timerHandler.removeCallbacks(timerRefresh);
+        super.onPause();
     }
 
     private void afficherTache() {
@@ -121,6 +152,7 @@ public class TaskDetailsActivity extends AppCompatActivity {
         tvPriority.setText(priorityLabels[TaskUiUtils.priorityPosition(task.getPriority())]);
         String[] statusLabels = getResources().getStringArray(R.array.task_status_labels);
         tvStatus.setText(statusLabels[TaskUiUtils.statusPosition(task.getStatus())]);
+        currentTaskCompleted = Task.STATUS_COMPLETED.equals(task.getStatus());
 
         String description = task.getDescription();
         boolean hasDescription = description != null && !description.trim().isEmpty();
@@ -130,6 +162,54 @@ public class TaskDetailsActivity extends AppCompatActivity {
         tvDescription.setTextColor(hasDescription
                 ? getColor(R.color.text_primary)
                 : getColor(R.color.text_secondary));
+        refreshTimer();
+    }
+
+    private void refreshTimer() {
+        TaskTimerState timerState = dbHelper.getTaskTimerState(
+                taskId, userId, System.currentTimeMillis());
+        long elapsed = timerState.getElapsedMillis(System.currentTimeMillis());
+        String formatted = TaskTimerCalculator.formatDuration(elapsed);
+        tvTimerElapsed.setText(formatted);
+        tvTimerElapsed.setContentDescription(
+                getString(R.string.task_timer_elapsed_accessibility, formatted));
+        tvTimerTotal.setText(getString(R.string.task_timer_total, formatted));
+        btnTimer.setVisibility(currentTaskCompleted
+                ? android.view.View.GONE
+                : android.view.View.VISIBLE);
+        btnTimer.setText(timerState.isRunning()
+                ? R.string.task_timer_pause
+                : R.string.task_timer_start);
+        btnTimer.setContentDescription(getString(timerState.isRunning()
+                ? R.string.task_timer_pause_accessibility
+                : R.string.task_timer_start_accessibility, tvTitle.getText()));
+    }
+
+    private void toggleTimer() {
+        TaskTimerState state = dbHelper.getTaskTimerState(
+                taskId, userId, System.currentTimeMillis());
+        if (state.isRunning()) {
+            if (!dbHelper.pauseTaskTimer(taskId, userId, System.currentTimeMillis())) {
+                FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+            }
+        } else {
+            RunningTaskInfo previousRunning = dbHelper.getRunningTaskInfo(userId);
+            DatabaseHelper.TimerStartResult result = dbHelper.startTaskTimer(
+                    taskId, userId, System.currentTimeMillis());
+            if (result == DatabaseHelper.TimerStartResult.FAILED) {
+                FeedbackHelper.show(this, getString(R.string.err_tache_enregistrement));
+            } else if (result == DatabaseHelper.TimerStartResult.PAUSED_PREVIOUS
+                    && previousRunning != null) {
+                Snackbar.make(
+                        findViewById(android.R.id.content),
+                        getString(
+                                R.string.task_timer_paused_previous,
+                                previousRunning.getTask().getTitle()),
+                        Snackbar.LENGTH_LONG
+                ).show();
+            }
+        }
+        afficherTache();
     }
 
     private void modifier() {
